@@ -5,7 +5,7 @@ import { defineConfig, configDefaults } from 'vitest/config';
 // Dedicated config for ALL architecture tests (src/__tests__/architecture/**): the ADL
 // gates and the kata fitness functions. The default suite excludes them
 // (vitest.config.ts); this config runs them via `npm run test:architecture-checks`
-// and .github/workflows/architecture-checks.yml. See backlog-and-plans/PLAN-ARCHITECTURE-KATAS.md §8.2.
+// and .github/workflows/architecture-checks.yml. See backlog-and-plans/PLAN-ARCHITECTURE-KATAS-IN-PROGRESS.md §8.2.
 export default defineConfig({
   test: {
     globals: true,
