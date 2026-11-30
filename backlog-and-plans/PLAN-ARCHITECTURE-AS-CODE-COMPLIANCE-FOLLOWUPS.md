@@ -15,24 +15,24 @@
 
 Ordered by value ÷ effort. **Expiry** is the date after which the item counts as a Fail at the next REVIEW pass (GOVERNANCE §3).
 
-### P1 — Housekeeping (now, ~30 min)
+### P1 — Housekeeping (now, ~30 min) — APPLIED
 
-- [ ] `REVIEW.md` §3: change "66 tagged assertions" to 72.
-- [ ] `REVIEW.md` header: move the baseline to the commit where this plan lands.
-- [ ] Register this plan in `REVIEW.md` §12 and in the Actions column of the affected rows.
+- [x] `REVIEW.md` §3: change "66 tagged assertions" to 72.
+- [x] `REVIEW.md` header: move the baseline to the commit where this plan lands.
+- [x] Register this plan in `REVIEW.md` §12 and in the Actions column of the affected rows.
 
-### P2 — Make governance self-enforcing (now, ~half day) — checklist §10.10, §10.11
+### P2 — Make governance self-enforcing (now, ~half day) — checklist §10.10, §10.11 — APPLIED
 
-- [ ] **Expiry gate:** add `src/__tests__/architecture/backlog-expiry.test.ts`. It parses the `Expiry:` lines of every DEFERRED entry in `BACKLOG.md`, treats an entry without one as 2027-06-30, and fails when today is past the expiry. Tag the test `[TR-G1]`.
-- [ ] **Stale `it.fails` gate:** list `it.fails('[TR-…]')` calls (there are none today) and fail if one is older than one release, using `git log -S` on the line. Tag `[TR-G2]`.
-- [ ] Add a new `governance.adl` with both ASSERTs, and a row for it in the GOVERNANCE §1 register.
+- [x] **Expiry gate:** add `src/__tests__/architecture/backlog-expiry.test.ts`. It parses the `Expiry:` lines of every DEFERRED entry in `BACKLOG.md`, treats an entry without one as 2027-06-30, and fails when today is past the expiry. Tag the test `[TR-G1]`.
+- [x] **Stale `it.fails` gate:** list `it.fails('[TR-…]')` calls (there are none today) and fail if one is older than one release, using `git log -S` on the line. Tag `[TR-G2]`.
+- [x] Add a new `governance.adl` with both ASSERTs, and a row for it in the GOVERNANCE §1 register.
 - Known-pass case: the current tree passes. Known-fail case: a fixture BACKLOG with a past expiry, and a fixture test file containing `it.fails`.
 
-### P3 — Quanta as checked assertions (now, ~half day) — checklist §5.3, §5.4
+### P3 — Quanta as checked assertions (now, ~half day) — checklist §5.3, §5.4 — APPLIED
 
-- [ ] `system.adl`: turn the quantum comments into a parseable line format, `# quantum <name> = { … }`, the same pattern as the stressor lines checked by `[TR-E1]`.
-- [ ] `ASSERT(Every actor, service, database and external belongs to exactly one declared quantum) # [TR-A1]`, enforced in `adl-consistency.test.ts`.
-- [ ] `ASSERT(Static coupling between quanta exists only through TR-S13, TR-S14 and TR-R5) # [TR-A2]`. Concretely: the hook bundles import nothing from the server entry, and session-end is the one exception. Most of this already exists across S13/S14/R5. The new assertion makes the quantum rule itself visible and tagged.
+- [x] `system.adl`: turn the quantum comments into a parseable line format, `# quantum <name> = { … }`, the same pattern as the stressor lines checked by `[TR-E1]`.
+- [x] `ASSERT(Every actor, service, database and external belongs to exactly one declared quantum) # [TR-A1]`, enforced in `adl-consistency.test.ts`.
+- [x] `ASSERT(Static coupling between quanta exists only through TR-S13, TR-S14 and TR-R5) # [TR-A2]`. Concretely: the hook bundles import nothing from the server entry, and session-end is the one exception. Most of this already exists across S13/S14/R5. The new assertion makes the quantum rule itself visible and tagged.
 
 ### P4 — Tag the scale targets TR-P6 / TR-P7 — APPLIED 2026-11-30 — checklist §10.3, §12.8
 
@@ -62,18 +62,18 @@ Ordered by value ÷ effort. **Expiry** is the date after which the item counts a
 - [ ] Automate the refresh: a release-time script writes `metrics/<version>.json` and diffs it against the previous release. The diff is advisory and gets attached to the release PR. Without the automation, the refresh goes stale again.
 - **Expiry:** 2027-03-31.
 
-### P8 — Positive dependency rules (~1 h) — checklist §2.7, §9.5
+### P8 — Positive dependency rules (~1 h) — checklist §2.7, §9.5 — APPLIED
 
-- [ ] `structure.adl` has only "has no dependency" rules. Add the required edges as tagged ASSERTs, for example `Each tool depends on Tool Registry` and `Server depends on Tool Registry`. Implement them the correct way: *at least one file depends on X*, not *every file depends on X*.
-- [ ] Known-fail fixture: a tool file with its registry import removed.
+- [x] `structure.adl` has only "has no dependency" rules. Add the required edges as tagged ASSERTs, for example `Each tool depends on Tool Registry` and `Server depends on Tool Registry`. Implement them the correct way: *at least one file depends on X*, not *every file depends on X*.
+- [x] Known-fail fixture: a tool file with its registry import removed.
 
-### P9 — Sensitive-data isolation, personal side (~2 h) — checklist §4.7
+### P9 — Sensitive-data isolation, personal side (~2 h) — checklist §4.7 — APPLIED
 
-- [ ] `ASSERT(Journal entries and .superseded archives of Personal Vault never enter an org sync) # [TR-D14]`. Add it to the e2e sync test: seed both, sync, and assert they are absent from the remote tree.
+- [x] `ASSERT(Journal entries and .superseded archives of Personal Vault never enter an org sync) # [TR-D14]`. Add it to the e2e sync test: seed both, sync, and assert they are absent from the remote tree.
 
-### P10 — Agent governance hardening (advisory first) — checklist §7.5, §9.4, §11.7, §11.9
+### P10 — Agent governance hardening (advisory first) — PARTIAL (fixture pairing applied) — checklist §7.5, §9.4, §11.7, §11.9
 
-- [ ] **Fixture pairing:** a meta-test that every fitness test file added after this plan contains at least one known-fail case, for example a `describe('known-fail')` or an `it` tagged `(negative)`. Advisory until the spec-driven tools start generating checks in bulk, then gating.
+- [x] **Fixture pairing:** a meta-test that every fitness test file added after this plan contains at least one known-fail case, for example a `describe('known-fail')` or an `it` tagged `(negative)`. Advisory until the spec-driven tools start generating checks in bulk, then gating.
 - [ ] **Agent complexity ratchet:** promote the advisory "complexity ≥ 5 for agent code" to warn-then-fail on *new* functions only, keyed on `Co-Authored-By: Claude` commits.
 - [ ] **Agent commit identity:** a CI check that agent-authored commits carry the attribution trailer. Revisit CODEOWNERS when a second maintainer joins.
 

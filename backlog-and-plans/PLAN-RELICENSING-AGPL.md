@@ -39,7 +39,7 @@ Nothing changes in the repo until all of these are ticked.
   | `dependabot[bot]` | 5 | 2026-11-11 → 2026-11-28 |
 
   The 3 identities belong to the same person (Adrian Balaban). The dependabot commits are version bumps with no authored code, so they are negligible.
-  - [ ] Confirm that `gmail.ro` is yours (it is not Google's usual domain; it looks like an old misconfiguration).
+  - [x] Confirm that `gmail.ro` is yours (it is not Google's usual domain; it looks like an old misconfiguration). Confirmed by the maintainer on 2026-11-30.
   - [ ] Optional: a `.mailmap` that merges the 3 identities in `git shortlog`.
 
 ## Phase 2 – Changes in the repo
