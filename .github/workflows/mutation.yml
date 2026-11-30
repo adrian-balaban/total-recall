@@ -171,7 +171,7 @@ jobs:
           path: /tmp/loadtest-full.json
           if-no-files-found: ignore
 
-  # AGPL relicensing (backlog-and-plans/PLAN-RELICENSING-AGPL.md): every production
+  # AGPL relicensing (backlog-and-plans/applied/PLAN-RELICENSING-AGPL.md): every production
   # dependency must carry a license compatible with AGPL-3.0-or-later. The build fails
   # on any other license. The package itself is excluded (its own license is
   # AGPL-3.0-or-later), and its version is read from package.json so the exclusion

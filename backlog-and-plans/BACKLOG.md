@@ -234,44 +234,25 @@ default** where no line names one. An expired entry is a Fail at the next REVIEW
   MCP-server restart. Low, latent.
 - **Shape when picked up:** the restart requirement is documented in `docs/HOW-IT-WORKS.md`; the remaining robust fix is to resolve vault paths at use time in `store.ts`/`mutate.ts` instead of importing module-load constants.
 
-### QUALITY.md baseline refresh (WP-5 of PLAN-ARCHITECTURE-AS-CODE-COMPLIANCE)
+### QUALITY.md baseline refresh (WP-5 of PLAN-ARCHITECTURE-AS-CODE-COMPLIANCE, P7 step 4 of the follow-ups)
 - **What:** `docs/QUALITY.md` still reports the v1.7.1 baseline (and four v1.6.8
-  figures) while the package is at v1.10.0. Re-measure from CI outputs (coverage,
-  mutation over the 19 modules, complexity table), DORA from git tag timestamps,
-  server start / index-build on an idle machine, and NDQMS with measured traffic
-  inputs where cheap. Update README "At a glance" in the same pass (the docs-sync
-  rule in CLAUDE.md).
+  figures) while the package is at 2.0.0. The tooling exists since 2026-11-30:
+  `npm run metrics` writes `metrics/<version>.json`, and the manual
+  `.github/workflows/metrics.yml` runs coverage, Stryker, the startup benchmark and the
+  full 20k benchmark on one runner and uploads the snapshot. Commit the first
+  `metrics/<version>.json`, then refresh `docs/QUALITY.md` and README "At a glance" from it
+  (the docs-sync rule in CLAUDE.md). NDQMS stays an estimate.
 - **Trigger:** the next release train, or any architecture-review pass.
-- **Shape when picked up:** one measurement session + one docs commit; no code.
+- **Shape when picked up:** one `metrics.yml` run + one docs commit; no code.
 - **Expiry:** 2027-03-31.
 
-### Contract churn measurement + cross-version fixtures (WP-7)
-- **What:** measure contract churn periodically (advisory, `[TR-Q11]`-style: git
-  history of the golden tool schema, hook envelope fields, frontmatter fields and
-  the `index.json` shape) and keep a small version-fixture matrix in the
-  integration suite — an old-form memory file, hook envelope and org `index.json`
-  read without error (`[TR-C6]` pins the principle; the fixtures pin it across
-  versions).
-- **Trigger:** the first contract-bearing change that makes reviewers ask "what
-  else consumes this shape?", or the next quarterly review.
-- **Shape when picked up:** one advisory script/report + two or three fixture files.
-- **Expiry:** 2027-06-30.
-
-### Capability budgets for startup and index size (P5 of PLAN-ARCHITECTURE-AS-CODE-COMPLIANCE-FOLLOWUPS.md)
-- **What:** tag the REVIEW §0 targets already in code/config — startup under 500 ms and the
-  SessionStart index cap of 300 entries (`indexMaxEntries`) — as `[TR-P8]`/`[TR-P9]` in
-  `capabilities.adl`. Reuse `index-cache.test.ts` / `server.integration.test.ts` if they already
-  cover the behavior; put startup timing in the benchmark job, not unit tests (runner flakiness).
-- **Trigger:** the next release train.
-- **Shape when picked up:** two tagged ASSERTs + one test (or reuse) + one benchmark job line.
-- **Expiry:** 2027-03-31.
-
-### Contract endpoint bound (P6 of PLAN-ARCHITECTURE-AS-CODE-COMPLIANCE-FOLLOWUPS.md)
-- **What:** `DEFINE CONST MAX_TOOLS` + `ASSERT(The server registers at most MAX_TOOLS tools)
-  # [TR-C10]` in `contracts.adl`, tested against the tool registry (count includes the spec
-  tools). Companion to WP-7's churn report and cross-version fixtures.
-- **Trigger:** next quarterly review, or the first contract-bearing change.
-- **Shape when picked up:** one constant + one tagged assertion + one registry test.
+### Contributor License Agreement and CLA Assistant (Phase 2b of applied/PLAN-RELICENSING-AGPL.md)
+- **What:** the CLA text (`CLA.md`, Harmony or Apache ICLA plus an explicit relicensing
+  clause, read by a lawyer), linked from `CONTRIBUTING.md`, and CLA Assistant installed as a
+  required check on `main` with `dependabot[bot]` exempt. Steps in the plan's Phase 2b.
+  Deferred by the maintainer on 2026-11-30; until it is done, no outside pull request is merged.
+- **Trigger:** the first external pull request, before it is accepted.
+- **Shape when picked up:** one legal-reviewed document + GitHub app setup; no code.
 - **Expiry:** 2027-06-30.
 
 ---

@@ -46,7 +46,7 @@ Nothing changes in the repo until all of these are ticked.
 
 All changes go into a single PR, so the switch has one clear point in history.
 
-> Status 2026-11-30: Phases 1 and 2 are committed on `relicense/agpl-2-0` (PR #94) and the `gmail.ro` identity is confirmed. Still open: the CLA document and the CLA Assistant setup (Phase 2b, deferred until before the first external PR), the GNU license-recommendations re-read, and all of Phase 3.
+> **Status 2026-12-01: APPLIED.** Phases 1, 2 and 3 are done: PR #94 merged the relicensing, `v1.10.0-mit-final` marks the last MIT commit, 2.0.0 is released on GitHub and npm under AGPL-3.0-or-later, and the release notes carry the licence note. Still open, tracked in `BACKLOG.md`: Phase 2b (the CLA), deferred until before the first external pull request. The GNU recommendations re-read was abandoned by the maintainer (gnu.org unreachable).
 
 | File | Change |
 |---|---|
@@ -90,10 +90,10 @@ The MCP server stays local (stdio), so the AGPL network clause only matters if s
 
 How the release works (`.github/workflows/release.yml`): it starts after the mutation check on `main`. It builds `dist/` and force-pushes it to the `release` branch, which the marketplace installs from. If the `v$VERSION` tag does not exist yet, it **automatically** creates the tag and the GitHub release (`gh release create --generate-notes`) and publishes the npm package (`npm publish --provenance`).
 
-1. **Tag the last MIT commit**: `v1.10.0-mit-final`, on the `main` commit just before the relicensing PR is merged. Note: `v1.10.0` is not the last MIT commit; there are already 58 commits after it, so the separate tag is needed.
-2. **Merge the relicensing PR** with the bump to 2.0.0 in the 4 files from Phase 2. The workflow creates the `v2.0.0` tag, the GitHub release and the npm publish on its own. No manual tag.
-3. **Release notes** are generated automatically, so after the run edit the `v2.0.0` release and add: "From this version on, the license is AGPL-3.0-or-later. Earlier versions remain MIT." Same text in the changelog, if there is one.
-4. **Checks after publishing**:
+1. ✅ **Tag the last MIT commit**: `v1.10.0-mit-final`, on the `main` commit just before the relicensing PR is merged. Note: `v1.10.0` is not the last MIT commit; there are already 58 commits after it, so the separate tag is needed.
+2. ✅ **Merge the relicensing PR** with the bump to 2.0.0 in the 4 files from Phase 2. The workflow creates the `v2.0.0` tag, the GitHub release and the npm publish on its own. No manual tag.
+3. ✅ **Release notes** (added 2026-12-01) are generated automatically, so after the run edit the `v2.0.0` release and add: "From this version on, the license is AGPL-3.0-or-later. Earlier versions remain MIT." Same text in the changelog, if there is one.
+4. ✅ **Checks after publishing** (2026-12-01: GitHub reports `AGPL-3.0`; the `release` branch has the AGPL `LICENSE` and `plugin.json` 2.0.0 / `AGPL-3.0-or-later`, which is what the `my-claude-plugins` marketplace installs; npm shows 2.0.0 / `AGPL-3.0-or-later`):
    - GitHub detects the license from `LICENSE` (the README badge updates on its own);
    - the `release` branch has the new `LICENSE` (the workflow copies the whole tree, so this should be automatic);
    - the npm package holds only `bin/`, `package.json`, `README` and `LICENSE` (as allowed by `test/pack-guard.mjs`), so npm gets both the new license field and the new text;
@@ -121,7 +121,7 @@ Source: [license-list.html#GPLCompatibleLicenses](https://www.gnu.org/licenses/l
 - use "or any later version", which matches `AGPL-3.0-or-later`;
 - GNU's guidance on applying the license recommends a copyright notice plus the license notice at the top of each source file and a copy of the license (traditionally named `COPYING`). The plan uses SPDX headers and `LICENSE`; adding the full notice to each file is optional.
 
-- [ ] Re-read license-recommendations.html when gnu.org is reachable and adjust the bullets above if needed.
+- [x] ~~Re-read license-recommendations.html when gnu.org is reachable~~ Abandoned by the maintainer on 2026-12-01: gnu.org still timed out. The bullets above stay unverified general knowledge; they do not change the plan.
 
 ## Risks
 
@@ -135,16 +135,16 @@ Source: [license-list.html#GPLCompatibleLicenses](https://www.gnu.org/licenses/l
 
 ## Final checklist
 
-- [ ] Phase 1: all checks ticked (including sharp on macOS/Windows, the model licenses, `gmail.ro`)
-- [ ] Phase 2: the relicensing PR has passed review
-- [ ] Phase 2: the license check job runs in CI and passes
-- [ ] Phase 2b (deferred, complete later): CLA text in `CLA.md`, linked from `CONTRIBUTING.md`, and CLA Assistant set up as a required check — before the first external PR
-- [ ] Phase 3: `v1.10.0-mit-final` tag, 2.0.0 release published, release notes edited
-- [ ] GNU license-recommendations page re-read
+- [x] Phase 1: all checks ticked (including sharp on macOS/Windows, the model licenses, `gmail.ro`)
+- [x] Phase 2: the relicensing PR has passed review (PR #94, merged 2026-11-30)
+- [x] Phase 2: the license check job runs in CI and passes
+- [ ] Phase 2b (deferred, tracked in `BACKLOG.md`, complete later): CLA text in `CLA.md`, linked from `CONTRIBUTING.md`, and CLA Assistant set up as a required check — before the first external PR
+- [x] Phase 3: `v1.10.0-mit-final` tag, 2.0.0 release published, release notes edited
+- [x] ~~GNU license-recommendations page re-read~~ abandoned by the maintainer (2026-12-01)
 
 ## Sources
 
 - [total-recall repo](https://github.com/adrian-balaban/total-recall)
 - [AGPLv3 license text](https://www.gnu.org/licenses/agpl-3.0.html)
 - [GNU license list: GPL compatibility](https://www.gnu.org/licenses/license-list.html#GPLCompatibleLicenses)
-- [GNU license recommendations](https://www.gnu.org/licenses/license-recommendations.html) (not read, see above)
+- [GNU license recommendations](https://www.gnu.org/licenses/license-recommendations.html) (not read: abandoned, see above)
