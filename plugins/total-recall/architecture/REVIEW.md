@@ -222,7 +222,7 @@ Source: `architecture/katas/s3-k12-final/answers.md` §1, the 26 sketch assertio
 
 | Disposition | Count | Sketches |
 |---|---|---|
-| (a) promote into `architecture/adl/` with a `TR-*` ID (K6-02 added on 2026-11-30, after its backlog fix) | 16 | K1-01, K2-01, K3-01 (contract declared), K3-02, K4-01, K4-02, K5-01, K5-02, K6-01, K7-01 (edge declared), K7-02, K8-01, K8-02 (S8/S9 added), K9-01, K11-01, K11-02 |
+| (a) promote into `architecture/adl/` with a `TR-*` ID | 16 | K1-01, K2-01, K3-01 (contract declared), K3-02, K4-01, K4-02, K5-01, K5-02, K6-01, K7-01 (edge declared), K7-02, K8-01, K8-02 (S8/S9 added), K9-01, K11-01, K11-02 |
 | held until a backlog fix lands | 0 | none (K10-02 promoted as TR-D18, K10-03 as TR-D17, K6-02 as TR-W12, on 2026-11-30) |
 | interactive (human/LLM) or folded into another ADR | 2 | K2-02 (needs a per-function frozen list first), K10-01 (folds into the atomic-writes ADR) |
 | rejected or dropped | 5 | K1-02, K2-03, K9-02 (comment fixed, no assertion), K9-03, K11-03 |

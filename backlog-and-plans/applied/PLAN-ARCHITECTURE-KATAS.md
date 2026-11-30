@@ -117,9 +117,9 @@ npm test && node test/pack-guard.mjs                    # at the root: the npx l
 
 - **Exit checklist per round:** clean `git status` — empty working tree, zero debugging artifacts (including `.stryker-tmp/`). Every disposition leaves a trace: fix implementation → commit in the PR; revise ADL → the sketch diff; exemption → a `DEFERRED` entry with expiry in `BACKLOG.md`.
 - **Promotion (only at K12):** the decision is taken in `architecture/REVIEW.md`, based on the evidence accumulated over all rounds. For each promoted assertion:
-  1. Allocate the next free ID from the matching series. The follow-ups already took `TR-S16`, `TR-S17` and `TR-D14`; the IDs reserved for the 16 promotions are listed as pending in `architecture/REVIEW.md` ("K12 decision") and in `s3-k12-final/answers.md` §1.
+  1. Allocate the next free ID from the matching series. The follow-ups already took `TR-S16`, `TR-S17` and `TR-D14`. The IDs allocated at K12 are listed in `architecture/REVIEW.md` ("K12 decision") and in `s3-k12-final/answers.md` §1; only `TR-P6`/`TR-P7` (K9-01) are still reserved.
   2. Move the ASSERT into the production ADL file, in the house style (§3.7).
-  3. Rename the test tag from `[KY-nn]` to `[TR-xx]` and, if its suite lives elsewhere, move the test next to it. The kata tests are already in `src/__tests__/architecture/`, inside the default suite and the `mutation` gate.
+  3. Rename the test tag from `[KY-nn]` to `[TR-xx]` and, if its suite lives elsewhere, move the test next to it. The kata tests are already in `src/__tests__/architecture/`, which runs in `architecture-checks.yml` (§8.2).
   4. If the assertion is the residue of a new stressor, add the line `# S<n> …: residue TR-xx` in `architecture-style.adl` (the `TR-E1` format).
   5. ~~Delete the remaining sketch and kata test.~~ **Decided 2026-11-30: keep them.** The sketches (`architecture/adl/*-kata.adl`) and the kata tests (`src/__tests__/architecture/k*.test.ts`) stay after promotion as the record; `answers.md` is the record of each decision. (Recorded in `architecture/REVIEW.md`, section "K12 decision".)
 
@@ -144,7 +144,7 @@ Checked against the repo on 2026-11-30. Only the items below are verified; the r
 | K12 folder: `answers.md`, no sketch | Applied |
 | K12 stage 1 (PR #92): ADL revisions in `contracts.adl`, `system.adl`, `architecture-style.adl`, and the comment in `capabilities.adl` | Applied (commit `015788d`) |
 | K12: tagging in `capabilities.adl` | Moved to `PLAN-ARCHITECTURE-AS-CODE-COMPLIANCE-FOLLOWUPS.md` §P4 (gated on 3 green scheduled runs) |
-| K12 promotion (§5): ID allocation, tag rename `[Kn-nn]` → `[TR-xx]` | Applied 2026-11-30 for 15 of the 16 `(a)` items: `TR-S18`, `TR-Q12`–`TR-Q16`, `TR-C11`, `TR-C12`, `TR-D15`, `TR-D16`, `TR-W11`, `TR-R9`, `TR-R10`, `TR-E2`, `TR-E3`. The ASSERT lives in the production ADL, the kata test carries the `TR-*` tag, and the sketch line says it was promoted. `K9-01` (`TR-P6`/`TR-P7`) moved to the follow-ups §P4 |
+| K12 promotion (§5): ID allocation, tag rename `[Kn-nn]` → `[TR-xx]` | Applied 2026-11-30 for 15 of the 16 `(a)` items: `TR-S18`, `TR-Q12`–`TR-Q16`, `TR-C11`, `TR-C12`, `TR-D15`, `TR-D16`, `TR-W11`, `TR-R9`, `TR-R10`, `TR-E2`, `TR-E3`. The ASSERT lives in the production ADL, the kata test carries the `TR-*` tag, and the sketch line says it was promoted. After the backlog fixes, the three held items were promoted too: `TR-D17` (K10-03), `TR-D18` (K10-02), `TR-W12` (K6-02). `K9-01` (`TR-P6`/`TR-P7`) moved to the follow-ups §P4 |
 | §8.2 all architecture tests under `architecture-checks.yml` | Applied 2026-11-30: excluded from the default suite (`vitest.config.ts`), `vitest.katas.config.ts` runs `src/__tests__/architecture/**`, workflow renamed and path-filtered, `release.yml` requires the check to be green on the same SHA, docs updated. Verified: 19 files / 153 tests |
 | §8.3 K10-03 → `TR-D17` | Applied 2026-11-30: `store.ts` records the failed supersede archive (`recordError`), overwrite still proceeds; unit test `[TR-D17]` in `index.test.ts`; BACKLOG entry removed; promoted into `data-governance.adl`. Verified: coverage 72 files / 1070 tests |
 | §8.4 K10-02 → `TR-D18` | Applied 2026-11-30: `store-learning.mjs` tags every PreCompact extract `precompact-extract`; behaviour test `[TR-D18]` in `store-learning-behavior.test.ts`; promoted into `data-governance.adl`; BACKLOG entry removed. Verified: store-learning suite 14/14 |
@@ -158,7 +158,7 @@ Checked against the repo on 2026-11-30. Only the items below are verified; the r
 | `architecture/REVIEW.md`: K12 decision and sign-off | Applied 2026-11-30. §12 re-audit drafted (§8.7) |
 | `s3-k12-final/answers.md` header | Corrected (commit `097b476`) |
 | `[TR-G2]` latest release | Applied: only semver tags (`vX.Y.Z`) set the cutoff |
-| Validation | `typecheck` green; after §8.2–§8.5: `test:coverage` 73 files / 1080 tests, `test:architecture-checks` 19 files / 153 tests, `test:integration` 24 tests, all green; `validate_architecture` (`record:false`) ok on all 12 systems, 94 production assertions passing. Stryker on the final state (commit `c4f272d`): exit 0, mutation score 85.87% (break 65) |
+| Validation | `typecheck` green; after §8.2–§8.5: `test:coverage` 73 files / 1080 tests, `test:architecture-checks` 19 files / 153 tests, `test:integration` 24 tests, all green; `validate_architecture` (`record:false`) ok on all 12 systems (94 production assertions before `TR-D17`, `TR-D18`, `TR-W12`; recount at the next run). Stryker last run locally on `c4f272d`: exit 0, 85.87% (break 65); CI Stryker green on `9649c80`; the `hasNulByte` change (`09a071f`) is checked by CI on the next push |
 
 **Next actions:** none in this plan. K9-01 continues in the follow-ups §P4; the maintainer confirms the §12 `Pass` rows in `REVIEW.md`.
 
