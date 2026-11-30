@@ -5,7 +5,7 @@ import { defineConfig, configDefaults } from 'vitest/config';
 // Dedicated config for the architecture-kata fitness functions
 // (src/__tests__/katas/**; see backlog-and-plans/PLAN-ARCHITECTURE-KATAS.md).
 // They are excluded from the default suite (vitest.config.ts) and from Stryker,
-// and run via `npm run test:katas` / .github/workflows/katas.yml instead.
+// and run via `npm run test:architecture-checks` / .github/workflows/architecture-checks.yml instead.
 export default defineConfig({
   test: {
     globals: true,

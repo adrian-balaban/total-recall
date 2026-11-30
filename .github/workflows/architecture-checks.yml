@@ -10,7 +10,7 @@
 #
 # Runs when anything a fitness function can observe changes: the kata folders,
 # the production source, the production ADL, or the workflow itself.
-name: katas
+name: architecture-checks
 
 on:
   push:
@@ -21,7 +21,7 @@ on:
       - 'plugins/total-recall/architecture/**'
       - 'plugins/total-recall/vitest.katas.config.ts'
       - 'plugins/total-recall/package.json'
-      - '.github/workflows/katas.yml'
+      - '.github/workflows/architecture-checks.yml'
   pull_request:
     branches: [main]
     paths:
@@ -30,7 +30,7 @@ on:
       - 'plugins/total-recall/architecture/**'
       - 'plugins/total-recall/vitest.katas.config.ts'
       - 'plugins/total-recall/package.json'
-      - '.github/workflows/katas.yml'
+      - '.github/workflows/architecture-checks.yml'
   workflow_dispatch:
 
 # Read-only: this workflow never pushes, tags or publishes.
@@ -38,7 +38,7 @@ permissions:
   contents: read
 
 jobs:
-  katas:
+  architecture-checks:
     name: Kata fitness functions (known-pass + known-fail)
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -56,4 +56,4 @@ jobs:
       - run: npm run typecheck
       # Fixtures are synthetic and live under os.tmpdir() (assert-tmp-path.ts);
       # nothing here reads a real vault.
-      - run: npm run test:katas
+      - run: npm run test:architecture-checks
