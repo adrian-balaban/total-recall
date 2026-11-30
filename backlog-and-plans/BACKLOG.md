@@ -246,6 +246,25 @@ default** where no line names one. An expired entry is a Fail at the next REVIEW
 - **Shape when picked up:** one `metrics.yml` run + one docs commit; no code.
 - **Expiry:** 2027-03-31.
 
+### Make `[TR-Q17]` fail instead of warn (P10 of applied/PLAN-ARCHITECTURE-AS-CODE-COMPLIANCE-FOLLOWUPS.md)
+- **What:** `[TR-Q17]` warns when a function first added in an agent-authored commit reaches
+  `MAX_CC_AGENT` (5). Decide whether it becomes a failing check, and at what limit. While at it,
+  confirm on a real pull request that `commit-trailer.yml` fails a trailer-less agent commit (verified
+  only locally so far).
+- **Trigger:** the warning list stays short for two releases, or agent-written code grows enough that a
+  hard limit pays off.
+- **Shape when picked up:** change the test's `console.warn` into an assertion (or a shrinking baseline like
+  `[TR-Q9]`); record the decision in GOVERNANCE §2.
+- **Expiry:** 2027-06-30.
+
+### REVIEW.md pass at the post-follow-ups baseline (§4 of applied/PLAN-ARCHITECTURE-AS-CODE-COMPLIANCE-FOLLOWUPS.md)
+- **What:** walk `plugins/total-recall/architecture/REVIEW.md` at the current `main`: move the baseline,
+  close or re-date the §1, §4, §5, §6, §7, §8 and §10 Partials now that `TR-P8`, `TR-P9`, `TR-C10`,
+  `TR-C13` and `TR-Q17` exist, and check that no BACKLOG entry has expired.
+- **Trigger:** the next release (GOVERNANCE §4: a REVIEW pass at every release).
+- **Shape when picked up:** one docs commit to REVIEW.md; no code.
+- **Expiry:** 2027-03-31.
+
 ### Contributor License Agreement and CLA Assistant (Phase 2b of applied/PLAN-RELICENSING-AGPL.md)
 - **What:** the CLA text (`CLA.md`, Harmony or Apache ICLA plus an explicit relicensing
   clause, read by a lawyer), linked from `CONTRIBUTING.md`, and CLA Assistant installed as a

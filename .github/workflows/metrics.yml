@@ -1,4 +1,4 @@
-# Manual measurement run (P7 step 4 of PLAN-ARCHITECTURE-AS-CODE-COMPLIANCE-FOLLOWUPS.md):
+# Manual measurement run (P7 step 4 of applied/PLAN-ARCHITECTURE-AS-CODE-COMPLIANCE-FOLLOWUPS.md):
 # coverage, mutation score, server startup and the full 20k benchmark on one runner, then
 # `npm run metrics` writes metrics/<version>.json. Nothing is committed: download the
 # artifact, review it, and commit metrics/<version>.json with the docs/QUALITY.md refresh.

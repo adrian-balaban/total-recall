@@ -3,15 +3,16 @@
 **Owner:** maintainer · **Created:** 2026-11-28 · **Baseline:** `main` @ `307c288`
 **Inputs:** `plugins/total-recall/architecture/adl/*.adl`, `architecture/GOVERNANCE.md`, `architecture/REVIEW.md` (pass at `69116ef`), checklist `ARCHITECTURE_AS_CODE_CHECKLIST.md`
 **Predecessor:** `applied/PLAN-ARCHITECTURE-AS-CODE-COMPLIANCE.md` (WP-0…WP-7). This plan finishes its open WPs and adds the gaps found in the 2026-11-28 re-review.
+**Status: APPLIED 2026-12-01** (maintainer decision). P1–P6, P8 and P9 are applied; P7 and P10 are applied except three items moved to `BACKLOG.md`: the measured QUALITY.md refresh (P7 step 4), the decision to make `[TR-Q17]` fail, and the REVIEW.md pass at the new baseline (§4).
 
-## 0. Starting point
+## 0. Starting point (2026-11-28)
 
 - No open **Fail**. Every Partial in `REVIEW.md` has a WP or a BACKLOG entry with an expiry.
 - 72 tagged assertions across 9 ADL files. `REVIEW.md` §3 still says 66.
 - Items already registered and time-boxed: TR-P6/P7 tagging (applied 2026-11-30), WP-5 (measurement refresh), WP-7 (contract churn and version fixtures).
 - Several governance rules are policy only, with no machine check: expiry enforcement, stale `it.fails`, the quantum rule, and the known-pass/known-fail fixtures.
 
-## Status (2026-11-30)
+## Status (2026-12-01)
 
 | WP | State |
 |---|---|
@@ -19,8 +20,8 @@
 | P4 | Applied 2026-11-30 (`TR-P6`/`TR-P7`, gate lowered to 2 green runs) |
 | P5 | Applied 2026-11-30 (`TR-P8`/`TR-P9`, startup budget profile and `scripts/startup-bench.ts`) |
 | P6 | Applied 2026-11-30 (`TR-C10`, `TR-C13`, `src/__tests__/fixtures/contracts/v1.0` and `v1.10`, `unwrapOrgIndex` exported) |
-| P7 | Partial: `scripts/metrics-snapshot.ts`, `npm run metrics`, the release-notes diff and the test are applied (2026-11-30). Step 4, the measured refresh of `docs/QUALITY.md` (which still measures v1.7.1) and the first `metrics/<version>.json`, is pending. Expiry 2027-03-31 |
-| P10 | Partial: fixture pairing and the agent ratchet (`TR-Q17`, advisory) and the commit-trailer check are applied (2026-11-30); the decision to turn the warning into a failure is still open |
+| P7 | Applied 2026-11-30 except step 4: `scripts/metrics-snapshot.ts`, `npm run metrics`, the release-notes diff, the test and the manual `metrics.yml` workflow exist. Step 4 (run `metrics.yml`, commit `metrics/<version>.json`, refresh `docs/QUALITY.md`) is in `BACKLOG.md` ("QUALITY.md baseline refresh") |
+| P10 | Applied 2026-11-30: fixture pairing, `[TR-Q17]` (advisory) and the commit-trailer check, verified on 2026-12-01 in a throwaway repo (a trailer-less agent commit exits 1, the others 0). Making `[TR-Q17]` fail is in `BACKLOG.md` |
 
 **Rules for every open step** (P5, P6, P7, P10):
 
@@ -71,7 +72,7 @@ Ordered by value ÷ effort. **Expiry** is the date after which the item counts a
 - [x] `RELEASE-SMOKE-TEST.md` §10: replace the interim "run locally and record" item with a checkbox against the latest scheduled run.
 - **Expiry:** 2027-03-31 (decide after ≥ 12 scheduled runs).
 
-### P5 — Remaining capability budgets (~2 h) — checklist §1.4, §4.8
+### P5 — Remaining capability budgets (~2 h) — checklist §1.4, §4.8 — APPLIED 2026-11-30
 
 Facts (checked 2026-11-30): the index cap lives in `PLUGIN/src/index-cache.ts` (`loadConfig().indexMaxEntries`, default 300); `PLUGIN/src/__tests__/index-cache.test.ts` already has the test "the default cap is 300 and indexMaxEntries in config.json overrides it" (~line 448). No test measures server start time; `docs/QUALITY.md` shows 99 ms from v1.6.8.
 
@@ -109,7 +110,7 @@ Facts (checked 2026-11-30): the server exposes 22 tools by default (17 core + 5 
 - **Expiry:** 2027-06-30.
 - **Done when:** validation set green; `ls PLUGIN/src/__tests__/fixtures/contracts` lists at least two versions.
 
-### P7 — Measurement refresh and trends (WP-5) — checklist §1.9, §4.15, §7, §8.7 — PARTIAL (script applied 2026-11-30; step 4 pending)
+### P7 — Measurement refresh and trends (WP-5) — checklist §1.9, §4.15, §7, §8.7 — APPLIED 2026-12-01 (step 4 moved to BACKLOG.md)
 
 Facts (checked 2026-11-30): `docs/QUALITY.md` (repo root) measures v1.7.1 at `af0c7cf`; start time, lead time, time to restore and scale still show v1.6.8. Sections: Summary, Tests and mutation, Complexity, Components (A/I/D), Quantum coupling (NDQMS), Delivery (DORA), Scale, Reproduce. Stryker mutates 19 files (`stryker.conf.json` `mutate`). No `metrics/` folder exists.
 
@@ -133,7 +134,7 @@ Facts (checked 2026-11-30): `docs/QUALITY.md` (repo root) measures v1.7.1 at `af
 
 - [x] `ASSERT(Journal entries and .superseded archives of Personal Vault never enter an org sync) # [TR-D14]`. Add it to the e2e sync test: seed both, sync, and assert they are absent from the remote tree.
 
-### P10 — Agent governance hardening (advisory first) — PARTIAL (fixture pairing, TR-Q17 and commit trailer applied 2026-11-30) — checklist §7.5, §9.4, §11.7, §11.9
+### P10 — Agent governance hardening (advisory first) — APPLIED 2026-12-01 (the TR-Q17 failure decision moved to BACKLOG.md) — checklist §7.5, §9.4, §11.7, §11.9
 
 Facts (checked 2026-11-30): `[TR-Q9]` in `PLUGIN/src/__tests__/architecture/fitness.test.ts` (~line 209) fails any function at `MAX_CC = 10` or above outside `complexity-baseline.json`; the measurer is `complexity.ts`. Agent commits carry `Co-Authored-By: Claude <model> <noreply@anthropic.com>` (122 in the last 200 commits, five model names).
 
@@ -145,6 +146,7 @@ Facts (checked 2026-11-30): `[TR-Q9]` in `PLUGIN/src/__tests__/architecture/fitn
 - [x] **Step 2.** Put the parsing in `PLUGIN/scripts/check-commit-trailers.mjs` (exported function `missingTrailer(commits)`), called by the workflow, and test it in `PLUGIN/src/__tests__/check-commit-trailers.test.ts`: known-pass, a body with the trailer; known-fail, a body that says `Generated with [Claude Code]` without it.
 - [x] **Step 3 — docs.** GOVERNANCE §2 "Agents" paragraph: name `[TR-Q17]` and `commit-trailer.yml`. CODEOWNERS stays out until a second maintainer joins (§2 "Not doing").
 - **Done when:** validation set green; a test PR with a trailer-less agent commit fails `commit-trailer.yml`.
+- **Verified 2026-12-01 (locally, no test PR):** in a throwaway repo, `check-commit-trailers.mjs` exits 1 and names the SHA for a commit that says `Generated with [Claude Code]` without the trailer, and exits 0 for the commit with the trailer and for a human-only range. `commit-trailer.yml` passed on PR #95, whose commits all carry the trailer.
 
 ## 2. Not doing (recorded tolerances)
 
@@ -158,6 +160,8 @@ Facts (checked 2026-11-30): `[TR-Q9]` in `PLUGIN/src/__tests__/architecture/fitn
 
 ## 3. Sequencing
 
+**Closed 2026-12-01:** all packages ran in this order; the leftovers are in `BACKLOG.md`.
+
 1. **Now:** P1 → P2 → P3 → P8 → P9. These are cheap, deterministic, and mostly one file each.
 2. **Next release:** P5, P7 (with the REVIEW.md pass due per GOVERNANCE §4).
 3. **Gated or later:** P6 (by 2027-06-30), P10 (advisory now). P4 applied 2026-11-30.
@@ -166,4 +170,4 @@ Facts (checked 2026-11-30): `[TR-Q9]` in `PLUGIN/src/__tests__/architecture/fitn
 
 - Every new rule is a tagged ASSERT with a test that carries its ID (`adl-coverage.test.ts` green), and each has a known-pass and a known-fail case.
 - GOVERNANCE §1 has rows for the new families (`TR-G*`, `TR-A*`), and §2 has no "pending" text.
-- A REVIEW.md pass at the new baseline shows the §1, §4, §5, §6, §7, §8 and §10 Partials closed or re-dated, with no expired BACKLOG entry.
+- A REVIEW.md pass at the new baseline shows the §1, §4, §5, §6, §7, §8 and §10 Partials closed or re-dated, with no expired BACKLOG entry. *(Not done when the plan closed: moved to `BACKLOG.md`, due at the next release per GOVERNANCE §4.)*

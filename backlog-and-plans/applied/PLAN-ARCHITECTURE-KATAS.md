@@ -251,7 +251,7 @@ Rules for every step:
 - **Status:** applied 2026-11-30 through the follow-ups §P4, after the gate was lowered from 3 to 2 green runs (maintainer decision).
 
 - **Gate:** do this only when `gh run list --workflow mutation.yml --event schedule --limit 5 --json conclusion` shows at least 2 `"success"` entries in a row (was 3 until 2026-11-30). If not, stop: nothing to do yet.
-- **Do:** the checklist in `backlog-and-plans/PLAN-ARCHITECTURE-AS-CODE-COMPLIANCE-FOLLOWUPS.md` §P4 (recalibrate `scripts/loadtest-budget.json`, tag the two ASSERTs in `capabilities.adl` as `[TR-P6]` and `[TR-P7]`, remove "TR-P6/P7 pending" from GOVERNANCE §2, update `RELEASE-SMOKE-TEST.md` §10). Then rename `[K9-01]` to the new IDs in `k9-fitness-first.test.ts` and mark the sketch line promoted.
+- **Do:** the checklist in `backlog-and-plans/applied/PLAN-ARCHITECTURE-AS-CODE-COMPLIANCE-FOLLOWUPS.md` §P4 (recalibrate `scripts/loadtest-budget.json`, tag the two ASSERTs in `capabilities.adl` as `[TR-P6]` and `[TR-P7]`, remove "TR-P6/P7 pending" from GOVERNANCE §2, update `RELEASE-SMOKE-TEST.md` §10). Then rename `[K9-01]` to the new IDs in `k9-fitness-first.test.ts` and mark the sketch line promoted.
 
 ### 8.7 Re-audit the §12 minimum release gate
 
