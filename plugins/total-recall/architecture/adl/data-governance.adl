@@ -40,3 +40,7 @@ ASSERT(The journal records only personal store, update and delete actions) # [TR
 # in the Personal Vault, so the org sync (which only ever stages the org vault) must never
 # carry them to the shared repository.
 ASSERT(Journal entries and .superseded archives of Personal Vault never enter an org sync) # [TR-D14]
+ASSERT(Index: each persisted artifact is written only by its declared writer files, and every production file with a raw filesystem write is on the writer inventory) # [TR-D15]
+ASSERT(Org Push: every file that can run a git push imports the privacy filter, and the only such file is sync-org-memory.mjs) # [TR-D16]
+ASSERT(Supersede Archive: a failed archive of the prior body is recorded, never swallowed) # [TR-D17]
+ASSERT(Provenance: every memory writer stamps a session or an origin) # [TR-D18]

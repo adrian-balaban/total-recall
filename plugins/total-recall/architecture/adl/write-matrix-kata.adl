@@ -15,11 +15,11 @@ DEFINE SYSTEM Total Recall K5 Sandbox AS trk5
 # invertedIndex.json: persistence; .index-cache.txt: the cache builder, TR-W8; vectors.db: the vector
 # store). Memory .md files and the journal are written by raw filesystem calls, so the same rule is
 # an inventory: any production file with a raw write sink must be named.
-ASSERT(Index: each persisted artifact is written only by its declared writer files, and every production file with a raw filesystem write is on the writer inventory) # [K5-01]
+# K5-01 promoted as TR-D15 on 2026-11-30; the assertion now lives in data-governance.adl.
 
 # TR-D3 says the org push is filtered. The matrix reading: every file in the repo that can run a
 # git push is itself wired to the privacy filter, in any language (TS, mjs, shell).
-ASSERT(Org Push: every file that can run a git push imports the privacy filter, and the only such file is sync-org-memory.mjs) # [K5-02]
+# K5-02 promoted as TR-D16 on 2026-11-30; the assertion now lives in data-governance.adl.
 
 # Not re-asserted, answered with existing evidence (answers.md): vault routing (TR-D1, TR-D2),
 # the filter fails closed (TR-D3), atomic writes (TR-W1), one cache writer (TR-W8).

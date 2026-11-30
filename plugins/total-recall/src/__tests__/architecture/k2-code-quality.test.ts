@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Adrian Balaban
 // K2 — quality of agent-generated code (course pp. 28–29). Sketch: plugins/total-recall/architecture/katas/s1-k2-code-quality/adl/code-quality-kata.adl
-// Fitness functions for [K2-01]..[K2-03]; each has a known-pass and a known-fail case (plan §3.3).
+// Fitness functions for [TR-Q12]..[K2-03]; each has a known-pass and a known-fail case (plan §3.3).
 // Fixtures are synthetic and live under os.tmpdir(); the real tree is only read.
 import { describe, it, expect, afterAll } from 'vitest';
 import * as fs from 'fs';
@@ -51,21 +51,21 @@ const ccOf = (m: FnComplexity[], name: string) => m.find(f => f.name === name)?.
 const branchy = (n: number) =>
   `export function f${n}(x: number): number {\n${Array.from({ length: n }, (_, i) => `  if (x === ${i}) return ${i};`).join('\n')}\n  return -1;\n}\n`;
 
-// ---- [K2-01] the measurer reproduces the course's number ------------------
+// ---- [TR-Q12] the measurer reproduces the course's number ------------------
 // The course's Task 1 answer is 15. A fitness function built on a metric is only
 // believed if the metric agrees with an independent answer on a known input.
-describe('[K2-01] cyclomatic complexity is measured the way the course counts it', () => {
-  it('[K2-01] known-pass: the ported grade() measures 15, as in the course answer', () => {
+describe('[TR-Q12] cyclomatic complexity is measured the way the course counts it', () => {
+  it('[TR-Q12] known-pass: the ported grade() measures 15, as in the course answer', () => {
     const root = tmpTree({ 'src/grade.ts': GRADE_FN });
     expect(ccOf(measureComplexity(root), 'grade')).toBe(15);
   });
-  it('[K2-01] known-pass: a straight-line function measures 1 and each decision adds exactly 1', () => {
+  it('[TR-Q12] known-pass: a straight-line function measures 1 and each decision adds exactly 1', () => {
     const root = tmpTree({ 'src/a.ts': 'export const a = (x: number) => x + 1;\n', 'src/b.ts': branchy(3) });
     const m = measureComplexity(root);
     expect(ccOf(m, 'a')).toBe(1);
     expect(ccOf(m, 'f3')).toBe(4);
   });
-  it('[K2-01] known-fail: grade() breaks both limits, the agent one and the human one', () => {
+  it('[TR-Q12] known-fail: grade() breaks both limits, the agent one and the human one', () => {
     const root = tmpTree({ 'src/grade.ts': GRADE_FN });
     const over = (limit: number) => measureComplexity(root).filter(f => f.cc >= limit).map(f => f.name);
     expect(over(MAX_CC_AGENT)).toEqual(['grade']);

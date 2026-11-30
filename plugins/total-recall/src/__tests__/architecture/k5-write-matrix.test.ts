@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Adrian Balaban
 // K5 — the write matrix and privacy (course pp. 33–38: "which services may touch which database").
-// Sketch: plugins/total-recall/architecture/katas/s2-k5-write-matrix/adl/write-matrix-kata.adl. Fitness functions for [K5-01], [K5-02];
+// Sketch: plugins/total-recall/architecture/katas/s2-k5-write-matrix/adl/write-matrix-kata.adl. Fitness functions for [TR-D15], [TR-D16];
 // each has a known-pass and a known-fail. Fixtures are synthetic and live under os.tmpdir().
 import { describe, it, expect, afterAll } from 'vitest';
 import * as fs from 'fs';
@@ -40,7 +40,7 @@ function listFiles(base: string, sub: string, ext: RegExp): string[] {
 const read = (base: string, rel: string) => fs.readFileSync(path.join(base, rel), 'utf8');
 const strip = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, ''); // code, not comments
 
-// ---- [K5-01] "only written by": the write matrix ------------------------------------------------
+// ---- [TR-D15] "only written by": the write matrix ------------------------------------------------
 // The write matrix of the vault, as the course's access assertions: each persisted artifact has a
 // declared set of writer files. Two views. (a) per artifact: the files that reference the artifact's
 // path AND hold a write sink. (b) an inventory: every production file with a raw filesystem write
@@ -68,37 +68,37 @@ function unlistedFsWriters(base: string): string[] {
   return listFiles(base, 'src', /\.ts$/).filter(f => FS_SINK.test(strip(read(base, f))) && !FS_WRITERS.includes(f));
 }
 
-describe('[K5-01] every persisted artifact is written only by its declared writers', () => {
+describe('[TR-D15] every persisted artifact is written only by its declared writers', () => {
   const clean = {
     'src/persistence.ts': "import { INDEX_PATH, INVERTED_INDEX_PATH } from './paths.js';\natomicWrite(INDEX_PATH, 'x');\natomicWrite(INVERTED_INDEX_PATH, 'y');\n",
     'src/paths.ts': "export const INDEX_PATH = 'a';\nexport const INVERTED_INDEX_PATH = 'b';\n",
     'src/tools/store.ts': "fs.writeFileSync(filePath, body);\n",
   };
-  it('[K5-01] known-pass: only the declared writer references index.json together with a write sink', () => {
+  it('[TR-D15] known-pass: only the declared writer references index.json together with a write sink', () => {
     const root = tmpTree(clean);
     expect(artifactWriters(root, MATRIX['index.json']!)).toEqual(['src/persistence.ts']);
     expect(unlistedFsWriters(root)).toEqual([]);
   });
-  it('[K5-01] known-fail: a rogue writer of index.json is named exactly', () => {
+  it('[TR-D15] known-fail: a rogue writer of index.json is named exactly', () => {
     const root = tmpTree({ ...clean, 'src/rogue.ts': "import { INDEX_PATH } from './paths.js';\nfs.writeFileSync(INDEX_PATH, '{}');\n" });
     expect(artifactWriters(root, MATRIX['index.json']!)).toEqual(['src/persistence.ts', 'src/rogue.ts']);
   });
-  it('[K5-01] known-fail: an unlisted file with a raw filesystem write is reported, comments are not', () => {
+  it('[TR-D15] known-fail: an unlisted file with a raw filesystem write is reported, comments are not', () => {
     const root = tmpTree({ ...clean, 'src/sneaky.ts': "fs.unlinkSync(somewhere);\n", 'src/doc.ts': "// fs.writeFileSync(x) in a comment\n/* fs.rmSync(y) */\n" });
     expect(unlistedFsWriters(root)).toEqual(['src/sneaky.ts']);
   });
-  it('[K5-01] known-pass: on the real tree each artifact has exactly its declared writers', () => {
+  it('[TR-D15] known-pass: on the real tree each artifact has exactly its declared writers', () => {
     for (const [name, rule] of Object.entries(MATRIX)) expect([name, artifactWriters(PLUGIN, rule)]).toEqual([name, rule.writers]);
     expect(unlistedFsWriters(PLUGIN)).toEqual([]);
     expect(FS_WRITERS.every(w => FS_SINK.test(strip(read(PLUGIN, w))))).toBe(true); // no stale entries in the list
   });
-  it('[K5-01] known-fail: SQL writes outside the vector store are reported', () => {
+  it('[TR-D15] known-fail: SQL writes outside the vector store are reported', () => {
     const root = tmpTree({ 'src/vectorStore.ts': "d.prepare('INSERT INTO vec_memories(key) VALUES (?)').run(k);\n", 'src/other.ts': "db.prepare('DELETE FROM vec_memories').run();\n" });
     expect(artifactWriters(root, MATRIX['vectors.db']!)).toEqual(['src/other.ts', 'src/vectorStore.ts']);
   });
 });
 
-// ---- [K5-02] nothing reaches the org remote except through the privacy filter --------------------
+// ---- [TR-D16] nothing reaches the org remote except through the privacy filter --------------------
 // [TR-D3] says Org Sync pushes only after Privacy Filter passes the memory. The matrix view of it:
 // every file that can run a git push is on the declared list and itself imports the filter.
 const PUSH = /(?:\[\s*'push'|git\s+push\b)/;
@@ -109,13 +109,13 @@ function pushSites(base: string): string[] {
 }
 const unfilteredPushSites = (base: string) => pushSites(base).filter(f => !FILTER.test(strip(read(base, f))));
 
-describe('[K5-02] a push site always knows the privacy filter', () => {
-  it('[K5-02] known-pass: a push site that imports the filter is fine', () => {
+describe('[TR-D16] a push site always knows the privacy filter', () => {
+  it('[TR-D16] known-pass: a push site that imports the filter is fine', () => {
     const root = tmpTree({ 'scripts/sync.mjs': "import { privacyCheck } from '../dist/privacy-filter.mjs';\ngit(dir, ['push', 'origin']);\n" });
     expect(pushSites(root)).toEqual(['scripts/sync.mjs']);
     expect(unfilteredPushSites(root)).toEqual([]);
   });
-  it('[K5-02] known-fail: a push site without the filter, in any language, is reported', () => {
+  it('[TR-D16] known-fail: a push site without the filter, in any language, is reported', () => {
     const root = tmpTree({
       'scripts/leak.mjs': "git(dir, ['push', 'origin']);\n",
       'hooks/scripts/leak.sh': "git push origin main\n",
@@ -123,7 +123,7 @@ describe('[K5-02] a push site always knows the privacy filter', () => {
     });
     expect(unfilteredPushSites(root)).toEqual(['hooks/scripts/leak.sh', 'scripts/leak.mjs']);
   });
-  it('[K5-02] known-pass: on the real tree the only push site is sync-org-memory.mjs and it imports the filter', () => {
+  it('[TR-D16] known-pass: on the real tree the only push site is sync-org-memory.mjs and it imports the filter', () => {
     expect(pushSites(PLUGIN)).toEqual(['scripts/sync-org-memory.mjs']);
     expect(unfilteredPushSites(PLUGIN)).toEqual([]);
   });

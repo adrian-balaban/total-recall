@@ -15,7 +15,7 @@ DEFINE SYSTEM Total Recall K2 Sandbox AS trk2
 # A fitness function built on a metric is only believed if the metric agrees with an independent
 # answer. The course's agent-written grade() is 15 (page 28, Task 1); the measurer behind TR-Q9
 # must say the same on a TypeScript port of it.
-ASSERT(Complexity Measure counts decision points the way the course does: the ported grade() is 15, a straight-line function is 1) # [K2-01]
+# K2-01 promoted as TR-Q12 on 2026-11-30; the assertion now lives in code-quality.adl.
 
 # The course's agent limit (per method < 5) cannot be a flat rule here: 71 existing functions sit
 # in [5,10). As a ratchet over the functions outside the TR-Q9 baseline it can: today's count is

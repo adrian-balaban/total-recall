@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Adrian Balaban
 // K10 — "no memory may be lost" (course pp. 35–36: no-lost-answer reconciliation).
-// Sketch: plugins/total-recall/architecture/katas/s3-k10-no-lost-memory/adl/no-lost-memory-kata.adl. Fitness functions for [K10-01]..[K10-03];
+// Sketch: plugins/total-recall/architecture/katas/s3-k10-no-lost-memory/adl/no-lost-memory-kata.adl. Fitness functions for [K10-01]..[TR-D17];
 // each has a known-pass and a known-fail. Fixtures are synthetic strings (source and backlog text).
 // The .md files are the only copy of a memory's content (plugins/total-recall/CLAUDE.md), so these
 // are the paths where content can be lost: a half-written file, an archive that failed silently, and
@@ -52,7 +52,7 @@ describe('[K10-01] raw memory-file writes are a recorded, expiring exemption', (
   });
 });
 
-// ---- [K10-02] provenance: every memory writer says where a memory came from -----------------------
+// ---- [TR-D18] provenance: every memory writer says where a memory came from -----------------------
 // A memory the PreCompact hook extracted and one an agent stored on purpose are different in trust and
 // in how to prune them. The server stamps the session. The hook writes `sessions: []` and no marker.
 function emptyProvenanceWriters(files: Record<string, string>): string[] {
@@ -61,21 +61,21 @@ function emptyProvenanceWriters(files: Record<string, string>): string[] {
     .map(([name]) => name);
 }
 
-describe('[K10-02] no memory writer leaves provenance empty', () => {
-  it('[K10-02] known-pass: a writer that stamps the session, or an origin, is fine', () => {
+describe('[TR-D18] no memory writer leaves provenance empty', () => {
+  it('[TR-D18] known-pass: a writer that stamps the session, or an origin, is fine', () => {
     expect(emptyProvenanceWriters({ 'a.ts': 'const fm = { sessions: [sessionId] };\n', 'b.mjs': "const fm = { sessions: [], source: 'precompact' };\n" })).toEqual([]);
   });
-  it('[K10-02] known-fail: a writer with empty sessions and no origin is named', () => {
+  it('[TR-D18] known-fail: a writer with empty sessions and no origin is named', () => {
     expect(emptyProvenanceWriters({ 'hook.mjs': 'const fm = { title, sessions: [], created: now };\n' })).toEqual(['hook.mjs']);
   });
-  it('[K10-02] the real writers: the PreCompact extractor leaves provenance empty (finding, pinned)', () => {
+  it('[TR-D18] the real writers: the PreCompact extractor stamps its provenance', () => {
     const files = { 'src/tools/store.ts': read(PLUGIN, 'src/tools/store.ts'), 'hooks/scripts/store-learning.mjs': read(PLUGIN, 'hooks/scripts/store-learning.mjs') };
-    // Disposition: BACKLOG entry (answers.md). When the extractor stamps an origin, this becomes [].
-    expect(emptyProvenanceWriters(files)).toEqual(['hooks/scripts/store-learning.mjs']);
+    // Fixed 2026-11-30 (BACKLOG entry removed): the extractor stamps the precompact-extract tag.
+    expect(emptyProvenanceWriters(files)).toEqual([]);
   });
 });
 
-// ---- [K10-03] a data-preserving step that fails must say so --------------------------------------
+// ---- [TR-D17] a data-preserving step that fails must say so --------------------------------------
 // A force-overwrite archives the prior body under .superseded before it overwrites. The archive is
 // best-effort, so a failed archive does not block the overwrite, and the prior body is gone. That is a
 // defensible choice only if the failure is recorded. The check: the archive block has a catch that
@@ -87,15 +87,15 @@ function silentArchiveCatch(storeSrc: string): boolean {
   return /\bcatch\b/.test(block) && !/recordError\(|\bthrow\b/.test(code(block).slice(code(block).indexOf('catch')));
 }
 
-describe('[K10-03] a failed supersede archive is recorded', () => {
-  it('[K10-03] known-pass: an archive catch that records the error is fine', () => {
+describe('[TR-D17] a failed supersede archive is recorded', () => {
+  it('[TR-D17] known-pass: an archive catch that records the error is fine', () => {
     expect(silentArchiveCatch("path.join(root, '.superseded', c);\n} catch (e) { recordError(String(e)); }\nsupersededAt = [];\n")).toBe(false);
   });
-  it('[K10-03] known-fail: an archive catch that swallows the error is named', () => {
+  it('[TR-D17] known-fail: an archive catch that swallows the error is named', () => {
     expect(silentArchiveCatch("path.join(root, '.superseded', c);\n} catch { /* best-effort */ }\nsupersededAt = [];\n")).toBe(true);
   });
-  it('[K10-03] the real store.ts: the archive failure is swallowed (finding, pinned)', () => {
-    // Disposition: BACKLOG entry (answers.md). When the catch records the error, flip this to false.
-    expect(silentArchiveCatch(read(PLUGIN, 'src/tools/store.ts'))).toBe(true);
+  it('[TR-D17] the real store.ts records the archive failure', () => {
+    // Fixed 2026-11-30 (BACKLOG entry removed): the catch calls recordError.
+    expect(silentArchiveCatch(read(PLUGIN, 'src/tools/store.ts'))).toBe(false);
   });
 });

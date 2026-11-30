@@ -145,6 +145,74 @@ suite('sync-org-memory.mjs end-to-end (#1: org sync actually commits+pushes)', (
     expect(remoteTree()).not.toContain('org-vault/architecture/not-org-tagged.md');
   });
 
+  // K6-02: every saga failure mode is exercised here, so none of them is silent.
+  it('[K6-02] usage error: no key and no --drain exits without pushing', () => {
+    const res = runMjs('');
+    expect(res.stderr).toContain('Usage: sync-org-memory.mjs');
+    expect(remoteTree()).toEqual(expect.not.arrayContaining(['org-vault/']));
+  });
+
+  it('[K6-02] unset orgRepo: refuses to run without an orgRepo and does not push', () => {
+    const cfg = path.join(tmpHome, '.total-recall', 'config.json');
+    const saved = fs.readFileSync(cfg, 'utf8');
+    fs.writeFileSync(cfg, JSON.stringify({}));
+    try {
+      const res = runMjs('org/architecture/no-repo');
+      expect(res.stderr).toContain('orgRepo is not set');
+    } finally {
+      fs.writeFileSync(cfg, saved);
+    }
+  });
+
+  it('[K6-02] rejects a key that escapes the vault (Org key escapes vault) and does not push', () => {
+    const res = runMjs('org/../../escape');
+    expect(res.stderr).toContain('Org key escapes vault');
+    expect(remoteTree().join('\n')).not.toContain('escape');
+  });
+
+  it('[K6-02] a missing org file is reported (file not found) and nothing is pushed', () => {
+    const res = runMjs('org/architecture/does-not-exist');
+    expect(res.stderr).toContain('Org file not found');
+    expect(remoteTree().join('\n')).not.toContain('does-not-exist');
+  });
+
+  it('[K6-02] a failed branch switch skips the sync and never pushes from the wrong branch (Cannot switch)', () => {
+    // Stage an untracked file that clashes with a tracked file on the org branch, so
+    // `git switch` refuses. The script must skip, not push from whatever branch is checked out.
+    // The org memory must exist (otherwise the script stops earlier with 'Org file not found').
+    writeOrgMemory('architecture/clash-branch', { title: 'Clash Branch', tags: ['org'], author: ME }, '## Executive Summary\n\nSwitch probe.\n');
+    // Pin orgBranch so the script targets org-vault explicitly. Without it the script takes the
+    // CURRENT branch as its target (detectOrgBranch), so it would never try to switch.
+    const cfg = path.join(tmpHome, '.total-recall', 'config.json');
+    const savedCfg = fs.readFileSync(cfg, 'utf8');
+    fs.writeFileSync(cfg, JSON.stringify({ orgRepo: remote, orgBranch: 'org-vault' }));
+    // org-vault tracks architecture/clash.md; wrong-branch does not, and has an untracked copy.
+    writeMkdir(path.join(orgVault, 'architecture', 'clash.md'), 'tracked on org-vault\n');
+    git(['add', '-A'], { cwd: orgVault });
+    git(['commit', '-m', 'track clash'], { cwd: orgVault });
+    git(['checkout', '-b', 'wrong-branch'], { cwd: orgVault });
+    git(['rm', '--cached', 'architecture/clash.md'], { cwd: orgVault });
+    git(['commit', '-m', 'untrack clash on wrong-branch'], { cwd: orgVault });
+    try {
+      writeMkdir(path.join(orgVault, 'architecture', 'clash.md'), 'local, untracked\n');
+      const res = runMjs('org/architecture/clash-branch');
+      expect(res.stderr).toContain('Cannot switch org vault to');
+      expect(remoteTree().join('\n')).not.toContain('clash-branch');
+    } finally {
+      // Always restore the org vault, even when an assertion above fails, so later tests
+      // in this suite still run on org-vault.
+      git(['checkout', '-f', 'org-vault'], { cwd: orgVault });
+      fs.writeFileSync(cfg, savedCfg);
+    }
+  });
+
+  it('[K6-02] a note tagged both org and personal is rejected before staging (Rejecting org key)', () => {
+    writeOrgMemory('architecture/both-tags', { title: 'Both Tags', tags: ['org', 'personal'], author: ME }, '## Executive Summary\n\nTagged twice.\n');
+    const res = runMjs('org/architecture/both-tags');
+    expect(res.stderr).toContain('tagged both org and personal');
+    expect(remoteTree().join('\n')).not.toContain('both-tags');
+  });
+
   it('blocks (does not push) a memory containing a non-allowlisted email', () => {
     const key = 'org/architecture/leaky';
     writeOrgMemory('architecture/leaky', { title: 'Leaky Doc', tags: ['org'], author: 'tester' }, '## Executive Summary\n\nContact user@gmail.com for access.\n');

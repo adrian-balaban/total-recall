@@ -41,7 +41,7 @@ function listTsFiles(base: string): string[] {
   return out;
 }
 
-// ---- [K1-01] the partition has no missing link ------------------------------------------------
+// ---- [TR-S18] the partition has no missing link ------------------------------------------------
 const adlComponentIds = (adl: string): string[] =>
   [...adl.matchAll(/^\s*DEFINE COMPONENT (.+?) AS (\S+)/gm)].map((m) => m[2]!);
 
@@ -58,23 +58,23 @@ function emptyComponents(sets: Record<string, RegExp>, files: string[]): string[
 }
 
 describe('K1 structure partition', () => {
-  it('[K1-01] known-pass: structure.adl components and COMPONENT_FILES keys match both ways', () => {
+  it('[TR-S18] known-pass: structure.adl components and COMPONENT_FILES keys match both ways', () => {
     const ids = adlComponentIds(fs.readFileSync(STRUCTURE_ADL, 'utf8'));
     expect(ids.length).toBeGreaterThan(0);
     expect(linkMismatch(ids, Object.keys(COMPONENT_FILES))).toEqual({ adlOnly: [], mapOnly: [] });
   });
 
-  it('[K1-01] known-fail: a ghost ADL component and an unlisted file-set are both reported', () => {
+  it('[TR-S18] known-fail: a ghost ADL component and an unlisted file-set are both reported', () => {
     const adl = 'DEFINE COMPONENT Real AS real\nDEFINE COMPONENT Ghost AS ghost\n';
     const keys = ['real', 'extra'];
     expect(linkMismatch(adlComponentIds(adl), keys)).toEqual({ adlOnly: ['ghost'], mapOnly: ['extra'] });
   });
 
-  it('[K1-01] known-pass: every real component still owns at least one production file', () => {
+  it('[TR-S18] known-pass: every real component still owns at least one production file', () => {
     expect(emptyComponents(COMPONENT_FILES, listTsFiles(ROOT))).toEqual([]);
   });
 
-  it('[K1-01] known-fail: a file-set matching nothing in a synthetic tree is reported by name', () => {
+  it('[TR-S18] known-fail: a file-set matching nothing in a synthetic tree is reported by name', () => {
     const dir = tmpTree({ 'src/state.ts': '', 'src/paths.ts': '' });
     const sets = { state: /^src\/state\.ts$/, paths: /^src\/paths\.ts$/, persistence: /^src\/persistence\.ts$/ };
     expect(emptyComponents(sets, listTsFiles(dir))).toEqual(['persistence']);

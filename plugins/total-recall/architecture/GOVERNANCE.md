@@ -8,7 +8,7 @@ Every ADL assertion is a fitness function enforced by a test that carries its ID
 
 | ADL file (family) | Owner | Threshold lives in | Trigger | Data source | Remediation on failure |
 |---|---|---|---|---|---|
-| `structure.adl` (`TR-S*`) | maintainer | the assertions + `components.ts` sets | every push/PR (`mutation.yml`) | ArchUnitTS import graph | fix the import; or revise `structure.adl` + `components.ts` together |
+| `structure.adl` (`TR-S*`) | maintainer | the assertions + `components.ts` sets | every push/PR (`architecture-checks.yml`) | ArchUnitTS import graph | fix the import; or revise `structure.adl` + `components.ts` together |
 | `data-governance.adl` (`TR-D*`) | maintainer (org sync: same) | the assertions | every push/PR | unit + e2e sync tests | fix the code path; a deliberate policy change revises the ADL first |
 | `runtime-safety.adl` (`TR-R*`) | maintainer | the assertions + `package.json` build flags (`[TR-R7]`) | every push/PR | unit tests, bundle checks | fix the code/build; never widen the rule to get green |
 | `workflows.adl` (`TR-W*`) | maintainer (shutdown / org sync per GOVERNANCE §2) | the assertions | every push/PR | unit + integration + e2e tests | fix the workflow code; crash-matrix row updated in REVIEW §4 |
@@ -54,7 +54,7 @@ A newly introduced pre-code objective may temporarily live as `it.fails('[TR-…
 
 | Check class | When |
 |---|---|
-| Static + structural + contract + crash-safety gates | every push/PR (`mutation.yml`) |
+| Static + structural + contract + crash-safety gates (architecture tests) | every push/PR (`architecture-checks.yml`, required by `release.yml`) |
 | Smoke benchmark (budget-enforced) | every push/PR (`benchmark-smoke` job) |
 | Full 20k benchmark | weekly schedule + `workflow_dispatch`, before a release (RELEASE-SMOKE-TEST §10) |
 | Trend metrics (QUALITY.md refresh, DORA, NDQMS) | per release, or quarterly — whichever comes first (WP-5) |
@@ -62,7 +62,7 @@ A newly introduced pre-code objective may temporarily live as `it.fails('[TR-…
 
 ## 5. Governance boundary
 
-The stable governance boundary for this repository is the `mutation.yml` workflow: everything load-bearing fails there, on the same SHA that `release.yml` is allowed to publish. The shipped spec-driven MCP tools (`validate_architecture`, `index_architecture`) expose the same governance model to users' own repositories — the tool is its own dogfood.
+The stable governance boundary for this repository is the `mutation.yml` workflow together with `architecture-checks.yml`: everything load-bearing fails in one of them, and `release.yml` publishes only a SHA on which both are green. The shipped spec-driven MCP tools (`validate_architecture`, `index_architecture`) expose the same governance model to users' own repositories — the tool is its own dogfood.
 
 ## 6. Reevaluation triggers
 

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Adrian Balaban
 // K4 — repo topology and shared code (course pp. 26–27).
-// Sketch: plugins/total-recall/architecture/katas/s1-k4-repo-topology/adl/repo-topology-kata.adl. Fitness functions for [K4-01], [K4-02];
+// Sketch: plugins/total-recall/architecture/katas/s1-k4-repo-topology/adl/repo-topology-kata.adl. Fitness functions for [TR-Q13], [TR-Q14];
 // each has a known-pass and a known-fail. Fixtures are synthetic and live under os.tmpdir().
 import { describe, it, expect, afterAll } from 'vitest';
 import { execFileSync } from 'child_process';
@@ -26,7 +26,7 @@ function tmpTree(files: Record<string, string>): string {
 }
 afterAll(() => { for (const d of tmpDirs) { assertTmpPath(d); fs.rmSync(d, { recursive: true, force: true }); } });
 
-// ---- [K4-01] the release strip list is an inventory, not a list of known names ----------------
+// ---- [TR-Q13] the release strip list is an inventory, not a list of known names ----------------
 // release.yml publishes main's tree to the `release` branch after `git rm`-ing the contributor-only
 // paths. That is the course's EXPLICIT restriction (Task 1): it only covers paths someone named, so
 // a new contributor-only file ships by default. The IMPLICIT form (Task 2) classifies by pattern:
@@ -64,25 +64,25 @@ const RELEASE_YML = `      - run: |
           git add -f plugins/total-recall/dist
 `;
 
-describe('[K4-01] every contributor-only file is on the release strip list', () => {
-  it('[K4-01] known-pass: the strip list is read from release.yml, in order', () => {
+describe('[TR-Q13] every contributor-only file is on the release strip list', () => {
+  it('[TR-Q13] known-pass: the strip list is read from release.yml, in order', () => {
     expect(stripList(RELEASE_YML)).toEqual([
       '.github/workflows', 'plugins/total-recall/src/__tests__', 'plugins/total-recall/vitest.config.ts', 'plugins/total-recall/scripts/eval']);
   });
-  it('[K4-01] known-pass: named paths and everything under a stripped directory are covered', () => {
+  it('[TR-Q13] known-pass: named paths and everything under a stripped directory are covered', () => {
     const tracked = ['.github/workflows/mutation.yml', 'plugins/total-recall/vitest.config.ts', 'plugins/total-recall/src/__tests__/a.test.ts', 'plugins/total-recall/src/server.ts'];
     expect(shippedContributorFiles(tracked, stripList(RELEASE_YML))).toEqual([]);
   });
-  it('[K4-01] known-fail: a new vitest config nobody named would ship, and so would katas/', () => {
+  it('[TR-Q13] known-fail: a new vitest config nobody named would ship, and so would katas/', () => {
     const tracked = ['plugins/total-recall/vitest.katas.config.ts', 'plugins/total-recall/architecture/katas/s1-k1/answers.md', 'plugins/total-recall/vitest.config.ts'];
     expect(shippedContributorFiles(tracked, stripList(RELEASE_YML))).toEqual(
       ['plugins/total-recall/vitest.katas.config.ts', 'plugins/total-recall/architecture/katas/s1-k1/answers.md']);
   });
-  it('[K4-01] known-fail: an empty or unparsable strip list makes every contributor file ship', () => {
+  it('[TR-Q13] known-fail: an empty or unparsable strip list makes every contributor file ship', () => {
     expect(stripList('name: release\n')).toEqual([]);
     expect(shippedContributorFiles(['plugins/total-recall/stryker.conf.json'], [])).toEqual(['plugins/total-recall/stryker.conf.json']);
   });
-  it('[K4-01] known-pass: on the real tree no contributor-only file ships', () => {
+  it('[TR-Q13] known-pass: on the real tree no contributor-only file ships', () => {
     const tracked = execFileSync('git', ['ls-files'], { cwd: REPO, encoding: 'utf8' }).split('\n').filter(Boolean);
     const strip = stripList(fs.readFileSync(path.join(REPO, '.github/workflows/release.yml'), 'utf8'));
     expect(strip.length).toBeGreaterThan(0); // not vacuous: the list was really read
@@ -90,7 +90,7 @@ describe('[K4-01] every contributor-only file is on the release strip list', () 
   });
 });
 
-// ---- [K4-02] duplicated version declarations are one inventory, all equal --------------------
+// ---- [TR-Q14] duplicated version declarations are one inventory, all equal --------------------
 // The version is duplicated on purpose (Claude manifest, Gemini manifest, npx bootstrap) and made
 // safe by one source (plugin package.json) plus sync-version.mjs. TR-Q3 guards two of the three
 // copies; the npx bootstrap, which is published to npm, was guarded only by a CI build step.
@@ -112,17 +112,17 @@ const manifestTree = (rootV: string) => ({
   'plugins/total-recall/gemini-extension.json': JSON.stringify({ version: '1.10.0' }),
 });
 
-describe('[K4-02] every duplicated version declaration equals the single source', () => {
-  it('[K4-02] known-pass: four equal versions give no drift', () => {
+describe('[TR-Q14] every duplicated version declaration equals the single source', () => {
+  it('[TR-Q14] known-pass: four equal versions give no drift', () => {
     expect(versionDrift(tmpTree(manifestTree('1.10.0')))).toEqual([]);
   });
-  it('[K4-02] known-fail: a drifted npx bootstrap is reported by name', () => {
+  it('[TR-Q14] known-fail: a drifted npx bootstrap is reported by name', () => {
     expect(versionDrift(tmpTree(manifestTree('1.9.0')))).toEqual(['package.json: 1.9.0 != 1.10.0']);
   });
-  it('[K4-02] known-fail: a manifest the sync script does not name is reported', () => {
+  it('[TR-Q14] known-fail: a manifest the sync script does not name is reported', () => {
     expect(unsyncedManifests("path.join(root, '.claude-plugin', 'plugin.json'), 'gemini-extension.json'")).toEqual(['package.json']);
   });
-  it('[K4-02] known-pass: on the real tree there is no drift and the sync script names every copy', () => {
+  it('[TR-Q14] known-pass: on the real tree there is no drift and the sync script names every copy', () => {
     expect(versionDrift(REPO)).toEqual([]);
     const sync = fs.readFileSync(path.join(PLUGIN, 'scripts/sync-version.mjs'), 'utf8');
     expect(unsyncedManifests(sync)).toEqual([]);

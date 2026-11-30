@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Adrian Balaban
 // K11 — the human + agent team (course pp. 47–50, 69–74): the written instructions and the governance
 // register are what a new contributor, human or agent, acts on. Sketch: plugins/total-recall/architecture/katas/s3-k11-team/adl/team-kata.adl.
-// Fitness functions for [K11-01]..[K11-03]; each has a known-pass and a known-fail. Fixtures are
+// Fitness functions for [TR-Q15]..[K11-03]; each has a known-pass and a known-fail. Fixtures are
 // synthetic and live under os.tmpdir(). The checks that cannot be made deterministic (is the rule
 // still right? does the prose say what the code does?) stay interactive reviews (checklist §9), see answers.md.
 import { describe, it, expect, afterAll } from 'vitest';
@@ -24,7 +24,7 @@ function tmpDir(): string {
 afterAll(() => { for (const d of tmpDirs) { assertTmpPath(d); fs.rmSync(d, { recursive: true, force: true }); } });
 const read = (base: string, rel: string) => fs.readFileSync(path.join(base, rel), 'utf8');
 
-// ---- [K11-01] the instructions point at things that exist ------------------------------------------
+// ---- [TR-Q15] the instructions point at things that exist ------------------------------------------
 // CLAUDE.md, GOVERNANCE.md, REVIEW.md and ARCHITECTURE.md are what an agent reads before it changes
 // anything. A named test file or a TR-* ID that no longer exists sends it to a rule that is gone.
 // A line that says the ID is pending, proposed or a candidate may name one that does not exist yet.
@@ -56,17 +56,17 @@ function listTests(dir: string): string[] {
   return out;
 }
 
-describe('[K11-01] the written instructions point at things that exist', () => {
+describe('[TR-Q15] the written instructions point at things that exist', () => {
   const known = new Set(['TR-S1', 'TR-Q4']);
-  it('[K11-01] known-pass: existing IDs and files, and a pending ID on a line that says so', () => {
+  it('[TR-Q15] known-pass: existing IDs and files, and a pending ID on a line that says so', () => {
     expect(staleIds('See TR-S1 and TR-Q4. TR-P6 pending.\n', known)).toEqual([]);
     expect(staleTestFiles('Pinned by `index.test.ts`.\n', ['index.test.ts'])).toEqual([]);
   });
-  it('[K11-01] known-fail: a removed ID and a removed test file are named', () => {
+  it('[TR-Q15] known-fail: a removed ID and a removed test file are named', () => {
     expect(staleIds('Guarded by TR-Z9 and TR-S1.\n', known)).toEqual(['TR-Z9']);
     expect(staleTestFiles('Pinned by `gone.test.ts` and `index.test.ts`.\n', ['index.test.ts'])).toEqual(['gone.test.ts']);
   });
-  it('[K11-01] known-pass: on the real docs nothing is stale', () => {
+  it('[TR-Q15] known-pass: on the real docs nothing is stale', () => {
     const adlDir = path.join(PLUGIN, 'architecture/adl');
     const ids = taggedIds(fs.readdirSync(adlDir).filter(f => f.endsWith('.adl')).map(f => read(adlDir, f)));
     const tests = listTests(path.join(PLUGIN, "src/__tests__"));
@@ -80,7 +80,7 @@ describe('[K11-01] the written instructions point at things that exist', () => {
   });
 });
 
-// ---- [K11-02] every ADL file has an owner row in the governance register -------------------------------
+// ---- [TR-Q16] every ADL file has an owner row in the governance register -------------------------------
 // GOVERNANCE.md §1 says, per ADL file, who owns it and what happens when it fails. A new ADL file with
 // no row is a rule with no owner. The check pairs the files with the rows, both ways.
 function registerGaps(adlFiles: string[], governance: string): string[] {
@@ -92,15 +92,15 @@ function registerGaps(adlFiles: string[], governance: string): string[] {
 }
 const GOV = '| `a.adl` (`TR-A*`) | maintainer |\n| `b.adl` (stressors) | maintainer |\n';
 
-describe('[K11-02] every ADL file has an owner row in the governance register', () => {
-  it('[K11-02] known-pass: files and rows agree', () => {
+describe('[TR-Q16] every ADL file has an owner row in the governance register', () => {
+  it('[TR-Q16] known-pass: files and rows agree', () => {
     expect(registerGaps(['a.adl', 'b.adl'], GOV)).toEqual([]);
   });
-  it('[K11-02] known-fail: a file with no row, and a row for a removed file, are named', () => {
+  it('[TR-Q16] known-fail: a file with no row, and a row for a removed file, are named', () => {
     expect(registerGaps(['a.adl', 'b.adl', 'c.adl'], GOV)).toEqual(['c.adl: no row']);
     expect(registerGaps(['a.adl'], GOV)).toEqual(['b.adl: row for a file that is gone']);
   });
-  it('[K11-02] known-pass: on the real tree every production ADL file has a row', () => {
+  it('[TR-Q16] known-pass: on the real tree every production ADL file has a row', () => {
     const files = fs.readdirSync(path.join(PLUGIN, 'architecture/adl')).filter(f => f.endsWith('.adl'));
     // 10 production ADL files + 11 kata sketches (*-kata.adl, moved here on 2026-11-30).
     expect(files.length).toBe(21);

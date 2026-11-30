@@ -13,12 +13,12 @@ DEFINE SYSTEM Total Recall K7 Sandbox AS trk7
 # another (.reconcile-requested, polled every 10 s by the server, DEFAULT_POLL_MS), and a signal one
 # sends to another (session-end.sh SIGTERMs the MCP child). system.adl declares the opposite
 # direction (server TO hooks, server-mode-sync) and not this one.
-ASSERT(Cross-quantum Couplings: every dynamic coupling found in the hook scripts (marker file, signal) has a DEFINE COMMUNICATION between the same two services in system.adl) # [K7-01]
+# K7-01 promoted as TR-R9 on 2026-11-30; the assertion now lives in runtime-safety.adl.
 
 # Course pp. 42-43, Task 3: the link to the slow, unreliable party is asynchronous, and an assertion
 # keeps agents to it. The only external is the org git remote; it already is async. The check makes
 # that a property instead of a coincidence.
-ASSERT(External Edges: every DEFINE COMMUNICATION whose target is a DEFINE EXTERNAL carries # edge: async) # [K7-02]
+# K7-02 promoted as TR-R10 on 2026-11-30; the assertion now lives in runtime-safety.adl.
 
 # Not re-asserted, answered with existing evidence (answers.md): the quanta list in system.adl,
 # static coupling across quanta (TR-S13, TR-S14, TR-R5), the sync/async label on every edge

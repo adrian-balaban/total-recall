@@ -201,16 +201,16 @@ See applied/PLAN-ARCHITECTURE-AS-CODE-COMPLIANCE.md §5 for the item-by-item map
 
 ## K12 decision (2026-11-30)
 
-Source: `architecture/katas/s3-k12-final/answers.md` §1, the 26 sketch assertions from K1–K11. Recorded here as the maintainer's decision. The promotion itself is **not done yet**: no ASSERT has moved into `architecture/adl/`, no `TR-*` ID is allocated, and no kata test has been renamed or moved. Those steps happen in stages (`answers.md` §3).
+Source: `architecture/katas/s3-k12-final/answers.md` §1, the 26 sketch assertions from K1–K11. Recorded here as the maintainer's decision. Promotion status (2026-11-30): 15 of the 16 `(a)` items are promoted: `TR-S18`, `TR-Q12`–`TR-Q16`, `TR-C11`, `TR-C12`, `TR-D15`, `TR-D16`, `TR-W11`, `TR-R9`, `TR-R10`, `TR-E2`, `TR-E3`. Each sketch line is marked as promoted and its kata test carries the new `TR-*` tag. The 16th, `K9-01` (`TR-P6`/`TR-P7`) is pending: it is gated on 3 green weekly benchmark runs (WP P4).
 
 | Disposition | Count | Sketches |
 |---|---|---|
 | (a) promote into `architecture/adl/` with a `TR-*` ID | 16 | K1-01, K2-01, K3-01 (contract declared), K3-02, K4-01, K4-02, K5-01, K5-02, K6-01, K7-01 (edge declared), K7-02, K8-01, K8-02 (S8/S9 added), K9-01, K11-01, K11-02 |
-| held until a backlog fix lands | 3 | K6-02, K10-02, K10-03 |
+| held until a backlog fix lands | 1 | K6-02 (K10-02 promoted as TR-D18, K10-03 as TR-D17, on 2026-11-30) |
 | interactive (human/LLM) or folded into another ADR | 2 | K2-02 (needs a per-function frozen list first), K10-01 (folds into the atomic-writes ADR) |
 | rejected or dropped | 5 | K1-02, K2-03, K9-02 (comment fixed, no assertion), K9-03, K11-03 |
 
-Pending IDs (not yet allocated: they are reserved and get allocated only at promotion; the table in `answers.md` §1 is the source): `TR-S18`, `TR-Q12`–`TR-Q16`, `TR-C11`, `TR-C12`, `TR-D15`, `TR-D16`, `TR-W11`, `TR-R9`, `TR-R10`, `TR-E2`, `TR-E3`, `TR-P6`, `TR-P7`. The follow-ups already took `TR-S16`, `TR-S17`, `TR-D14`.
+Pending IDs (reserved, not yet allocated): `TR-P6`, `TR-P7` for `K9-01`. The follow-ups already took `TR-S16`, `TR-S17`, `TR-D14`.
 
 Kept after promotion: the sketches (files ending in -kata.adl, now in `architecture/adl/`) and the kata tests (files k1-* to k11-*.test.ts, now in `src/__tests__/architecture/`) stay as the record. Nothing is deleted when a sketch is promoted.
 

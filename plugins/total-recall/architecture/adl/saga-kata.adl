@@ -16,7 +16,7 @@ DEFINE SYSTEM Total Recall K6 Sandbox AS trk6
 # vocabulary is already workflows.adl's (block, keep, record), plus skip for a no-op. The audit
 # reads every failure message in sync-org-memory.mjs and requires a declared compensation for each,
 # so a new failure path cannot appear unclassified (the K4 inventory form).
-ASSERT(Saga Failure Sites: every failure message in sync-org-memory.mjs has a declared compensation (block, keep, record or skip), and no declared row is stale) # [K6-01]
+# K6-01 promoted as TR-W11 on 2026-11-30; the assertion now lives in workflows.adl.
 
 # A compensation nobody exercises is a claim, not a property. Existing TR-W5, TR-W6, TR-W9 and
 # TR-W10 cover push failure, corrupt index, wipe and drain. The audit finds the failure modes that

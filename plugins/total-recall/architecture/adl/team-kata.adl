@@ -13,11 +13,11 @@ DEFINE SYSTEM Total Recall K11 Sandbox AS trk11
 # GOVERNANCE.md, REVIEW.md and ARCHITECTURE.md are read before every change. A removed test file or a
 # retired TR-* ID sends a contributor to a rule that is gone. A line that says "pending" may name one
 # that does not exist yet.
-ASSERT(Instructions: every test file and every TR-* ID named in CLAUDE.md, GOVERNANCE.md, REVIEW.md and ARCHITECTURE.md exists, unless the line says it is pending) # [K11-01]
+# K11-01 promoted as TR-Q15 on 2026-11-30; the assertion now lives in code-quality.adl.
 
 # GOVERNANCE.md section 1 gives each ADL file an owner, a trigger and a remediation. A new ADL file with
 # no row is a rule with no owner.
-ASSERT(Owner Register: every production ADL file has a row in the governance register, and every row names a file that exists) # [K11-02]
+# K11-02 promoted as TR-Q16 on 2026-11-30; the assertion now lives in code-quality.adl.
 
 # Commit history is the audit trail of the team, human and agent alike: a commit that changes an ADL
 # file carries a test, or a governance, review or backlog record. Checked on the real history only when

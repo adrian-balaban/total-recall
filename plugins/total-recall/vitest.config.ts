@@ -19,6 +19,8 @@ export default defineConfig({
     exclude: [
       ...configDefaults.exclude,
       'src/__tests__/integration/**',
+      // Architecture tests (ADL gates + kata fitness functions) run in .github/workflows/architecture-checks.yml.
+      'src/__tests__/architecture/**',
       '**/.stryker-tmp/**',
     ],
     coverage: {

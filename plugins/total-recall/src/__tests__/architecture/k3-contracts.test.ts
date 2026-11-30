@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Adrian Balaban
 // K3 — install channels + strict/permissive contracts (course pp. 30–31).
-// Sketch: plugins/total-recall/architecture/katas/s1-k3-contracts-channels/adl/contracts-kata.adl. Fitness functions for [K3-01], [K3-02];
+// Sketch: plugins/total-recall/architecture/katas/s1-k3-contracts-channels/adl/contracts-kata.adl. Fitness functions for [TR-C12], [TR-C11];
 // each has a known-pass and a known-fail. Fixtures are synthetic and live under os.tmpdir().
 import { describe, it, expect, afterAll } from 'vitest';
 import * as fs from 'fs';
@@ -25,7 +25,7 @@ function tmpTree(files: Record<string, string>): string {
 }
 afterAll(() => { for (const d of tmpDirs) { assertTmpPath(d); fs.rmSync(d, { recursive: true, force: true }); } });
 
-// ---- [K3-01] every shape that crosses a version boundary is a declared contract ----
+// ---- [TR-C12] every shape that crosses a version boundary is a declared contract ----
 // A boundary exists when its evidence is in the code; it is covered when contracts.adl has a
 // DEFINE CONTRACT for it. Evidence is looked up in the code, not in the ADL, so a new boundary
 // cannot hide by being left out of the ADL.
@@ -56,20 +56,20 @@ const SYNTH_FILES: Record<string, string> = {
 };
 const ADL = (names: string[]) => names.map(n => `DEFINE CONTRACT ${n} BETWEEN {A, B} AS STRICT`).join('\n');
 
-describe('[K3-01] every cross-version boundary is a declared contract', () => {
-  it('[K3-01] known-pass: a tree whose ADL declares all four contracts has no gap', () => {
+describe('[TR-C12] every cross-version boundary is a declared contract', () => {
+  it('[TR-C12] known-pass: a tree whose ADL declares all four contracts has no gap', () => {
     const root = tmpTree(SYNTH_FILES);
     expect(undeclaredBoundaries(root, ADL(['mcp-tools', 'hook-envelope', 'memory-file', 'org-index']))).toEqual([]);
   });
-  it('[K3-01] known-fail: dropping one declaration reports exactly that boundary', () => {
+  it('[TR-C12] known-fail: dropping one declaration reports exactly that boundary', () => {
     const root = tmpTree(SYNTH_FILES);
     expect(undeclaredBoundaries(root, ADL(['mcp-tools', 'hook-envelope', 'memory-file']))).toEqual(['org-index']);
   });
-  it('[K3-01] known-fail: a boundary with no evidence in the code is not demanded', () => {
+  it('[TR-C12] known-fail: a boundary with no evidence in the code is not demanded', () => {
     const root = tmpTree({ ...SYNTH_FILES, 'scripts/sync-org-memory.mjs': 'export {};\n' });
     expect(undeclaredBoundaries(root, ADL(['mcp-tools', 'hook-envelope', 'memory-file']))).toEqual([]);
   });
-  it('[K3-01] the real contracts.adl declares all four boundaries, org-index included (finding closed)', () => {
+  it('[TR-C12] the real contracts.adl declares all four boundaries, org-index included (finding closed)', () => {
     const adl = fs.readFileSync(path.join(PLUGIN, 'architecture/adl/contracts.adl'), 'utf8');
     expect(declaredContracts(adl)).toEqual(['mcp-tools', 'hook-envelope', 'memory-file', 'org-index']);
     // Disposition (done): `org-index` declared in contracts.adl; the version guard is already tested in sync-org-memory tests.
@@ -77,7 +77,7 @@ describe('[K3-01] every cross-version boundary is a declared contract', () => {
   });
 });
 
-// ---- [K3-02] the npx bootstrap and the marketplace agree on names --------------------
+// ---- [TR-C11] the npx bootstrap and the marketplace agree on names --------------------
 // Old bootstrap versions stay on npm and in `npx` caches the way old tablet apps stay in the field.
 // They call `claude plugin marketplace add` and install `total-recall@<marketplace name>`, so the
 // marketplace name, the plugin name and the `release` ref are append-only.
@@ -98,19 +98,19 @@ const CLI = "export const MARKETPLACE_NAME = 'my-claude-plugins';\nexport const 
 const MK = (name: string, ref: string, plugin = 'total-recall') =>
   JSON.stringify({ name, plugins: [{ name: plugin, source: { source: 'git-subdir', ref } }] });
 
-describe('[K3-02] bootstrap and marketplace names are append-only', () => {
-  it('[K3-02] known-pass: matching names and the release ref give no mismatch', () => {
+describe('[TR-C11] bootstrap and marketplace names are append-only', () => {
+  it('[TR-C11] known-pass: matching names and the release ref give no mismatch', () => {
     expect(bootstrapMismatches(CLI, MK('my-claude-plugins', 'release'))).toEqual([]);
   });
-  it('[K3-02] known-fail: a renamed marketplace breaks every old bootstrap', () => {
+  it('[TR-C11] known-fail: a renamed marketplace breaks every old bootstrap', () => {
     expect(bootstrapMismatches(CLI, MK('renamed', 'release'))).toEqual(
       ['marketplace name: bootstrap says my-claude-plugins, marketplace.json says renamed']);
   });
-  it('[K3-02] known-fail: a renamed plugin or a moved ref is reported', () => {
+  it('[TR-C11] known-fail: a renamed plugin or a moved ref is reported', () => {
     expect(bootstrapMismatches(CLI, MK('my-claude-plugins', 'release', 'tr'))).toEqual(['marketplace.json has no plugin named total-recall']);
     expect(bootstrapMismatches(CLI, MK('my-claude-plugins', 'main'))).toEqual(['a plugin source is not pinned to the release ref']);
   });
-  it('[K3-02] known-pass: the real bootstrap and the real marketplace agree', () => {
+  it('[TR-C11] known-pass: the real bootstrap and the real marketplace agree', () => {
     const cli = fs.readFileSync(path.join(REPO, 'bin/cli.mjs'), 'utf8');
     const mk = fs.readFileSync(path.join(REPO, '.claude-plugin/marketplace.json'), 'utf8');
     expect(bootstrapNames(cli).marketplace).not.toBeNull();

@@ -34,3 +34,8 @@ ASSERT(No function has a cyclomatic complexity of MAX_CC or more, except those f
 ASSERT(No production file has more than MAX_DUP_LINES identical lines in a row with any other file) # [TR-Q10]
 # Warning only: a trailing-window git metric must not block a legitimate burst of changes
 ASSERT(The pure helpers change no more than MAX_SHARED_CHANGES times per month) # [TR-Q11]
+ASSERT(Complexity Measure counts decision points the way the course does: the ported grade() is 15, a straight-line function is 1) # [TR-Q12]
+ASSERT(Release Tree: every tracked path that looks contributor-only (workflows, vitest and stryker configs, __tests__, katas) is on the release.yml strip list) # [TR-Q13]
+ASSERT(Version Declarations: the plugin package.json, the Claude manifest, the Gemini manifest and the npx bootstrap declare one version, and sync-version.mjs names every copy) # [TR-Q14]
+ASSERT(Instructions: every test file and every TR-* ID named in CLAUDE.md, GOVERNANCE.md, REVIEW.md and ARCHITECTURE.md exists, unless the line says it is pending) # [TR-Q15]
+ASSERT(Owner Register: every production ADL file has a row in the governance register, and every row names a file that exists) # [TR-Q16]

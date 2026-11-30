@@ -1,6 +1,6 @@
 # K12 — Final: dispositions and the promotion plan
 
-**Status: partly applied (updated 2026-11-30).** This file started as a proposal that changed no production ADL, test, workflow or ID. Stage 1 (§3 step 1; commit `015788d`, PR #92) has since revised `contracts.adl`, `system.adl` and `architecture-style.adl`, fixed the comment in `capabilities.adl`, and flipped the kata pins for K3-01, K7-01, K8-02 and K9-02. The rest is still a proposal for the maintainer: no `TR-*` ID is allocated, no test is moved, and the `capabilities.adl` tagging waits for P4. The plan (§1, §5) says promotion is decided in `architecture/REVIEW.md` on the evidence of K1–K11; this file is that evidence, in one table, plus a staged way to act on it. Every "promote" below is a recommendation, and every ID is a reservation, not an allocation.
+**Status: applied except K9-01 (updated 2026-11-30).** This file started as a proposal. Stage 1 (§3 step 1; commit `015788d`, PR #92) revised `contracts.adl`, `system.adl` and `architecture-style.adl` and fixed the comment in `capabilities.adl`. Stages 2 and 3 are done too: 15 of the 16 `(a)` items are promoted with their `TR-*` ID in the production ADL, and the kata tests carry the new tags. `K9-01` (`TR-P6`/`TR-P7`) waits for P4, and so does the `capabilities.adl` tagging. The plan (§1, §5) says promotion is decided in `architecture/REVIEW.md` on the evidence of K1–K11; this file is that evidence, in one table, plus a staged way to act on it. Every "promote" below is a recommendation, and every ID is a reservation, not an allocation.
 
 **Evidence.** K1–K11 are PRs #73, #75–#84 (K1 is #73, K2 #75, K3 #76, K4 #77, K5 #78, K6 #79, K7 #80, K8 #81, K9 #82, K10 #83, K11 #84). Each carries its sketch, kata tests, `answers.md` and a stored decision memory. All 11 PRs are closed and merged into `main`, so the sketches and kata tests are on `main` now. The table below cites them by ID, not by link.
 
@@ -32,12 +32,12 @@ Dispositions use the plan's three outcomes: **(a)** promote into `architecture/a
 | K9-03 | "not yet measured" has a backlog entry with a trigger | pass | **(c)** reject: cheap but rarely changes | — |
 | K10-01 | raw memory writes are a recorded exemption | pass (4 sites) | **(b)**: folds into the atomic-writes ADR | — |
 | K10-02 | no memory writer leaves provenance empty | **extractor flagged** | hold until the backlog fix lands | — |
-| K10-03 | a failed supersede archive is recorded | **swallowed** | hold until the backlog fix lands | — |
+| K10-03 | a failed supersede archive is recorded | **fixed 2026-11-30** (`store.ts` records the error) | **(a)** promoted as `TR-D17` | TR-D17 |
 | K11-01 | instructions point at things that exist | pass | **(a)** promote | TR-Q15 |
 | K11-02 | every ADL file has an owner row | pass | **(a)** promote | TR-Q16 |
 | K11-03 | ADL commits carry evidence | 1 early exception | **(c)** reject, or keep as a sketch: needs full git history | — |
 
-Counts: **16 to promote** (the ADL revisions for `org-index`, hooks → server and S8/S9 are now done), **3 held** behind a backlog fix, **2 interactive or folded**, **5 rejected or dropped**.
+Counts: **16 to promote** (the ADL revisions for `org-index`, hooks → server and S8/S9 are now done), **2 held** behind a backlog fix, **2 interactive or folded**, **5 rejected or dropped**.
 
 ## 2. Findings that need a decision regardless of promotion
 

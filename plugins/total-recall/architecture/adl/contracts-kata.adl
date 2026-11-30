@@ -13,12 +13,12 @@ DEFINE SYSTEM Total Recall K3 Sandbox AS trk3
 # is the fourth shape that crosses a version boundary (one client writes, a teammate on another
 # version reads, through git), and it has a version guard in code (ORG_INDEX_VERSION: refuse to
 # write over a newer file, read the legacy flat shape) but no contract in the ADL.
-ASSERT(Contract Coverage: every shape the code shows crossing a release boundary has a DEFINE CONTRACT in contracts.adl) # [K3-01]
+# K3-01 promoted as TR-C12 on 2026-11-30; the assertion now lives in contracts.adl.
 
 # Course Task 1 and 3 (the tablet app in the field): an old npx bootstrap stays on npm and in npx
 # caches. It adds the marketplace by name and installs total-recall@<name> from the release ref, so
 # those names and that ref can never change without stranding old installers.
-ASSERT(Installer Names: the bootstrap's marketplace name, the plugin name and the release ref are the ones marketplace.json declares) # [K3-02]
+# K3-02 promoted as TR-C11 on 2026-11-30; the assertion now lives in contracts.adl.
 
 # Not re-asserted, answered with existing evidence (answers.md): hooks.json vs hooks.gemini.json
 # parity (hooks-parity.test.ts), tool-schema additivity (TR-C1), tolerant memory files (TR-C6),

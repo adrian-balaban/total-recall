@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Adrian Balaban
 // K6 — org-sync as a saga: failure modes (course pp. 44–45, saga: compensation per step).
-// Sketch: plugins/total-recall/architecture/katas/s2-k6-org-sync-saga/adl/saga-kata.adl. Fitness functions for [K6-01], [K6-02];
+// Sketch: plugins/total-recall/architecture/katas/s2-k6-org-sync-saga/adl/saga-kata.adl. Fitness functions for [TR-W11], [K6-02];
 // each has a known-pass and a known-fail. Fixtures are synthetic strings.
 import { describe, it, expect } from 'vitest';
 import * as fs from 'fs';
@@ -44,19 +44,19 @@ function failureSites(scriptSrc: string): string[] {
 const undeclared = (sites: string[]) => sites.filter(s => !Object.keys(MATRIX).some(k => k.startsWith(s) || s.startsWith(k)));
 const stale = (sites: string[]) => Object.keys(MATRIX).filter(k => !sites.some(s => k.startsWith(s) || s.startsWith(k)));
 
-describe('[K6-01] every saga failure site has a declared compensation', () => {
+describe('[TR-W11] every saga failure site has a declared compensation', () => {
   const synth = "console.error('Usage: sync-org-memory.mjs <key>');\nthrow new Error(`org-sync: ABORT — x`);\n";
-  it('[K6-01] known-pass: sites read from the script are all in the matrix', () => {
+  it('[TR-W11] known-pass: sites read from the script are all in the matrix', () => {
     expect(undeclared(failureSites(synth))).toEqual([]);
   });
-  it('[K6-01] known-fail: a new failure message nobody classified is named; a comment is not a site', () => {
+  it('[TR-W11] known-fail: a new failure message nobody classified is named; a comment is not a site', () => {
     const src = synth + "console.error('Brand new failure mode here');\n// console.error('Commented out failure site');\n";
     expect(undeclared(failureSites(src))).toEqual(['Brand new failure mode here']);
   });
-  it('[K6-01] known-fail: a matrix row whose message left the script is reported as stale', () => {
+  it('[TR-W11] known-fail: a matrix row whose message left the script is reported as stale', () => {
     expect(stale(failureSites(synth)).length).toBe(Object.keys(MATRIX).length - 2);
   });
-  it('[K6-01] known-pass: on the real script nothing is undeclared and nothing is stale', () => {
+  it('[TR-W11] known-pass: on the real script nothing is undeclared and nothing is stale', () => {
     const sites = failureSites(fs.readFileSync(path.join(PLUGIN, 'scripts/sync-org-memory.mjs'), 'utf8'));
     expect(sites.length).toBeGreaterThanOrEqual(Object.keys(MATRIX).length - 1); // the extraction really found them
     expect(undeclared(sites)).toEqual([]);
@@ -86,14 +86,11 @@ describe('[K6-02] every saga failure mode is exercised by a test', () => {
   it('[K6-02] on the real tests: the untested failure modes are the finding, pinned', () => {
     const found = untested(testsOf(PLUGIN));
     // Disposition (answers.md): add behavioural tests, or exempt with an expiry. When one is added, remove it here.
+    // 2026-11-30: six of the seven paths now have behavioural tests (sync-org-memory.e2e.test.ts).
+    // The NUL-byte guard stays untested: Node rejects a NUL in argv, so it cannot be reached
+    // through the CLI, and the guard is not a separately exported function (BACKLOG).
     expect(found).toEqual([
-      'Usage: sync-org-memory.mjs',
-      'Error: orgRepo is not set.',
       'Rejecting suspicious org key:',
-      'Org key escapes vault:',
-      'Org file not found:',
-      'Cannot switch org vault to',
-      'Rejecting org key',
     ]);
   });
 });

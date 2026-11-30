@@ -55,3 +55,4 @@ ASSERT(There is exactly one memIndex per process, the State singleton) # [TR-S15
 # registry (checklist §9.5 warns against reading them as "every file must depend on X").
 ASSERT(Each of the store, mutate, query, recall and rerank tools depends on Tool Registry) # [TR-S16]
 ASSERT(Server depends on Tool Registry) # [TR-S17]
+ASSERT(Structure Partition has no missing link: every component declared in the production structure.adl has exactly one file-set in components.ts, and every file-set still owns at least one production file) # [TR-S18]

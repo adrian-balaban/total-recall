@@ -1,6 +1,6 @@
 # Plan — Architecture Katas on the `total-recall` repo
 
-**Date:** 2026-11-25 · **Updated:** 2026-11-30 · **Status:** ACTIVE (K1–K11 applied; K12 partly applied, see §7) · **Owner:** Adrian Balaban
+**Date:** 2026-11-25 · **Updated:** 2026-11-30 · **Status:** ACTIVE (K1–K11 applied; K12 applied except K9-01, which waits for P4; see §7) · **Owner:** Adrian Balaban
 **Source repo:** `/home/adrianb/_/in-progress/total-recall` — branch `main` @ `2ea8d53` (the plan was verified against the code at this commit)
 **Replaces:** `PLAN-ARCHITECTURE-KATAS-TOTAL-RECALL.md` from `cursuri/masterclassNealFord2026/` (deleted at the pivot; the orphan drafts `sysops-squad/` and `monitor-me/` stay as raw material, untouched). Note: `cursuri/masterclassNealFord2026/` is outside this repo and is not under git, so the deletion leaves no trace in this repo's history. Checked on disk on 2026-11-30: the old plan is gone; the two drafts are at `/home/adrianb/_/in-progress/cursuri/masterclassNealFord2026/{sysops-squad,monitor-me}/`. Each has its own `.git`, but with no commit and no remote (all content untracked), so the drafts have no history either. Their `answers.md` and `REVIEW-*.md` are empty directories, not files.
 **Reason for the pivot:** the course katas (Make the Grade, Sysops Squad, Monitor Me) become exercises on the real `total-recall` repo, not in separate repos. The repo already had a mature AaC system at the pivot: 9 production ADL files in `plugins/total-recall/architecture/adl/` (10 today, plus the 11 kata sketches moved there on 2026-11-30), the `adl-coverage.test.ts` gate (plus `adl-consistency.test.ts`, `adl-repo-rules.test.ts`, `stressor-residues.test.ts`), ArchUnitTS fitness functions (`fitness.test.ts`), the mutation gate, `capabilities.adl` + the budgeted benchmark (`scripts/loadtest.ts` + `scripts/loadtest-budget.json`), `GOVERNANCE.md`/`REVIEW.md`. The katas are no longer built separately — they run on total-recall itself, with synthetic fixtures in temporary directories and through the existing gates.
@@ -144,18 +144,111 @@ Checked against the repo on 2026-11-30. Only the items below are verified; the r
 | K12 folder: `answers.md`, no sketch | Applied |
 | K12 stage 1 (PR #92): ADL revisions in `contracts.adl`, `system.adl`, `architecture-style.adl`, and the comment in `capabilities.adl` | Applied (commit `015788d`) |
 | K12: tagging in `capabilities.adl` | Open. Waits for the follow-ups WP P4 |
-| K12 promotion (§5): ID allocation, tag rename `[Kn-nn]` → `[TR-xx]` | Not done. The 16 `(a)` items are recorded in `REVIEW.md` ("K12 decision") |
+| K12 promotion (§5): ID allocation, tag rename `[Kn-nn]` → `[TR-xx]` | Applied 2026-11-30 for 15 of the 16 `(a)` items: `TR-S18`, `TR-Q12`–`TR-Q16`, `TR-C11`, `TR-C12`, `TR-D15`, `TR-D16`, `TR-W11`, `TR-R9`, `TR-R10`, `TR-E2`, `TR-E3`. The ASSERT lives in the production ADL, the kata test carries the `TR-*` tag, and the sketch line says it was promoted. `K9-01` (`TR-P6`/`TR-P7`) waits for P4 (3 green weekly benchmark runs) |
+| §8.2 all architecture tests under `architecture-checks.yml` | Applied 2026-11-30: excluded from the default suite (`vitest.config.ts`), `vitest.katas.config.ts` runs `src/__tests__/architecture/**`, workflow renamed and path-filtered, `release.yml` requires the check to be green on the same SHA, docs updated. Verified: 19 files / 153 tests |
+| §8.3 K10-03 → `TR-D17` | Applied 2026-11-30: `store.ts` records the failed supersede archive (`recordError`), overwrite still proceeds; unit test `[TR-D17]` in `index.test.ts`; BACKLOG entry removed; promoted into `data-governance.adl`. Verified: coverage 72 files / 1070 tests |
+| §8.4 K10-02 → `TR-D18` | Applied 2026-11-30: `store-learning.mjs` tags every PreCompact extract `precompact-extract`; behaviour test `[TR-D18]` in `store-learning-behavior.test.ts`; promoted into `data-governance.adl`; BACKLOG entry removed. Verified: store-learning suite 14/14 |
+| §8.5 K6-02 (six of seven paths) | Applied 2026-11-30: six failure paths now have behavioural tests in `sync-org-memory.e2e.test.ts` (usage, unset orgRepo, escapes vault, missing file, failed branch switch, org+personal). **NUL-byte path is not tested**: Node rejects a NUL in argv, so the guard is unreachable through the CLI, and it is not a separately exported function. Pinned list in the K6 test reduced to that one mode. Verified: e2e 23/23 |
+| §8.5 side fix | The org-sync e2e branch test pins `orgBranch` in config, because without it the script targets the current branch and never attempts the switch |
+| CI fix (run 46502211429, commit `d758db0`) | Stryker job failed because `server.integration` expected one system (`tr`). The 11 kata sketches declare `trk<n>` systems in the same folder, so the test now accepts `tr` plus `trk<n>` systems |
+| §8.1 Stryker | Applied 2026-11-30: exit 0, mutation score 85.83% (break 65) |
 | K12 sketches and kata tests after promotion (§5 step 5) | Decided 2026-11-30: keep them as the record |
 | `architecture/REVIEW.md`: K12 decision and sign-off | Applied 2026-11-30. The §12 gate was not re-audited |
 | `s3-k12-final/answers.md` header | Corrected (commit `097b476`) |
 | `[TR-G2]` latest release | Applied: only semver tags (`vX.Y.Z`) set the cutoff |
-| Validation | `typecheck` green; `test:coverage` 91 files, 1222 tests green; `test:architecture-checks` 93 tests green; `validate_architecture` (`record:false`) ok on all 12 systems. Stryker not run |
+| Validation | `typecheck` green; `test:coverage` 91 files, 1222 tests green; `test:architecture-checks` 93 tests green; `validate_architecture` (`record:false`) ok on all 12 systems, 94 production assertions passing. Stryker run 2026-11-30 (§8.1): exit 0, mutation score 85.83% (break 65) |
 
-**Next actions**
+**Next actions:** see §8. Do the steps in order; each step lists the files, the exact edit, the commands to run and when it is done.
 
-1. Promote the 16 `(a)` items in stages (`answers.md` §3). Each stage gets its own PR and its own §5 validation.
-2. Settle the 3 held items (K6-02, K10-02, K10-03) through their backlog entries.
-3. Run Stryker (§5) before the first promoted test merges.
+## 8. Remaining work, step by step
+
+Rules for every step:
+
+- Work from the repo root `/home/adrianb/_/in-progress/total-recall`. `PLUGIN` means `plugins/total-recall`.
+- Change only the files the step names. If a command in "Check" fails, stop and report the output; do not change other files to make it pass.
+- After each step, update the matching row in §7 (state + commit) and run `git status`: only the files the step names may be modified.
+- The validation set (§5) is:
+  ```bash
+  npm --prefix plugins/total-recall run typecheck
+  npm --prefix plugins/total-recall run test:coverage
+  npm --prefix plugins/total-recall run test:architecture-checks
+  npm --prefix plugins/total-recall run test:integration
+  npm test && node test/pack-guard.mjs
+  ```
+
+### 8.1 Run Stryker on the promoted state
+
+- **Why:** §5 requires Stryker ≥ 65 before the first promoted test merges. A run was started on 2026-11-30 and not recorded.
+- **Do:** `npm --prefix plugins/total-recall run mutation`. It takes 5–10 minutes.
+- **Check:** the last lines print a mutation score; the command exits 0 (the `break: 65` threshold in `stryker.conf.json` makes it exit 1 below 65).
+- **Then:** write the score in the §7 "Validation" row. Delete `PLUGIN/.stryker-tmp/` if it is left behind (it is gitignored, but §5 asks for a clean tree).
+
+### 8.2 Move all architecture tests under `architecture-checks.yml`
+
+- **What:** every test in `PLUGIN/src/__tests__/architecture/` (the ADL gates `adl-*`, `fitness`, `stressor-residues`, `backlog-expiry`, `fixture-pairing`, `structure-required`, and the `k*` kata tests) runs only in `.github/workflows/architecture-checks.yml`, not in the default suite.
+- **Risk to handle in the same step:** `release.yml` starts only after the `mutation` workflow. Once the architecture tests leave `mutation`, a red architecture check would no longer block a release. Step 6 below closes that gap.
+- **Do:**
+  1. `PLUGIN/vitest.config.ts`: in `test.exclude`, add the line `'src/__tests__/architecture/**',` right after `'src/__tests__/integration/**',`. Add the comment above it: `// Architecture tests (ADL gates + kata fitness functions) run in .github/workflows/architecture-checks.yml.`
+  2. `PLUGIN/vitest.katas.config.ts`: change `include` to `['src/__tests__/architecture/**/*.test.ts']`. Update the header comment to say it runs all architecture tests.
+  3. `.github/workflows/architecture-checks.yml`: change the job `name:` to `Architecture checks (ADL gates + kata fitness functions)`. Rewrite the header comment: it runs every test under `src/__tests__/architecture/`, and `release.yml` requires it (step 6).
+  4. `PLUGIN/vitest.stryker.config.ts`: do nothing. Its allow-list has no file under `src/__tests__/architecture/` (checked 2026-11-30).
+  5. Coverage: run `npm --prefix plugins/total-recall run test:coverage`. If a threshold (95/95/90/95) fails, stop and report: some source file was covered only by an architecture test.
+  6. `.github/workflows/release.yml`: in the `release` job, add a first step that fails unless the architecture checks passed on the same commit:
+     ```yaml
+           - name: Require green architecture checks on this commit
+             if: github.event_name == 'workflow_run'
+             env:
+               GH_TOKEN: ${{ github.token }}
+             run: |
+               conclusion=$(gh api "repos/${{ github.repository }}/commits/$SHA/check-runs" \
+                 --jq '[.check_runs[] | select(.name | startswith("Architecture checks"))][0].conclusion')
+               echo "architecture checks: $conclusion"
+               test "$conclusion" = "success"
+     ```
+     `SHA` is already defined in the job `env`. If the architecture run has not finished yet, this step fails; re-run the release with `workflow_dispatch` once it is green.
+  7. Docs that say architecture tests run in `mutation`: `PLUGIN/CLAUDE.md` (section "Build artifacts", the `mutation.yml` bullet), `PLUGIN/architecture/GOVERNANCE.md` §1 (the "Trigger" column says `every push/PR (mutation.yml)` for `structure.adl`), and this plan (§0 bullet "Each round", §3.6, §5 comment on `test:coverage`). Change "mutation" to "architecture-checks.yml" only where the sentence is about the architecture tests.
+- **Check:** the validation set passes. `npx vitest run --config vitest.katas.config.ts` (in `PLUGIN`) reports 19 test files. `npx vitest run` no longer lists any `architecture/` file.
+
+### 8.3 K10-03: record a failed supersede archive (BACKLOG "Supersede archive failure is swallowed silently")
+
+- **Do:**
+  1. `PLUGIN/src/tools/store.ts`: find the `try` that writes under `.superseded/` (near the comment "to `<vault>/.superseded/<category>/<slug>.<ts>.md`", ~line 252). Its `catch` is empty. Make it `catch (e) { recordError(\`supersede archive failed for ${key}: ${(e as Error).message}\`); }`. Import `recordError` the way the other tools import it (search `recordError` in `src/tools/`). The overwrite must still go ahead (do not rethrow).
+  2. Add a unit test in `PLUGIN/src/__tests__/index.test.ts` next to the existing supersede tests: make `<vault>/.superseded` a file (not a directory) in the temp vault, call `store_memory` with `force: true` on an existing key, and assert that `get_stats` `recentErrors` contains `supersede archive failed`.
+  3. `PLUGIN/src/__tests__/architecture/k10-no-lost-memory.test.ts`: the test `[K10-03] the real store.ts: the archive failure is swallowed (finding, pinned)` expects the swallowed state. Flip it to expect the fixed state and rename it `[K10-03] the real store.ts records the archive failure`.
+  4. Promote with ID `TR-D17` (procedure §5): move the `[K10-03]` ASSERT from `PLUGIN/architecture/adl/no-lost-memory-kata.adl` to the end of the ASSERTs in `data-governance.adl` as `… # [TR-D17]`; in the sketch, replace that line with `# K10-03 promoted as TR-D17 on <date>; the assertion now lives in data-governance.adl.`; replace every `[K10-03]` with `[TR-D17]` in the k10 test.
+  5. Delete the BACKLOG entry and update `REVIEW.md` "K12 decision" (move K10-03 from "held" to promoted).
+- **Check:** validation set passes; `grep -c "TR-D17" PLUGIN/architecture/adl/data-governance.adl` prints 1.
+
+### 8.4 K10-02: stamp provenance on PreCompact extracts (BACKLOG "PreCompact extracts carry no provenance")
+
+- **Do:**
+  1. `PLUGIN/hooks/scripts/store-learning.mjs` (~line 136): the frontmatter gets `tags: Array.isArray(obj.tags) ? obj.tags : []`. Append the tag `precompact-extract` when it is not already there. Keep `sessions: []` and everything else (`[TR-C6]` schema rules).
+  2. In the existing store-learning tests (`grep -rl store-learning PLUGIN/src/__tests__`), assert that a written file's tags include `precompact-extract`.
+  3. Flip the pinned test `[K10-02] the real writers: … (finding, pinned)` in the k10 test to the fixed state.
+  4. Promote with ID `TR-D18` exactly as in 8.3 step 4 (`[K10-02]` → `[TR-D18]`, ASSERT into `data-governance.adl`).
+  5. Delete the BACKLOG entry; update `REVIEW.md`.
+- **Check:** validation set passes.
+
+### 8.5 K6-02: test the seven untested org-sync failure paths (BACKLOG "Org-sync failure modes with no behavioural test")
+
+- **Do:** in `PLUGIN/src/__tests__/sync-org-memory.e2e.test.ts` (reuse its `GIT_ENV` and fixture helpers), add one test per path in `scripts/sync-org-memory.mjs`, each asserting the script exits without pushing and logs the reason:
+  1. usage error (no arguments); 2. `orgRepo` unset in config; 3. a key containing a NUL byte; 4. a key that escapes the vault (`../x`); 5. a missing org file; 6. a failed branch switch (must skip, never push from the wrong branch); 7. a note tagged both `org` and `personal` (rejected before staging).
+  After each test, remove its row from the pinned list in `k6-org-sync-saga.test.ts`. When the list is empty, flip the pinned test to "nothing untested" and promote `[K6-02]` as `TR-W12` into `workflows.adl` (same procedure as 8.3 step 4).
+- **Check:** validation set passes; the pinned list in the k6 test is empty.
+
+### 8.6 K9-01 and the `capabilities.adl` tagging (WP P4, gated)
+
+- **Gate:** do this only when `gh run list --workflow mutation.yml --event schedule --limit 5 --json conclusion` shows at least 3 `"success"` entries in a row. If not, stop: nothing to do yet.
+- **Do:** the checklist in `backlog-and-plans/PLAN-ARCHITECTURE-AS-CODE-COMPLIANCE-FOLLOWUPS.md` §P4 (recalibrate `scripts/loadtest-budget.json`, tag the two ASSERTs in `capabilities.adl` as `[TR-P6]` and `[TR-P7]`, remove "TR-P6/P7 pending" from GOVERNANCE §2, update `RELEASE-SMOKE-TEST.md` §10). Then rename `[K9-01]` to the new IDs in `k9-fitness-first.test.ts` and mark the sketch line promoted.
+
+### 8.7 Re-audit the §12 minimum release gate
+
+- **Do:** open `/home/adrianb/_/in-progress/cursuri/masterclassNealFord2026/ARCHITECTURE_AS_CODE_CHECKLIST.md`, section 12. For each item, write one row in `PLUGIN/architecture/REVIEW.md` §12: item, `Pass` / `Partial` / `Fail`, the evidence (a file, test or workflow that exists today), and the action. Do not mark `Pass` without evidence. Add a sign-off bullet with the date.
+- **Who decides:** the LLM drafts; the maintainer confirms the `Pass` rows.
+
+### 8.8 Commit and update the PR
+
+- Commit each step separately on the current branch with a message that names the step (`8.2`, `8.3`, …). Push only when the maintainer asks. After a push, update the PR description so it lists what changed.
 
 
 _The plan is designed to be runnable in kata sessions (~1–1.5 h/round), on the existing gates; every new fitness function must have known-pass + known-fail + an explicit disposition._

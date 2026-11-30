@@ -12,7 +12,7 @@ DEFINE SYSTEM Total Recall K1 Sandbox AS trk1
 # classes) applied to our partition: the REVERSE direction of TR-S12. TR-S12 proves every file has
 # one owner; nothing proves every owner still has a file. A component that owns no code (after a
 # rename, or a stale ADL line) makes every rule about it vacuously green.
-ASSERT(Structure Partition has no missing link: every component declared in the production structure.adl has exactly one file-set in components.ts, and every file-set still owns at least one production file) # [K1-01]
+# K1-01 promoted as TR-S18 on 2026-11-30; the assertion now lives in structure.adl.
 
 # TR-S6 and TR-S11 are allow-lists (a ceiling), not claims that an edge exists. An allow-list whose
 # allowed targets are never imported by its owner restricts nothing worth restricting. The

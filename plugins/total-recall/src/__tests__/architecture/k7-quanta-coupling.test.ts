@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Adrian Balaban
 // K7 — quanta and coupling (course pp. 40–43): which processes are separate quanta, and are all the
 // couplings between them declared? Sketch: plugins/total-recall/architecture/katas/s2-k7-quanta-coupling/adl/quanta-kata.adl.
-// Fitness functions for [K7-01], [K7-02]; each has a known-pass and a known-fail.
+// Fitness functions for [TR-R9], [TR-R10]; each has a known-pass and a known-fail.
 import { describe, it, expect, afterAll } from 'vitest';
 import * as fs from 'fs';
 import * as os from 'os';
@@ -39,7 +39,7 @@ function readEdges(adl: string): Edge[] {
 }
 const externals = (adl: string) => [...adl.matchAll(/^\s*DEFINE EXTERNAL (.+?) AS \S+\s*$/gm)].map(m => m[1]!);
 
-// ---- [K7-01] every cross-quantum coupling found in code is a declared communication ------------
+// ---- [TR-R9] every cross-quantum coupling found in code is a declared communication ------------
 // Quanta (system.adl): server = {MCP server, embedder}, hooks = separate short-lived processes, remote.
 // Static coupling across them is restricted (TR-S13, TR-S14, TR-R5). The dynamic couplings are the
 // ones that carry no import: a marker file one process drops for another, a signal one sends to
@@ -67,17 +67,17 @@ const HOOK_FILES: Record<string, string> = {
 const ADL_WITH = '# edge: async\nDEFINE COMMUNICATION Lifecycle Hooks TO MCP Stdio Server AS marker\n';
 const ADL_WITHOUT = '# edge: sync\nDEFINE COMMUNICATION Host Harness TO MCP Stdio Server AS stdio\n';
 
-describe('[K7-01] every cross-quantum coupling in the hook scripts is a declared communication', () => {
-  it('[K7-01] known-pass: a declared hooks-to-server communication covers marker files and the signal', () => {
+describe('[TR-R9] every cross-quantum coupling in the hook scripts is a declared communication', () => {
+  it('[TR-R9] known-pass: a declared hooks-to-server communication covers marker files and the signal', () => {
     expect(undeclaredCouplings(tmpTree(HOOK_FILES), ADL_WITH)).toEqual([]);
   });
-  it('[K7-01] known-fail: the same hooks without the declaration report the pair once', () => {
+  it('[TR-R9] known-fail: the same hooks without the declaration report the pair once', () => {
     expect(undeclaredCouplings(tmpTree(HOOK_FILES), ADL_WITHOUT)).toEqual(['Lifecycle Hooks TO MCP Stdio Server']);
   });
-  it('[K7-01] known-pass: a coupling with no evidence in the code is not demanded', () => {
+  it('[TR-R9] known-pass: a coupling with no evidence in the code is not demanded', () => {
     expect(undeclaredCouplings(tmpTree({ 'hooks/scripts/session-end.sh': 'echo done\n' }), ADL_WITHOUT)).toEqual([]);
   });
-  it('[K7-01] the real system.adl declares the hooks-to-server coupling (finding closed)', () => {
+  it('[TR-R9] the real system.adl declares the hooks-to-server coupling (finding closed)', () => {
     const adl = fs.readFileSync(path.join(PLUGIN, 'architecture/adl/system.adl'), 'utf8');
     expect(readEdges(adl).length).toBeGreaterThanOrEqual(9); // the edges were really read
     // Disposition (done): `Lifecycle Hooks TO MCP Stdio Server` declared in system.adl (async, marker file and SIGTERM).
@@ -85,7 +85,7 @@ describe('[K7-01] every cross-quantum coupling in the hook scripts is a declared
   });
 });
 
-// ---- [K7-02] nothing is synchronous across the external boundary --------------------------------
+// ---- [TR-R10] nothing is synchronous across the external boundary --------------------------------
 // Course Task 3 (pp. 42–43): the link to the slow, unreliable party is asynchronous, and an
 // assertion keeps agents to it. The only external is the org git remote.
 const syncToExternal = (adl: string) => {
@@ -94,15 +94,15 @@ const syncToExternal = (adl: string) => {
 };
 const EXT = 'DEFINE EXTERNAL Org Git Remote AS org-remote\n';
 
-describe('[K7-02] edges to an external party are asynchronous', () => {
-  it('[K7-02] known-pass: an async edge to the external is fine', () => {
+describe('[TR-R10] edges to an external party are asynchronous', () => {
+  it('[TR-R10] known-pass: an async edge to the external is fine', () => {
     expect(syncToExternal(`${EXT}# edge: async\nDEFINE COMMUNICATION Org Vault TO Org Git Remote AS git-tls\n`)).toEqual([]);
   });
-  it('[K7-02] known-fail: a sync edge, or an unlabelled one, to the external is named', () => {
+  it('[TR-R10] known-fail: a sync edge, or an unlabelled one, to the external is named', () => {
     expect(syncToExternal(`${EXT}# edge: sync\nDEFINE COMMUNICATION Org Vault TO Org Git Remote AS git-tls\n`)).toEqual(['git-tls']);
     expect(syncToExternal(`${EXT}DEFINE COMMUNICATION Org Vault TO Org Git Remote AS unlabelled\n`)).toEqual(['unlabelled']);
   });
-  it('[K7-02] known-pass: on the real system.adl the external exists and every edge to it is async', () => {
+  it('[TR-R10] known-pass: on the real system.adl the external exists and every edge to it is async', () => {
     const adl = fs.readFileSync(path.join(PLUGIN, 'architecture/adl/system.adl'), 'utf8');
     expect(externals(adl)).toEqual(['Org Git Remote']); // not vacuous: there is an external to check
     expect(readEdges(adl).some(e => e.to === 'Org Git Remote')).toBe(true);
