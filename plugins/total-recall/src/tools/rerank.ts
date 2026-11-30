@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Adrian Balaban
 import { memIndex, recordError } from '../state.js';
 import { embed, embedTextFor } from '../embeddings.js';
 import { getVectors, upsertVector } from '../vectorStore.js';

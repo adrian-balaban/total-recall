@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Adrian Balaban
 // Regression test for the realBaseFor null-caching self-heal contract.
 //
 // realBaseFor (src/vault-scan.ts) memoizes fs.realpathSync of each vault root

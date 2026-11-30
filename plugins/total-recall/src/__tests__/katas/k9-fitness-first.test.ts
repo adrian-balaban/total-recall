@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Adrian Balaban
 // K9 — fitness functions before architecture claims (course pp. 52–53, 64–65).
 // Sketch: plugins/total-recall/architecture/katas/s3-k9-fitness-first/adl/fitness-first-kata.adl. Fitness functions for [K9-01]..[K9-03];
 // each has a known-pass and a known-fail. Fixtures are synthetic strings.

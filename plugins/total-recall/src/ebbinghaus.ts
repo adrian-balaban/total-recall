@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Adrian Balaban
 /**
  * Ebbinghaus forgetting curve decay model with confirmation/flag feedback.
  * strength = clamp(importance × exp(-λ × daysSince) × (1 + accessCount × 0.2 + confirmations × 0.1 - flags × 0.1), 0, 1)

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Adrian Balaban
 // Phase 6 privacy rule: a spec memory (artifact "spec") may go to the shared org
 // vault only when it names no hosts, no credentials and none of the configured
 // client terms (specDriven.orgBlockedTerms). Checked at store time, before the

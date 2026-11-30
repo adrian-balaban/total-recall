@@ -1,6 +1,6 @@
 # 🧠 total-recall
 
-[![CI](https://github.com/adrian-balaban/total-recall/actions/workflows/mutation.yml/badge.svg?branch=main)](https://github.com/adrian-balaban/total-recall/actions/workflows/mutation.yml) [![Release](https://img.shields.io/github/v/release/adrian-balaban/total-recall)](https://github.com/adrian-balaban/total-recall/releases) [![License: MIT](https://img.shields.io/github/license/adrian-balaban/total-recall)](LICENSE)
+[![CI](https://github.com/adrian-balaban/total-recall/actions/workflows/mutation.yml/badge.svg?branch=main)](https://github.com/adrian-balaban/total-recall/actions/workflows/mutation.yml) [![Release](https://img.shields.io/github/v/release/adrian-balaban/total-recall)](https://github.com/adrian-balaban/total-recall/releases) [![License: AGPL-3.0-or-later](https://img.shields.io/github/license/adrian-balaban/total-recall)](LICENSE)
 
 **Asistentul tău AI uită totul la finalul fiecărei sesiuni. Acest plugin rezolvă problema.**
 
@@ -10,13 +10,13 @@ Memorie persistentă și căutabilă pentru asistenții AI de programare. **Test
 
 - **Ce primești:** asistentul poate salva ce îi spui („ține minte că…”), regăsi informația în orice sesiune ulterioară și o poate actualiza sau șterge. În Claude Code vede în plus, la începutul fiecărei sesiuni, un index al memoriilor și salvează singur 0–3 lecții înainte de compactarea contextului și la încheierea sesiunii.
 - **Unde se păstrează:** în `~/.total-recall/`, câte un fișier `.md` pentru fiecare memorie, un singur vault pentru toate proiectele. Nu ai nevoie de un server separat sau de un cont. Memoriile etichetate `org` pot ajunge (opțional) într-un repo Git comun, după un filtru de confidențialitate care blochează secrete și identificatori personali uzuali (doar tipare: vezi [Confidențialitate](#confidențialitate-ce-pleacă-de-pe-mașina-ta)).
-- **Cost:** free și open source (MIT). Pluginul are ~1–2 MB; profilul implicit descarcă la prima utilizare un model local multilingv (449 MB; 87 MB pentru cel doar în engleză; `--no-vector` îl omite).
+- **Cost:** free și open source (AGPL-3.0-or-later din 2.0.0; versiunile anterioare sunt MIT). Pluginul are ~1–2 MB; profilul implicit descarcă la prima utilizare un model local multilingv (449 MB; 87 MB pentru cel doar în engleză; `--no-vector` îl omite).
 
 ![Bucla sesiunii](docs/diagrams/session-loop-ro.svg)
 
 ## Dintr-o privire
 
-- **Licență:** MIT, free. **Întreținător:** o singură persoană, [Adrian Balaban](https://github.com/adrian-balaban), după posibilități — issue-urile și pull request-urile sunt binevenite, dar nu există SLA.
+- **Licență:** AGPL-3.0-or-later, free (versiunile până la 1.10.0 inclusiv sunt MIT). **Întreținător:** o singură persoană, [Adrian Balaban](https://github.com/adrian-balaban), după posibilități — issue-urile și pull request-urile sunt binevenite, dar nu există SLA.
 - **Maturitate:** release-uri cu tag din august 2026. Ultima bază de măsură (v1.7.1): 1.046 de teste, acoperire 97%, scor de mutație 81%. Release-urile se construiesc pe GitHub Actions din `main`, după verificările de calitate, și se publică în branch-ul `release`; pluginul **nu este semnat** (doar launcherul npx are provenance npm).
 - **Fișierele rămân locale** implicit. Furnizorul modelului vede ce citește asistentul, iar Claude Code trimite ultimul 1 MiB din istoricul sesiunii (transcript) la `claude -p` pentru captura automată (partea de la încheierea sesiunii se oprește cu `TR_SESSION_END_EXTRACT=0`; cea dinainte de compactare deocamdată nu). Singurul alt trafic spre exterior sunt descărcările de pachete și de model la instalare (profilul Complete) și, dacă optezi pentru asta, repo-ul git al propriei echipe.
 - **Riscul vault-ului de echipă:** oricine are drept de push pe repo-ul echipei poate edita orice memorie, iar nimic nu e revizuit înainte să devină activ pentru toată echipa ([detalii](#configurare-pentru-echipă-vault-org)). Sincronizarea echipei e automată în Claude Code și Gemini/Antigravity; la ceilalți asistenți setează `"orgSync": "server"` ca serverul să facă push, iar memoriile colegilor le aduci manual.
@@ -193,6 +193,19 @@ Pe scurt: creează un repo Git privat cu un branch `knowledge` (fără pull requ
 - **Nimic nu se șterge automat.** Curba uitării doar ordonează rezultatele. O memorie ștearsă rămâne în istoricul git local al vault-ului și în `.superseded/`.
 - **Captura automată** rulează doar unde e instalat CLI-ul `claude` și doar partea de la încheierea sesiunii poate fi oprită (`TR_SESSION_END_EXTRACT=0`).
 - **Calitatea căutării nu e încă măsurată** pe un set de evaluare; e în [backlog](backlog-and-plans/BACKLOG.md) (în engleză).
+
+## Licență
+
+Din versiunea 2.0.0, total-recall este distribuit sub [GNU Affero General Public License v3.0 sau o versiune ulterioară](LICENSE) (AGPL-3.0-or-later). Versiunile până la 1.10.0 inclusiv, precum și fiecare commit făcut înainte de relicențiere, rămân sub licența MIT (Expat). Serverul MCP rulează local, prin stdio. Clauza de rețea din AGPL se aplică dacă rulezi o versiune modificată ca serviciu accesibil prin rețea.
+
+Componente terțe:
+
+- **Dependențele npm** sunt sub licențe MIT, ISC, BSD-2/3-Clause, Apache-2.0, 0BSD sau duale (MIT/Apache, MIT/WTFPL, CC0), cu o excepție: `@img/sharp-libvips-*` (LGPL-3.0-or-later), o bibliotecă nativă adusă de `@huggingface/transformers` → `sharp`. Este folosită nemodificată, iar pentru ea se aplică termenii LGPL.
+- **Modelele Hugging Face** sunt descărcate de tine la prima utilizare. Nu fac parte din acest repo și nu sunt acoperite de AGPL:
+  - `Xenova/paraphrase-multilingual-MiniLM-L12-v2` (implicit): conversia Xenova nu declară o licență proprie; modelul original `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` este Apache-2.0.
+  - `Xenova/all-MiniLM-L6-v2` (varianta doar în engleză): Apache-2.0.
+
+Contribuțiile necesită un Contributor License Agreement semnat; vezi [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Mai mult (în engleză)
 

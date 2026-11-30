@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Adrian Balaban
 import { z } from 'zod';
 import { ARTIFACT_KINDS, SPEC_STATUSES } from './fields.js';
 

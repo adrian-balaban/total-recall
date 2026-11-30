@@ -1,13 +1,13 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "total-recall",
-  "version": "1.10.0",
+  "version": "2.0.0",
   "description": "Persistent knowledge management for Claude Code, Gemini/Antigravity and VS Code (GitHub Copilot). Stores memories as markdown files, exposes 22 MCP tools (including ADL architecture tools for spec-driven work), and uses lifecycle hooks to inject the memory index automatically.",
   "author": {
     "name": "Adrian Balaban"
   },
   "homepage": "https://github.com/adrian-balaban/total-recall/tree/main/plugins/total-recall",
   "repository": "https://github.com/adrian-balaban/total-recall",
-  "license": "MIT",
+  "license": "AGPL-3.0-or-later",
   "keywords": ["memory", "knowledge", "mcp", "productivity"]
 }

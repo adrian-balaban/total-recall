@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Adrian Balaban
 // K7 — quanta and coupling (course pp. 40–43): which processes are separate quanta, and are all the
 // couplings between them declared? Sketch: plugins/total-recall/architecture/katas/s2-k7-quanta-coupling/adl/quanta-kata.adl.
 // Fitness functions for [K7-01], [K7-02]; each has a known-pass and a known-fail.

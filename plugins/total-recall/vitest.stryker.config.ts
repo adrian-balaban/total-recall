@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Adrian Balaban
 import { defineConfig } from 'vitest/config';
 import baseConfig from './vitest.config.ts';
 

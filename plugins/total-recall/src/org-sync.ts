@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Adrian Balaban
 // Org sync in "server" mode (orgSync: "server" in ~/.total-recall/config.json).
 //
 // By default (orgSync "hook") the PostToolUse hook pushes org memories. Hosts without

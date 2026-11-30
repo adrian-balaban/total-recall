@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Adrian Balaban
 // K11 — the human + agent team (course pp. 47–50, 69–74): the written instructions and the governance
 // register are what a new contributor, human or agent, acts on. Sketch: plugins/total-recall/architecture/katas/s3-k11-team/adl/team-kata.adl.
 // Fitness functions for [K11-01]..[K11-03]; each has a known-pass and a known-fail. Fixtures are

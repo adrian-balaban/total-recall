@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Adrian Balaban
 // K4 — repo topology and shared code (course pp. 26–27).
 // Sketch: plugins/total-recall/architecture/katas/s1-k4-repo-topology/adl/repo-topology-kata.adl. Fitness functions for [K4-01], [K4-02];
 // each has a known-pass and a known-fail. Fixtures are synthetic and live under os.tmpdir().

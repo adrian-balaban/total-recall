@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Adrian Balaban
 // K3 — install channels + strict/permissive contracts (course pp. 30–31).
 // Sketch: plugins/total-recall/architecture/katas/s1-k3-contracts-channels/adl/contracts-kata.adl. Fitness functions for [K3-01], [K3-02];
 // each has a known-pass and a known-fail. Fixtures are synthetic and live under os.tmpdir().

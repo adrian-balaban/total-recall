@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Adrian Balaban
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 // appendJournal writes to PERSONAL_VAULT/journal/<today>.md, a fixed path under

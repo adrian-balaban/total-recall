@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Adrian Balaban
 import { describe, it, expect, vi, afterEach } from 'vitest';
 
 // #4: flushPending unconditionally ran recalcIdfNow (a full rebuildInvertedIndex

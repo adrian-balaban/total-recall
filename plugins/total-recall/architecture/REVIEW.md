@@ -24,7 +24,7 @@
 | Functional requirements separated from capabilities | Pass | README (what you get) vs `capabilities.adl` / `architecture-style.adl` | none |
 | Driving capabilities identified and prioritized | Pass | table §0 above (WP-0) | none |
 | Each driving capability has a measurable target | Partial | §0 table; retrieval quality unmeasured (BACKLOG, by design) | WP-1 automates the two scale targets |
-| Budget, deadline, team size, maturity, change frequency explicit | Pass | README (solo maintainer, best-effort, MIT); QUALITY.md DORA (11 releases/month) | none |
+| Budget, deadline, team size, maturity, change frequency explicit | Pass | README (solo maintainer, best-effort, AGPL-3.0-or-later); QUALITY.md DORA (11 releases/month) | none |
 | Style chosen through trade-offs, not by default | Pass | `architecture-style.adl` (Modular Monolith, local-first); README design story | none |
 | Cost/simplicity/consistency/scalability/fault-tolerance weighed | Pass | `architecture-style.adl` capability definitions; THREAT-MODEL.md | none |
 | Architecture reevaluated when the environment changes | Pass | GOVERNANCE.md reevaluation triggers (WP-4) | none |

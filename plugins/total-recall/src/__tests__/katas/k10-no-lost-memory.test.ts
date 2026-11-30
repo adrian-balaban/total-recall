@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Adrian Balaban
 // K10 — "no memory may be lost" (course pp. 35–36: no-lost-answer reconciliation).
 // Sketch: plugins/total-recall/architecture/katas/s3-k10-no-lost-memory/adl/no-lost-memory-kata.adl. Fitness functions for [K10-01]..[K10-03];
 // each has a known-pass and a known-fail. Fixtures are synthetic strings (source and backlog text).

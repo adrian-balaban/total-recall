@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Adrian Balaban
 import { memIndex } from '../state.js';
 import { readMemoryContent } from '../vault-scan.js';
 import { storeMemory } from './store.js';

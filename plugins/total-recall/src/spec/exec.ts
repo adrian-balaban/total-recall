@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Adrian Balaban
 // The one place spec-driven code starts external processes (git).
 // ADL [TR-R4] holds this to a single module next to the vectors self-heal. No
 // shell: arguments are passed as an array, so nothing in them is interpreted.

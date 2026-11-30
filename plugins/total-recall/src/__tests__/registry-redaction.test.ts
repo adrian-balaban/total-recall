@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Adrian Balaban
 import { describe, it, expect, vi } from 'vitest';
 
 // A tool error that carries a filesystem path (EACCES, ENOENT, ...) must not hand

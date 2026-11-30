@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Adrian Balaban
 /**
  * Load test for the total-recall memory engine: ADD → SEARCH → DELETE of
  * 10k personal + 10k org memories (20k total), then verify clean removal.

@@ -1,9 +1,9 @@
 {
   "name": "@adrian-balaban/total-recall",
-  "version": "1.10.0",
+  "version": "2.0.0",
   "description": "One-command install bootstrap for the total-recall memory plugin (Claude Code / Gemini / VS Code). The plugin code itself ships from the GitHub release branch.",
   "type": "module",
-  "license": "MIT",
+  "license": "AGPL-3.0-or-later",
   "bin": { "total-recall": "bin/cli.mjs" },
   "files": ["bin"],
   "engines": { "node": ">=18" },

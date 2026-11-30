@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Adrian Balaban
 // The `specDriven` block of ~/.total-recall/config.json, with its defaults.
 // Leaf module (no local imports): it is also bundled standalone as
 // dist/spec-config.mjs so the hook scripts read the same defaults as the server.

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Adrian Balaban
 // Org-sync privacy filter — the gate that decides whether a memory may be pushed to
 // the shared org vault. Pure functions, no I/O: the org-sync hook script
 // (scripts/sync-org-memory.mjs) requires the esbuild bundle dist/privacy-filter.mjs,

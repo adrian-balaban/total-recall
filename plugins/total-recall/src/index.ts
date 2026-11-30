@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Adrian Balaban
 // Total-recall MCP server entry point.
 //
 // Server setup (schemas + dispatch) and main() live in ./server.js; the 17 tool

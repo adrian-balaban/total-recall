@@ -24,11 +24,11 @@ Nothing changes in the repo until all of these are ticked.
   - **LGPL-3.0-or-later**: `@img/sharp-libvips-linux-x64` (production, a native library pulled in by `@huggingface/transformers` through `sharp`). Compatible; mention it in README/NOTICE;
   - dev only: MPL-2.0 (`lightningcss`), CC-BY-4.0 (`caniuse-lite`, data), BlueOak-1.0.0 (`minimatch`). Not distributed;
   - `better-sqlite3`: MIT.
-  - [ ] Still to check: the lockfile covers linux-x64 only. The native variants for macOS/Windows (`@img/sharp-libvips-darwin-*`, `-win32-*`) were not seen; confirm they are LGPL too. Optionally run `npx license-checker --production --summary` locally.
-- [ ] **Hugging Face models** (downloaded by the user, not shipped in the repo, so not under the AGPL). List them in the README with their licenses:
+  - [x] macOS/Windows variants checked on 2026-11-30 with `npm view`: `@img/sharp-libvips-darwin-arm64`, `-darwin-x64`, `-win32-x64`, `-win32-ia32` are all LGPL-3.0-or-later. `license-checker --production --summary` run locally: nothing outside the allow-list (the only AGPL entry is the package itself).
+- [x] **Hugging Face models** (checked on 2026-11-30 via the Hub API; downloaded by the user, not shipped in the repo, so not under the AGPL). Listed in the README with their licenses:
   - `Xenova/paraphrase-multilingual-MiniLM-L12-v2` (default);
   - `Xenova/all-MiniLM-L6-v2` (English-only option).
-  - Their licenses are not verified yet.
+  - `Xenova/paraphrase-multilingual-MiniLM-L12-v2` declares no license on the Hub. Its upstream, `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`, is apache-2.0 (model card). `Xenova/all-MiniLM-L6-v2` is apache-2.0 (Hub metadata).
 - [x] **Outside contributions** (`git shortlog -sne HEAD`):
 
   | Identity | Commits | Period |
@@ -45,6 +45,8 @@ Nothing changes in the repo until all of these are ticked.
 ## Phase 2 – Changes in the repo
 
 All changes go into a single PR, so the switch has one clear point in history.
+
+> Status 2026-11-30: the Phase 2 file changes are applied in the working tree and **not committed**. Still open: the `gmail.ro` identity check (Phase 1), the CLA document and the CLA Assistant setup on GitHub (the link in `CONTRIBUTING.md` is a placeholder), the GNU license-recommendations re-read, and all of Phase 3.
 
 | File | Change |
 |---|---|

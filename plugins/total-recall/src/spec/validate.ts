@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Adrian Balaban
 // validate_architecture check: ADL coverage (every tagged assertion has a test
 // that carries its ID). Pure function, no external tool; the ADL has no runtime,
 // so this is what keeps the notation honest.
