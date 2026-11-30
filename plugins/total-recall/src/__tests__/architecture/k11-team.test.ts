@@ -111,7 +111,7 @@ describe('[TR-Q16] every ADL file has an owner row in the governance register', 
 // ---- [K11-03] commit history as governance ---------------------------------------------------------------
 // A commit that changes an ADL file should carry its evidence: a test, or a governance, review or backlog
 // record. The history is the audit trail of the team, human and agent alike. Checked on a synthetic
-// repository; on the real one only when the clone is not shallow (CI checks out one commit).
+// repository, and on the real one (CI checks out the full history; a shallow local clone skips it).
 const GIT_ENV = { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_SYSTEM: '/dev/null', GIT_CONFIG_NOSYSTEM: '1' };
 const git = (cwd: string, ...args: string[]) =>
   execFileSync('git', ['-c', 'user.name=k', '-c', 'user.email=k@k', '-c', 'commit.gpgsign=false', ...args], { cwd, env: GIT_ENV, encoding: 'utf8' });
