@@ -196,7 +196,7 @@ Start solo and add the team later: `install.sh` is safe to re-run. Settings (`or
 
 ## License
 
-From version 2.0.0, total-recall is licensed under the [GNU Affero General Public License v3.0 or later](LICENSE) (AGPL-3.0-or-later). Versions up to and including 1.10.0, and every commit made before the relicensing, remain under the MIT License (Expat). The MCP server runs locally over stdio. The AGPL network clause applies if you run a modified version as a network service.
+From version 2.0.0, total-recall is licensed under the [GNU Affero General Public License v3.0 or later](LICENSE) (AGPL-3.0-or-later). Versions up to and including 1.10.0, and every commit made before the relicensing, remain under the [MIT License (Expat)](https://directory.fsf.org/wiki/License:Expat). The MCP server runs locally over stdio. The AGPL network clause applies if you run a modified version as a network service.
 
 Third-party components:
 

@@ -196,7 +196,7 @@ Pe scurt: creează un repo Git privat cu un branch `knowledge` (fără pull requ
 
 ## Licență
 
-Din versiunea 2.0.0, total-recall este distribuit sub [GNU Affero General Public License v3.0 sau o versiune ulterioară](LICENSE) (AGPL-3.0-or-later). Versiunile până la 1.10.0 inclusiv, precum și fiecare commit făcut înainte de relicențiere, rămân sub licența MIT (Expat). Serverul MCP rulează local, prin stdio. Clauza de rețea din AGPL se aplică dacă rulezi o versiune modificată ca serviciu accesibil prin rețea.
+Din versiunea 2.0.0, total-recall este distribuit sub [GNU Affero General Public License v3.0 sau o versiune ulterioară](LICENSE) (AGPL-3.0-or-later). Versiunile până la 1.10.0 inclusiv, precum și fiecare commit făcut înainte de relicențiere, rămân sub [licența MIT (Expat)](https://directory.fsf.org/wiki/License:Expat). Serverul MCP rulează local, prin stdio. Clauza de rețea din AGPL se aplică dacă rulezi o versiune modificată ca serviciu accesibil prin rețea.
 
 Componente terțe:
 
