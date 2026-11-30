@@ -13,7 +13,7 @@ DEFINE SYSTEM Total Recall K9 Sandbox AS trk9
 # states the performance targets in prose (1000 writes/s, recall p95 under 150 ms, 20000 memories) and
 # scripts/loadtest-budget.json is what the benchmark fails on. If the two drift the ADL promises more than
 # anything checks. Memories are per vault: the loadtest fills two, so lt_n x 2.
-ASSERT(Performance Targets: the writes per second, recall p95 and memory count stated in capabilities.adl equal the full profile of loadtest-budget.json) # [K9-01]
+# K9-01 promoted as TR-P6/TR-P7 on 2026-11-30; the targets now carry those tags in capabilities.adl.
 
 # A comment that says a target is "not in CI" is a claim about the gate. mutation.yml runs the benchmark
 # against the budget (smoke in the PR gate, full weekly), so the comment understates the enforcement.

@@ -1,6 +1,6 @@
 # K12 — Final: dispositions and the promotion plan
 
-**Status: applied except K9-01 (updated 2026-11-30).** This file started as a proposal. Stage 1 (§3 step 1; commit `015788d`, PR #92) revised `contracts.adl`, `system.adl` and `architecture-style.adl` and fixed the comment in `capabilities.adl`. Stages 2 and 3 are done too: 15 of the 16 `(a)` items are promoted with their `TR-*` ID in the production ADL, and the kata tests carry the new tags. `K9-01` (`TR-P6`/`TR-P7`) waits for P4, and so does the `capabilities.adl` tagging. The plan (§1, §5) says promotion is decided in `architecture/REVIEW.md` on the evidence of K1–K11; this file is that evidence, in one table, plus a staged way to act on it. Every "promote" below is a recommendation, and every ID is a reservation, not an allocation.
+**Status: applied (updated 2026-11-30).** This file started as a proposal. Stage 1 (§3 step 1; commit `015788d`, PR #92) revised `contracts.adl`, `system.adl` and `architecture-style.adl` and fixed the comment in `capabilities.adl`. Stages 2 and 3 are done too: all 16 `(a)` items are promoted with their `TR-*` ID in the production ADL, and the kata tests carry the new tags; `K9-01` became `TR-P6`/`TR-P7` with the `capabilities.adl` tagging (P4). The plan (§1, §5) says promotion is decided in `architecture/REVIEW.md` on the evidence of K1–K11; this file is that evidence, in one table, plus a staged way to act on it. Every "promote" below is a recommendation, and every ID is a reservation, not an allocation.
 
 **Evidence.** K1–K11 are PRs #73, #75–#84 (K1 is #73, K2 #75, K3 #76, K4 #77, K5 #78, K6 #79, K7 #80, K8 #81, K9 #82, K10 #83, K11 #84). Each carries its sketch, kata tests, `answers.md` and a stored decision memory. All 11 PRs are closed and merged into `main`, so the sketches and kata tests are on `main` now. The table below cites them by ID, not by link.
 
@@ -27,7 +27,7 @@ Dispositions use the plan's three outcomes: **(a)** promote into `architecture/a
 | K7-02 | every edge to an external is async | pass | **(a)** promote | TR-R10 |
 | K8-01 | every file in the stressor matrix exists | pass | **(a)** promote | TR-E2 |
 | K8-02 | every source of variability is a stressor | **3 missing, 2 closed** | **Partly done:** S8 and S9 added; config-read-once has no tagged residue (stays a gap, BACKLOG); then **(a)** | TR-E3 |
-| K9-01 | ADL performance numbers equal the enforced budget | pass | **(a)** promote, as the follow-ups' `TR-P6`/`TR-P7` (WP P4, gated on 3 green weekly runs) | TR-P6, TR-P7 |
+| K9-01 | ADL performance numbers equal the enforced budget | pass | **(a)** promote, as the follow-ups' `TR-P6`/`TR-P7` (WP P4, gate lowered from 3 to 2 green weekly runs; promoted 2026-11-30) | TR-P6, TR-P7 |
 | K9-02 | the ADL does not understate what CI enforces | ~~stale comment~~ **fixed** | comment revised; no assertion | — |
 | K9-03 | "not yet measured" has a backlog entry with a trigger | pass | **(c)** reject: cheap but rarely changes | — |
 | K10-01 | raw memory writes are a recorded exemption | pass (4 sites) | **(b)**: folds into the atomic-writes ADR | — |

@@ -98,8 +98,7 @@ Run this after every release, not just hardening ones.
 ## 10. Full-scale benchmark (release gate — WP-1)
 
 - [ ] The weekly scheduled benchmark (`Actions → mutation → benchmark-full`) is green within the last 7 days — targets: ≥1000 stores/s, recall p95 <150 ms at 20k memories, TF-IDF (`capabilities.adl`, enforced via `scripts/loadtest-budget.json`)
-- [ ] No scheduled run inside the window? Run it locally and record the summary here:
-  `HOME=/tmp/tr-loadtest npx tsx plugins/total-recall/scripts/loadtest.ts` (the throwaway HOME is mandatory; ~10–15 min — the DELETE phase is I/O-bound)
+- [ ] No scheduled run inside the window? Trigger it (`Actions → mutation → Run workflow`) and wait for `benchmark-full` to be green on the release SHA. `[TR-P6]`/`[TR-P7]` are calibrated on the CI runner, so a local run does not replace it.
 
 ### Last full run: 1.9.1 (2026-11-12)
 

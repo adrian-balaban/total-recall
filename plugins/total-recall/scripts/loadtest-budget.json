@@ -1,12 +1,22 @@
 {
   "description": "Performance budgets for scripts/loadtest.ts (WP-1 of PLAN-ARCHITECTURE-AS-CODE-COMPLIANCE). The full profile carries the ADL targets (capabilities.adl: >=1000 stores/s flat to 20000 memories, recall p95 <150ms, TF-IDF); the smoke profile is the PR-gate variant at reduced scale. tolerance widens the pass band for runner noise: rate passes at >= min/tolerance, p95 at <= max*tolerance.",
   "calibration": {
-    "status": "provisional — floors set with very large headroom from the recorded reference run (2026-07-30, 20k memories, TF-IDF: ADD ~2200/s, SEARCH p95 93ms, DELETE 79/s I/O-bound). Recalibrate on the CI runner before tightening any number; until then a miss means something is deeply wrong, not marginally slow.",
-    "date": "2026-11-21",
-    "machine": "local workstation (maintainer); CI-runner calibration pending — see applied/PLAN-ARCHITECTURE-AS-CODE-COMPLIANCE.md WP-1"
+    "status": "calibrated on the CI runner (ubuntu-26.04) from the two green scheduled benchmark-full runs: 2026-11-23 ADD 4423/s, SEARCH p95 83.6ms; 2026-11-30 ADD 2862/s, SEARCH p95 106.1ms (20k memories, TF-IDF). The ADL targets (>=1000/s, p95 <150ms) hold with headroom, so the full-profile numbers stay as they are.",
+    "date": "2026-11-30",
+    "machine": "GitHub Actions ubuntu-26.04 runner (mutation.yml benchmark-full, scheduled)"
   },
   "profiles": {
-    "smoke": { "lt_n": 250, "min_store_writes_per_sec": 100, "max_recall_p95_ms": 500, "tolerance": 2.0 },
-    "full": { "lt_n": 10000, "min_store_writes_per_sec": 1000, "max_recall_p95_ms": 150, "tolerance": 1.3 }
+    "smoke": {
+      "lt_n": 250,
+      "min_store_writes_per_sec": 100,
+      "max_recall_p95_ms": 500,
+      "tolerance": 2.0
+    },
+    "full": {
+      "lt_n": 10000,
+      "min_store_writes_per_sec": 1000,
+      "max_recall_p95_ms": 150,
+      "tolerance": 1.3
+    }
   }
 }

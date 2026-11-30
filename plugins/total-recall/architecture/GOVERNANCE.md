@@ -38,7 +38,7 @@ One stream-aligned maintainer owns the system end to end. Per-area owners (same 
 - **Shutdown (`TR-W2`)** and the crash matrix — the release owner.
 - **Org sync (`TR-W5`, `TR-W9`, `TR-W10`)** — the durability owner.
 - **Contracts (`TR-C*`)** — the compatibility owner.
-- **Benchmark (`TR-P6/P7` pending, budget file)** — the performance owner.
+- **Benchmark (`TR-P6`, `TR-P7`, budget file)** — the performance owner.
 
 **Agents** are contributors with a bounded scope, never approvers: they may not approve their own exemptions, may not remove or weaken tests to make the build pass (`[TR-Q2]`, `[TR-Q4]`, `[TR-Q5]` enforce the mechanical part), and a generated fitness function ships only with a known-passing and a known-failing fixture that demonstrate it can both pass and fail.
 

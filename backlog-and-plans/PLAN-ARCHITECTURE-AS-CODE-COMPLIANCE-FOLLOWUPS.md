@@ -8,7 +8,7 @@
 
 - No open **Fail**. Every Partial in `REVIEW.md` has a WP or a BACKLOG entry with an expiry.
 - 72 tagged assertions across 9 ADL files. `REVIEW.md` §3 still says 66.
-- Three items are already registered and time-boxed: TR-P6/P7 tagging, WP-5 (measurement refresh), WP-7 (contract churn and version fixtures).
+- Items already registered and time-boxed: TR-P6/P7 tagging (applied 2026-11-30), WP-5 (measurement refresh), WP-7 (contract churn and version fixtures).
 - Several governance rules are policy only, with no machine check: expiry enforcement, stale `it.fails`, the quantum rule, and the known-pass/known-fail fixtures.
 
 ## 1. Work packages
@@ -34,14 +34,14 @@ Ordered by value ÷ effort. **Expiry** is the date after which the item counts a
 - [ ] `ASSERT(Every actor, service, database and external belongs to exactly one declared quantum) # [TR-A1]`, enforced in `adl-consistency.test.ts`.
 - [ ] `ASSERT(Static coupling between quanta exists only through TR-S13, TR-S14 and TR-R5) # [TR-A2]`. Concretely: the hook bundles import nothing from the server entry, and session-end is the one exception. Most of this already exists across S13/S14/R5. The new assertion makes the quantum rule itself visible and tagged.
 
-### P4 — Tag the scale targets TR-P6 / TR-P7 (gated) — checklist §10.3, §12.8
+### P4 — Tag the scale targets TR-P6 / TR-P7 — APPLIED 2026-11-30 — checklist §10.3, §12.8
 
-- **Trigger:** ≥ 3 green weekly `benchmark-full` runs on the same runner image (`mutation.yml`, Mon 03:00).
-- [ ] Recalibrate `scripts/loadtest-budget.json` on the CI runner and drop the "provisional" status.
-- [ ] Tag the two ASSERTs in `capabilities.adl` as `[TR-P6]` (≥ 1000 writes/s flat to 20k) and `[TR-P7]` (recall p95 < 150 ms). Add the smoke-scale architecture test that carries both IDs.
-- [ ] Remove "TR-P6/P7 pending" from GOVERNANCE §2.
-- [ ] Kata K9-01 (moved here when `applied/PLAN-ARCHITECTURE-KATAS.md` closed on 2026-11-30): in `src/__tests__/architecture/k9-fitness-first.test.ts` rename `[K9-01]` to the new IDs; in `architecture/adl/fitness-first-kata.adl` replace the K9-01 line with `# K9-01 promoted as TR-P6/TR-P7 on <date>`; in `architecture/REVIEW.md` mark K9-01 promoted and set §12 re-audit items 1 and 6 to `Pass`.
-- [ ] `RELEASE-SMOKE-TEST.md` §10: replace the interim "run locally and record" item with a checkbox against the latest scheduled run.
+- **Trigger:** ≥ 2 green weekly `benchmark-full` runs on the same runner image (`mutation.yml`, Mon 03:00) (lowered from 3 to 2 on 2026-11-30, maintainer decision). Met on 2026-11-30 (runs of 2026-11-23 and 2026-11-30).
+- [x] Recalibrate `scripts/loadtest-budget.json` on the CI runner and drop the "provisional" status.
+- [x] Tag the two ASSERTs in `capabilities.adl` as `[TR-P6]` (≥ 1000 writes/s flat to 20k) and `[TR-P7]` (recall p95 < 150 ms). The architecture test carrying both IDs is the promoted K9-01 check in `k9-fitness-first.test.ts` (ADL targets equal the enforced budget); the benchmark jobs enforce the numbers.
+- [x] Remove "TR-P6/P7 pending" from GOVERNANCE §2.
+- [x] Kata K9-01 (moved here when `applied/PLAN-ARCHITECTURE-KATAS.md` closed on 2026-11-30): in `src/__tests__/architecture/k9-fitness-first.test.ts` rename `[K9-01]` to the new IDs; in `architecture/adl/fitness-first-kata.adl` replace the K9-01 line with `# K9-01 promoted as TR-P6/TR-P7 on <date>`; in `architecture/REVIEW.md` mark K9-01 promoted and set §12 re-audit items 1 and 6 to `Pass`.
+- [x] `RELEASE-SMOKE-TEST.md` §10: replace the interim "run locally and record" item with a checkbox against the latest scheduled run.
 - **Expiry:** 2027-03-31 (decide after ≥ 12 scheduled runs).
 
 ### P5 — Remaining capability budgets (~2 h) — checklist §1.4, §4.8

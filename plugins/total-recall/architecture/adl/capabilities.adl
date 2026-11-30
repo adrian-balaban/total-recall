@@ -19,6 +19,6 @@ ASSERT(Tool Registry records a perf sample for every successful tool call and an
 ASSERT(PreCompact extraction failures are reported at the next SessionStart) # [TR-P5]
 
 # Measured with scripts/loadtest.ts (TF-IDF only). CI enforces the budget in scripts/loadtest-budget.json
-# (smoke on every push, full 20k weekly); untagged until the budget is calibrated on the CI runner (P4).
-ASSERT(store_memory sustains at least 1000 writes per second, flat up to 20000 memories)
-ASSERT(recall_memory p95 stays under 150 ms at 20000 memories)
+# (smoke on every push, full 20k weekly). Tagged on 2026-11-30 after the budget was calibrated on the CI runner (P4).
+ASSERT(store_memory sustains at least 1000 writes per second, flat up to 20000 memories) # [TR-P6]
+ASSERT(recall_memory p95 stays under 150 ms at 20000 memories) # [TR-P7]

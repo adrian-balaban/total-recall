@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Adrian Balaban
 // K9 — fitness functions before architecture claims (course pp. 52–53, 64–65).
-// Sketch: plugins/total-recall/architecture/katas/s3-k9-fitness-first/adl/fitness-first-kata.adl. Fitness functions for [K9-01]..[K9-03];
+// Sketch: plugins/total-recall/architecture/adl/fitness-first-kata.adl. Fitness functions for [TR-P6]/[TR-P7] (promoted from K9-01), [K9-02], [K9-03];
 // each has a known-pass and a known-fail. Fixtures are synthetic strings.
 import { describe, it, expect } from 'vitest';
 import * as fs from 'fs';
@@ -13,7 +13,7 @@ const REPO = path.resolve(PLUGIN, '../..');
 // Fixtures are strings (ADL, budget, README and backlog text), so nothing is written to disk.
 const read = (base: string, rel: string) => fs.readFileSync(path.join(base, rel), 'utf8');
 
-// ---- [K9-01] the numbers the ADL promises are the numbers the benchmark enforces ----------------
+// ---- [TR-P6] [TR-P7] (was K9-01) the numbers the ADL promises are the numbers the benchmark enforces ----------------
 // capabilities.adl states targets in prose (writes per second, recall p95, memories). The budget file
 // is what the benchmark job fails on. If they drift, the ADL promises more than anything checks.
 interface Targets { rate: number | null; p95: number | null; memories: number | null }
@@ -36,15 +36,15 @@ function targetDrift(adl: string, budgetJson: string, vaults = 2): string[] {
 const ADL_PERF = 'ASSERT(store_memory sustains at least 1000 writes per second, flat up to 20000 memories)\nASSERT(recall_memory p95 stays under 150 ms at 20000 memories)\n';
 const BUDGET = (n: number, rate: number, p95: number) => JSON.stringify({ profiles: { full: { lt_n: n, min_store_writes_per_sec: rate, max_recall_p95_ms: p95 } } });
 
-describe('[K9-01] the ADL targets equal the enforced budget', () => {
-  it('[K9-01] known-pass: matching numbers give no drift', () => {
+describe('[TR-P6] [TR-P7] the ADL targets equal the enforced budget', () => {
+  it('[TR-P6] [TR-P7] known-pass: matching numbers give no drift', () => {
     expect(targetDrift(ADL_PERF, BUDGET(10000, 1000, 150))).toEqual([]);
   });
-  it('[K9-01] known-fail: a loosened budget is named per number', () => {
+  it('[TR-P6] [TR-P7] known-fail: a loosened budget is named per number', () => {
     expect(targetDrift(ADL_PERF, BUDGET(5000, 500, 300))).toEqual([
       'writes/s: ADL 1000, budget 500', 'p95 ms: ADL 150, budget 300', 'memories: ADL 20000, budget 5000 x 2']);
   });
-  it('[K9-01] known-pass: on the real ADL and budget the numbers agree', () => {
+  it('[TR-P6] [TR-P7] known-pass: on the real ADL and budget the numbers agree', () => {
     const adl = read(PLUGIN, 'architecture/adl/capabilities.adl');
     expect(adlTargets(adl)).toEqual({ rate: 1000, p95: 150, memories: 20000 }); // the prose was really read
     expect(targetDrift(adl, read(PLUGIN, 'scripts/loadtest-budget.json'))).toEqual([]);

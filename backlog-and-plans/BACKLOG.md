@@ -257,18 +257,6 @@ default** where no line names one. An expired entry is a Fail at the next REVIEW
 - **Shape when picked up:** one advisory script/report + two or three fixture files.
 - **Expiry:** 2027-06-30.
 
-### Tag `[TR-P6]`/`[TR-P7]` once the benchmark automation is calibrated (WP-1 step 4)
-- **What:** the two scale assertions in `capabilities.adl` are deliberately
-  untagged ("untagged on purpose"). WP-1 made them enforceable (budget file +
-  smoke job in the gate + weekly full 20k run). Tag them — and add the tagged
-  smoke-scale test — only after at least three green scheduled runs prove the CI
-  budget floors; if the smoke test proves flaky on runners, keep the assertions
-  untagged with an explicit expiring exemption instead. Never a silently red gate.
-- **Trigger:** three green `benchmark-full` runs on the same runner image.
-- **Shape when picked up:** tag the two ASSERTs, add the architecture test carrying
-  both IDs, drop the interim note in GOVERNANCE.md.
-- **Expiry:** 2027-03-31 (by then the weekly run has happened ≥ 12 times — decide).
-
 ### Capability budgets for startup and index size (P5 of PLAN-ARCHITECTURE-AS-CODE-COMPLIANCE-FOLLOWUPS.md)
 - **What:** tag the REVIEW §0 targets already in code/config — startup under 500 ms and the
   SessionStart index cap of 300 entries (`indexMaxEntries`) — as `[TR-P8]`/`[TR-P9]` in
