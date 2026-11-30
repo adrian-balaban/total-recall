@@ -28,7 +28,7 @@
 | Style chosen through trade-offs, not by default | Pass | `architecture-style.adl` (Modular Monolith, local-first); README design story | none |
 | Cost/simplicity/consistency/scalability/fault-tolerance weighed | Pass | `architecture-style.adl` capability definitions; THREAT-MODEL.md | none |
 | Architecture reevaluated when the environment changes | Pass | GOVERNANCE.md reevaluation triggers (WP-4) | none |
-| Current capability measurements compared with future needs | Partial | QUALITY.md figures from v1.7.1 on a v1.10.0 package | WP-5 (deferred, expiry in BACKLOG) |
+| Current capability measurements compared with future needs | Partial | QUALITY.md refreshed at v2.0.0 for coverage, mutation, complexity, start time and the 20k benchmark (`metrics/2.0.0.json`); component A/I/D, NDQMS, lead time and time to restore are not re-measured | BACKLOG (narrowed, expiry in BACKLOG) |
 | Complexity proportional; no speculative distribution | Pass | 2 runtime deps; one deployable; non-goals list (PLAN §3) | none |
 
 ## 2. Logical and physical structure

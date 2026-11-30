@@ -1,6 +1,6 @@
 # 📏 Quality metrics
 
-Measured on **v1.7.1** at commit `af0c7cf` (2026-11-06). Test, coverage and mutation figures come from the CI run on `main`; the rest were computed from the source and the git history (the same method reproduces the v1.6.8 figures, see [Reproduce](#reproduce)). Four figures were **not re-measured** and still show their v1.6.8 value, marked as such: server start time, lead time, time to restore and the scale benchmarks. The formulas are from Neal Ford's masterclass *How to Teach Your Agents About Architecture* (Codecamp Iași, October 2026). "House" marks a target that is ours, not the course's.
+Measured on **v2.0.0** at commit `65af9eb` (2026-11-30). Coverage, mutation score, complexity, server start time, the 20k benchmark and the release counts come from one manual run of the `metrics` workflow on a GitHub runner (snapshot: [`metrics/2.0.0.json`](../metrics/2.0.0.json); see [Reproduce](#reproduce)); test counts are from a local run on `main`. Figures that run does not compute are **not re-measured** and keep their old value, marked as such: the component table and maintainability level (v1.7.1), quantum coupling (estimates, v1.7.0), the duplication run, lead time and time to restore (v1.6.8), and the index-size scale figures. The formulas are from Neal Ford's masterclass *How to Teach Your Agents About Architecture* (Codecamp Iași, October 2026). "House" marks a target that is ours, not the course's.
 
 [← README](../README.md)
 
@@ -8,40 +8,41 @@ Measured on **v1.7.1** at commit `af0c7cf` (2026-11-06). Test, coverage and muta
 
 | Metric | Value | Gate | |
 |---|---|---|---|
-| Unit / integration tests | 1,022 / 24, all passing (plus 19 for the npx launcher) | — | ✅ |
-| Coverage (statements · branches · functions · lines) | 96.7% · 90.9% · 95.0% · 97.9% | 95 · 90 · 95 · 95 | ✅ |
-| Mutation score (Stryker, 18 modules in the v1.7.1 baseline) | **81.0%** | ≥ 65% `[TR-Q6]` | ✅ |
-| Average cyclomatic complexity (441 functions) | 3.41 | < 4 | ✅ |
+| Unit / architecture / integration tests | 1,095 / 162 / 26, all passing (plus 53 for the npx launcher) | — | ✅ |
+| Coverage (statements · branches · functions · lines) | 97.4% · 91.5% · 96.3% · 98.7% | 95 · 90 · 95 · 95 | ✅ |
+| Mutation score (Stryker, 19 modules) | **86.0%** | ≥ 65% `[TR-Q6]` | ✅ |
+| Average cyclomatic complexity (461 functions) | 3.36 | < 4 | ✅ |
 | Functions with complexity ≥ 10 | 26 (max 58, `storeMemory`) | 0; frozen by a ratchet `[TR-Q9]` | ⚠️ |
-| Mean distance from the main sequence | 0.42 | < 0.6 | ✅ |
-| Maintainability Level (12 components) | 72.7% | > 60% | ✅ |
-| Longest identical run between two files | 6 lines | ≤ 10 `[TR-Q10]` | ✅ |
-| Largest file | 471 lines | ≤ 600 `[TR-Q1]` | ✅ |
-| Deployment frequency | 11.0 releases / month | > 1 / week *(house)* | ✅ |
-| MCP server start time | 99 ms median (v1.6.8, not re-measured) | < 500 ms *(house)* | ✅ |
+| Mean distance from the main sequence | 0.42 (v1.7.1, not re-measured) | < 0.6 | ✅ |
+| Maintainability Level (12 components) | 72.7% (v1.7.1, not re-measured) | > 60% | ✅ |
+| Longest identical run between two files | 6 lines (v1.7.1, not re-measured; `[TR-Q10]` passes in CI) | ≤ 10 `[TR-Q10]` | ✅ |
+| Largest file | 518 lines (`vectorStore.ts`) | ≤ 600 `[TR-Q1]` | ✅ |
+| Deployment frequency | 10.1 releases / month (34 tags, v1.1.18 to v2.0.0) | > 1 / week *(house)* | ✅ |
+| MCP server start time | 140 ms median of 5 (GitHub runner; v1.6.8 measured 99 ms on another machine) | < 500 ms `[TR-P9]` *(house)* | ✅ |
+| Store rate and recall p95 at 20,000 memories (TF-IDF) | 2,863 / s · 105 ms (GitHub runner) | ≥ 1,000 / s · < 150 ms `[TR-P6]` `[TR-P7]` | ✅ |
 
 ## Tests and mutation
 
-Scope of the numbers: coverage is from the unit suite only (the integration tests are not counted); the mutation score is over all mutants Stryker generates in the 18 mutated modules of this v1.7.1 baseline (19 since 1.8.0); CI runs on `ubuntu-latest` with Node 26 ([workflow runs](https://github.com/adrian-balaban/total-recall/actions/workflows/mutation.yml)).
+Scope of the numbers: coverage is from the unit suite only (the integration tests are not counted); the mutation score is over all mutants Stryker counts in the 19 mutated modules (ignored, compile-error and runtime-error mutants are left out, as Stryker does); CI runs on `ubuntu-latest` with Node 26 ([workflow runs](https://github.com/adrian-balaban/total-recall/actions/workflows/mutation.yml)).
 
 | | |
 |---|---|
 | Test files | 79, with 2,390 assertions (2.34 per test, house target ≥ 1.5) |
 | Assertion-free tests, tautologies | 0, 0 (`[TR-Q4]`, `[TR-Q5]`) |
-| Mutants | 1,586 killed, 1 timeout, 310 survived, 63 without coverage |
-| Weakest modules | `paths.ts` 36.6%, `embeddings.ts` 52.2%, `atomic-write.ts` 60.9% (v1.7.1). Version 1.8.0 adds tests for these and puts `org-sync.ts` under mutation; a local Stryker run on only those modules gave `paths.ts` 87%, `embeddings.ts` 90%, `atomic-write.ts` 91%, `org-sync.ts` 88%, `index-cache.ts` 77% (CI's run over all 19 modules gives the official figure) |
-| Strongest modules | `ebbinghaus.ts`, `journal.ts`, `rrf.ts`, `errors.ts` 100% |
+| Mutants | 1,947 killed, 1 timeout, 280 survived, 37 without coverage (plus 51 ignored and 2 runtime errors, which Stryker leaves out of the score) |
+| Weakest modules | `errors.ts` 66.7% (3 mutants, one survivor), `index-cache.ts` 77.4%, `vectorStore.ts` 80.6%, `tfidf.ts` 81.1% |
+| Strongest modules | `ebbinghaus.ts`, `journal.ts`, `rrf.ts` 100% |
 
-Mutation testing checks whether the tests would notice a bug: Stryker changes small things in the code (`>` becomes `<`, `true` becomes `false`), and a test suite that still passes is not strict enough. Coverage alone cannot show this: `embeddings.ts` is covered well but half its mutants survive, partly because the native and model-loading code is mocked in the tests.
+Mutation testing checks whether the tests would notice a bug: Stryker changes small things in the code (`>` becomes `<`, `true` becomes `false`), and a test suite that still passes is not strict enough. Coverage alone cannot show this: in v1.7.1 `embeddings.ts` was covered well but half its mutants survived, because the native and model-loading code is mocked in the tests; adding tests for it raised its score to 89.8%.
 
-The score drifts about ±1 point between runs with no source change (mutants that time out under varying CI load), so do not read the decimal as exact. The gate is 65%, about 16 points below today's score.
+The score drifts about ±1 point between runs with no source change (mutants that time out under varying CI load), so do not read the decimal as exact. The gate is 65%, about 21 points below today's score. A mutant that crashes the Stryker worker is recorded as a runtime error and does not count (2 in this run); a worker segfault in the same run was retried by Stryker and did not change the score.
 
 ## Complexity
 
 | | |
 |---|---|
-| Functions | 441; median complexity 2 |
-| ≥ 5 | 94 (advisory gate for agent-written code) |
+| Functions | 461; median complexity 2 |
+| ≥ 5 | 97 (advisory gate for agent-written code, `[TR-Q17]`) |
 | ≥ 10 | 26, listed in `complexity-baseline.json` |
 | > 15 | 12 |
 | Highest | `storeMemory` 58 · `parseAdl` 52 · `indexFile` 29 · `buildModels` 22 · `parseYamlish` 21 · `rerankMemories` 20 |
@@ -49,6 +50,8 @@ The score drifts about ±1 point between runs with no source change (mutants tha
 The ratchet test fails when a function not on the baseline reaches 10, or when a listed function gets worse. A function that improves must leave the list, so the list only shrinks.
 
 ## Components: abstractness, instability, distance
+
+*Measured on v1.7.1; not re-measured for v2.0.0 (the snapshot counts production files per component but does not compute A, I and D).*
 
 A = abstract declarations (interfaces, type aliases) ÷ all top-level declarations. I = Ce ÷ (Ce + Ca), counted between components. D = |A + I − 1|. ML = 100 × (1 − ΣCa ÷ k(k − 1)).
 
@@ -76,6 +79,8 @@ The earlier figure of 68.9% for ML was computed over 10 components; 1.6.7 added 
 
 ## Quantum coupling (NDQMS)
 
+*Estimates from 1.6.7; not re-measured.*
+
 | Quantum | Before 1.6.7 | 1.6.7 (estimate) |
 |---|---:|---:|
 | `srv` — MCP server | 0.64 | **0.46** |
@@ -86,18 +91,22 @@ The earlier figure of 68.9% for ML was computed over 10 components; 1.6.7 added 
 
 ## Delivery (DORA)
 
-Counted over the 28 tags from v1.1.18 (2026-08-20) to v1.7.1 (2026-11-06). Before v1.1.18 versions were bumped on almost every commit and not tagged, so that period is left out.
+Counted over the 34 tags from v1.1.18 (2026-08-20) to v2.0.0 (2026-11-30). Before v1.1.18 versions were bumped on almost every commit and not tagged, so that period is left out.
 
 | | |
 |---|---|
-| Deployment frequency | 11.0 tags per month; 24 in the last 30 days |
+| Deployment frequency | 10.1 tags per month; 15 in the last 30 days |
 | Lead time (commit → tag) | median 0.26 h, p90 15.2 h (v1.6.8; not recomputed, see below) |
 | Time to restore (failed release → fix release) | median 8.1 h (v1.6.8; not recomputed) |
-| Rollbacks | 0 reverts |
+| Rollbacks | 0 reverts (commit subjects starting with `Revert`, since v1.1.18) |
 
 Lead time and time to restore were not recomputed: the release timestamps GitHub returned gave inconsistent results here (a median near 0 h with one field, a p90 above 1,600 h with another), so the v1.6.8 method could not be reproduced from the API. They need the tag timestamps from git.
 
 ## Scale
+
+**Benchmark, v2.0.0.** `scripts/loadtest.ts` on a GitHub runner, TF-IDF only, 10,000 memories in each of the two vaults (20,000 in total): 20,000 stores in 7.0 s (2,863 / s, no errors) and a recall p95 of 105 ms (p50 101 ms). Both hold the targets `[TR-P6]` and `[TR-P7]`. Server start: 140 ms median of 5 runs.
+
+The table below is about the injected index, which the snapshot does not measure; its figures are not re-measured.
 
 | | 114 memories (real vault, 1.7.1) | 1,000 (v1.6.8) | 5,000 (v1.6.8) |
 |---|---:|---:|---:|
@@ -108,6 +117,6 @@ The injected index costs 30–40 tokens per memory (about 32 with short titles, 
 
 ## Reproduce
 
-From `plugins/total-recall/`: `npm test` · `npm run test:coverage` · `npm run test:integration` · `npm run mutation` · `npm run test:architecture-checks` (the ADL gates and kata fitness functions, which `npm test` leaves out) · `npm run metrics` (writes `metrics/<version>.json` from the reports those runs leave on disk; `-- --diff` compares the two newest snapshots); from the repository root, `npm test` runs the launcher's tests. The complexity counter is `src/__tests__/architecture/complexity.ts`; the component map is `src/__tests__/architecture/components.ts`. Abstractness counts interfaces, type aliases and abstract classes as abstract, and functions, classes, enums and top-level `const`/`let` declarations as concrete; coupling counts distinct component-to-component edges, type-only imports included. Run on v1.6.8 this method gives the same figures as the original measurement, except A for `paths` and `indexcache`, which differ by 0.01–0.02.
+The v2.0.0 figures come from the manual `metrics` workflow (Actions → metrics → Run workflow), which runs the commands below on one runner and uploads `metrics/<version>.json`. From `plugins/total-recall/`: `npm test` · `npm run test:coverage` · `npm run test:integration` · `npm run mutation` · `npm run test:architecture-checks` (the ADL gates and kata fitness functions, which `npm test` leaves out) · `npm run metrics` (writes `metrics/<version>.json` from the reports those runs leave on disk; `-- --diff` compares the two newest snapshots); from the repository root, `npm test` runs the launcher's tests. The complexity counter is `src/__tests__/architecture/complexity.ts`; the component map is `src/__tests__/architecture/components.ts`. Abstractness counts interfaces, type aliases and abstract classes as abstract, and functions, classes, enums and top-level `const`/`let` declarations as concrete; coupling counts distinct component-to-component edges, type-only imports included. Run on v1.6.8 this method gives the same figures as the original measurement, except A for `paths` and `indexcache`, which differ by 0.01–0.02.
 
-The start time and the index-build time were not re-measured for 1.7.1 because the measuring machine was under heavy load (a local LLM server on 10 cores): on it, the 1.6.8 bundle itself started in 494 ms median, so a new figure would measure the machine, not the code.
+Server start time was measured for v2.0.0 on a GitHub runner, so it is not comparable with the 99 ms of v1.6.8 (a different machine). The index-build time was not re-measured: the machine used for 1.7.1 was under heavy load (a local LLM server on 10 cores), and a new figure there would measure the machine, not the code.

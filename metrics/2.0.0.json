@@ -1,0 +1,83 @@
+{
+  "version": "2.0.0",
+  "commit": "65af9eb",
+  "date": "2026-11-30",
+  "coverage": {
+    "statements": 97.43,
+    "branches": 91.53,
+    "functions": 96.31,
+    "lines": 98.69
+  },
+  "mutationScore": 86,
+  "complexity": {
+    "functions": 461,
+    "atOrAbove10": 26,
+    "top10": [
+      {
+        "key": "src/tools/store.ts::storeMemory",
+        "cc": 58
+      },
+      {
+        "key": "src/spec/adl-parse.ts::parseAdl",
+        "cc": 52
+      },
+      {
+        "key": "src/vault-scan.ts::indexFile",
+        "cc": 29
+      },
+      {
+        "key": "src/spec/indexer.ts::buildModels",
+        "cc": 22
+      },
+      {
+        "key": "src/frontmatter.ts::parseYamlish",
+        "cc": 21
+      },
+      {
+        "key": "src/tools/rerank.ts::rerankMemories",
+        "cc": 20
+      },
+      {
+        "key": "src/persistence.ts::coerceMemEntry",
+        "cc": 18
+      },
+      {
+        "key": "src/tfidf.ts::tfidfSearch",
+        "cc": 17
+      },
+      {
+        "key": "src/tools/mutate.ts::updateMemory",
+        "cc": 17
+      },
+      {
+        "key": "src/tools/bulk.ts::importMemories",
+        "cc": 16
+      }
+    ]
+  },
+  "components": {
+    "helpers": 11,
+    "paths": 1,
+    "walk": 1,
+    "indexcache": 2,
+    "state": 1,
+    "persistence": 4,
+    "search": 3,
+    "vectors": 2,
+    "registry": 1,
+    "tools": 7,
+    "server": 4,
+    "spec": 6
+  },
+  "dora": {
+    "releases": 34,
+    "meanDaysBetween": 3.1
+  },
+  "startupMs": 140,
+  "loadtest": {
+    "store_writes_per_sec": 2862.9,
+    "recall_p95_ms": 105.41,
+    "lt_n": 10000,
+    "memories": 20000
+  }
+}

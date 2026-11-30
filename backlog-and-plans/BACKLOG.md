@@ -234,16 +234,15 @@ default** where no line names one. An expired entry is a Fail at the next REVIEW
   MCP-server restart. Low, latent.
 - **Shape when picked up:** the restart requirement is documented in `docs/HOW-IT-WORKS.md`; the remaining robust fix is to resolve vault paths at use time in `store.ts`/`mutate.ts` instead of importing module-load constants.
 
-### QUALITY.md baseline refresh (WP-5 of PLAN-ARCHITECTURE-AS-CODE-COMPLIANCE, P7 step 4 of the follow-ups)
-- **What:** `docs/QUALITY.md` still reports the v1.7.1 baseline (and four v1.6.8
-  figures) while the package is at 2.0.0. The tooling exists since 2026-11-30:
-  `npm run metrics` writes `metrics/<version>.json`, and the manual
-  `.github/workflows/metrics.yml` runs coverage, Stryker, the startup benchmark and the
-  full 20k benchmark on one runner and uploads the snapshot. Commit the first
-  `metrics/<version>.json`, then refresh `docs/QUALITY.md` and README "At a glance" from it
-  (the docs-sync rule in CLAUDE.md). NDQMS stays an estimate.
+### QUALITY.md figures the metrics snapshot does not compute (P7 step 4 of applied/PLAN-ARCHITECTURE-AS-CODE-COMPLIANCE-FOLLOWUPS.md)
+- **What:** `docs/QUALITY.md` was refreshed on 2026-12-01 from `metrics/2.0.0.json` (coverage, mutation score,
+  complexity, start time, 20k benchmark, release counts). Still not re-measured: abstractness, instability and
+  distance per component (v1.7.1), NDQMS (estimates), the duplication run, lead time and time to restore (v1.6.8),
+  the index-size scale table, and the assertion count. Extend `scripts/metrics-snapshot.ts` to compute the ones that
+  can be (A/I/D from the import graph, a test count) and re-run `metrics.yml` at each release; commit the new
+  `metrics/<version>.json` so the release notes get the diff.
 - **Trigger:** the next release train, or any architecture-review pass.
-- **Shape when picked up:** one `metrics.yml` run + one docs commit; no code.
+- **Shape when picked up:** one script extension + one `metrics.yml` run + one docs commit.
 - **Expiry:** 2027-03-31.
 
 ### Make `[TR-Q17]` fail instead of warn (P10 of applied/PLAN-ARCHITECTURE-AS-CODE-COMPLIANCE-FOLLOWUPS.md)
