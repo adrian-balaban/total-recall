@@ -18,7 +18,7 @@
 | P1, P2, P3, P8, P9 | Applied (`governance.adl`, `TR-A1`/`TR-A2`, `TR-S16`/`TR-S17`, `TR-D14`; REVIEW.md records them) |
 | P4 | Applied 2026-11-30 (`TR-P6`/`TR-P7`, gate lowered to 2 green runs) |
 | P5 | Applied 2026-11-30 (`TR-P8`/`TR-P9`, startup budget profile and `scripts/startup-bench.ts`) |
-| P6 | Not applied: `src/__tests__/fixtures/contracts/` does not exist. Expiry 2027-06-30. Steps in §1 P6 |
+| P6 | Applied 2026-11-30 (`TR-C10`, `TR-C13`, `src/__tests__/fixtures/contracts/v1.0` and `v1.10`, `unwrapOrgIndex` exported) |
 | P7 | Not applied: `docs/QUALITY.md` still measures v1.7.1. Expiry 2027-03-31. Steps in §1 P7 |
 | P10 | Partial: fixture pairing exists; the agent complexity ratchet and the commit-trailer check are missing. Steps in §1 P10 |
 
@@ -92,20 +92,20 @@ Facts (checked 2026-11-30): the index cap lives in `PLUGIN/src/index-cache.ts` (
 - [x] **Step 6 — docs.** GOVERNANCE §1 row for `capabilities.adl`: add `scripts/startup-bench.ts` to "Data source". REVIEW.md: drop P5 from "Still pending".
 - **Done when:** validation set green; `grep -c "TR-P8\|TR-P9" PLUGIN/architecture/adl/capabilities.adl` prints 2; the smoke job prints a startup median.
 
-### P6 — Contract evolution (WP-7) — checklist §6.10, §6.11, §6.12
+### P6 — Contract evolution (WP-7) — checklist §6.10, §6.11, §6.12 — APPLIED 2026-11-30
 
 Facts (checked 2026-11-30): the server exposes 22 tools by default (17 core + 5 spec-driven), asserted by name in `src/__tests__/integration/server.integration.test.ts` (~line 94); tools are registered in `PLUGIN/src/tools/registry.ts`. `[TR-C6]` is tested in `src/__tests__/frontmatter.test.ts` (~line 164) through the exported `parseFrontmatter`. The org-index reader `unwrapOrgIndex` in `scripts/sync-org-memory.mjs` (~line 198) is not exported. Integration fixtures live in `src/__tests__/integration/__fixtures__/`; there is no `src/__tests__/fixtures/contracts/`.
 
-- [ ] **Step 1 — TR-C10 ADL.** In `PLUGIN/architecture/adl/contracts.adl` add `DEFINE CONST MAX_TOOLS = 24` (22 today + 2 headroom; write that in a comment) and `ASSERT(The server registers at most MAX_TOOLS tools) # [TR-C10]`.
-- [ ] **Step 2 — TR-C10 test.** In `server.integration.test.ts` add `[TR-C10] list_tools returns at most MAX_TOOLS tools`: read `MAX_TOOLS` from `contracts.adl` with a regex (`/DEFINE CONST MAX_TOOLS = (\d+)/`) and assert `tools.length <= MAX_TOOLS`. Known-fail: a pure helper `overTools(n, max)` tested with `(25, 24)` → non-empty.
-- [ ] **Step 3 — version fixtures.** Create `PLUGIN/src/__tests__/fixtures/contracts/v1.0/` with three files copied from `git show v1.0.0:<path>` output or written by hand in the old shape:
+- [x] **Step 1 — TR-C10 ADL.** In `PLUGIN/architecture/adl/contracts.adl` add `DEFINE CONST MAX_TOOLS = 24` (22 today + 2 headroom; write that in a comment) and `ASSERT(The server registers at most MAX_TOOLS tools) # [TR-C10]`.
+- [x] **Step 2 — TR-C10 test.** In `server.integration.test.ts` add `[TR-C10] list_tools returns at most MAX_TOOLS tools`: read `MAX_TOOLS` from `contracts.adl` with a regex (`/DEFINE CONST MAX_TOOLS = (\d+)/`) and assert `tools.length <= MAX_TOOLS`. Known-fail: a pure helper `overTools(n, max)` tested with `(25, 24)` → non-empty.
+- [x] **Step 3 — version fixtures.** Create `PLUGIN/src/__tests__/fixtures/contracts/v1.0/` with three files copied from `git show v1.0.0:<path>` output or written by hand in the old shape:
   - `memory.md` — a memory file with the oldest frontmatter (no `sessions`, no `importanceScore`);
   - `hook-envelope.json` — a SessionStart payload as `hooks.json` sent it at v1.0.0;
   - `org-index.json` — an org `index.json` in the bare (unwrapped) form.
   Do the same for the latest released shape under `v1.10/`.
-- [ ] **Step 4 — version-fixture test.** Export `unwrapOrgIndex` from `sync-org-memory.mjs` (add it to the existing `export { … }` line). Add `PLUGIN/src/__tests__/contract-fixtures.test.ts`: for each `v*/` folder, `[TR-C6] reads <version> memory.md without error` (`parseFrontmatter`), `[TR-C6] reads <version> org-index.json` (`unwrapOrgIndex` returns an object), and the hook envelope parses as JSON with the fields the hook scripts read. Known-fail: a fixture with broken YAML makes `parseFrontmatter` fall back (assert the fallback, not a throw).
-- [ ] **Step 5 — contract churn (advisory).** In `PLUGIN/architecture/adl/contracts.adl` add `DEFINE CONST MAX_CONTRACT_CHANGES_PER_RELEASE = 3` and `ASSERT(Contract files change at most MAX_CONTRACT_CHANGES_PER_RELEASE times between releases (warning only)) # [TR-C13]`. In `PLUGIN/src/__tests__/architecture/fitness.test.ts`, next to the `[TR-Q11]` test (~line 267), add `[TR-C13] …` using the same shape: `git log --oneline <latest semver tag>..HEAD -- <files>` over `src/__tests__/integration/__fixtures__/` (golden schema), `src/frontmatter.ts`, `hooks/scripts/*.mjs`, `scripts/sync-org-memory.mjs`; `console.warn` when the count exceeds the constant, never fail. Known-fail: a helper fed a synthetic count of 5 returns a warning.
-- [ ] **Step 6 — docs.** GOVERNANCE §1 `contracts.adl` row: add the fixture folder to "Threshold lives in". REVIEW.md: drop P6 from "Still pending".
+- [x] **Step 4 — version-fixture test.** Export `unwrapOrgIndex` from `sync-org-memory.mjs` (add it to the existing `export { … }` line). Add `PLUGIN/src/__tests__/contract-fixtures.test.ts`: for each `v*/` folder, `[TR-C6] reads <version> memory.md without error` (`parseFrontmatter`), `[TR-C6] reads <version> org-index.json` (`unwrapOrgIndex` returns an object), and the hook envelope parses as JSON with the fields the hook scripts read. Known-fail: a fixture with broken YAML makes `parseFrontmatter` fall back (assert the fallback, not a throw).
+- [x] **Step 5 — contract churn (advisory).** In `PLUGIN/architecture/adl/contracts.adl` add `DEFINE CONST MAX_CONTRACT_CHANGES_PER_RELEASE = 3` and `ASSERT(Contract files change at most MAX_CONTRACT_CHANGES_PER_RELEASE times between releases (warning only)) # [TR-C13]`. In `PLUGIN/src/__tests__/architecture/fitness.test.ts`, next to the `[TR-Q11]` test (~line 267), add `[TR-C13] …` using the same shape: `git log --oneline <latest semver tag>..HEAD -- <files>` over `src/__tests__/integration/__fixtures__/` (golden schema), `src/frontmatter.ts`, `hooks/scripts/*.mjs`, `scripts/sync-org-memory.mjs`; `console.warn` when the count exceeds the constant, never fail. Known-fail: a helper fed a synthetic count of 5 returns a warning.
+- [x] **Step 6 — docs.** GOVERNANCE §1 `contracts.adl` row: add the fixture folder to "Threshold lives in". REVIEW.md: drop P6 from "Still pending".
 - **Expiry:** 2027-06-30.
 - **Done when:** validation set green; `ls PLUGIN/src/__tests__/fixtures/contracts` lists at least two versions.
 

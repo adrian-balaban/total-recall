@@ -7,7 +7,7 @@ import * as path from 'path';
 
 // Governance that makes itself machine-checked (P2 of PLAN-ARCHITECTURE-AS-CODE-COMPLIANCE-FOLLOWUPS.md):
 //   [TR-G1] a DEFERRED backlog entry past its Expiry is a Fail at the next REVIEW pass;
-//   [TR-G2] an it.fails('[TR-…]') older than the latest release is stale.
+//   [TR-G2] an it.fails test carrying a TR id, older than the latest release, is stale.
 // Both are GOVERNANCE.md §3 policy today; these tests make them load-bearing.
 
 const ROOT = path.resolve(__dirname, '..', '..', '..'); // plugins/total-recall

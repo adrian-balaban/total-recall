@@ -19,6 +19,7 @@ export default defineConfig({
     // Server-boot / e2e / integration tests are excluded to keep the dry-run
     // stable under Stryker's instrumented runner.
     include: [
+      'src/__tests__/contract-fixtures.test.ts',
       'src/__tests__/ebbinghaus.test.ts',
       'src/__tests__/tfidf-search.test.ts',
       'src/__tests__/rrf.test.ts',

@@ -12,6 +12,23 @@ import {
 } from './components.js';
 import { measureComplexity } from './complexity.js';
 
+const read = (root: string, rel: string) => fs.readFileSync(path.join(root, rel), 'utf8');
+
+function latestSemverTag(): string | null {
+  try {
+    const tags = execFileSync('git', ['tag', '--list', 'v*', '--sort=-v:refname'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
+      .split('\n').filter((t) => /^v\d+\.\d+\.\d+$/.test(t));
+    return tags[0] ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function contractChurnWarning(changes: number | null, max: number): string | null {
+  if (changes === null || changes <= max) return null;
+  return `contract files changed ${changes} times since the last release (limit ${max})`;
+}
+
 // Architecture fitness functions (ArchUnitTS) enforcing architecture/adl/*.adl.
 // Each test name starts with the ID of the ADL assertion it checks ([TR-S1] …);
 // adl-coverage.test.ts fails when an assertion has no test. File sets come from
@@ -277,6 +294,28 @@ describe('architecture fitness functions', () => {
         console.error(`[TR-Q11] warning: helpers changed ${changes} times in the last 30 days (MAX_SHARED_CHANGES ${MAX_SHARED_CHANGES})`);
       }
       expect(changes === null || Number.isInteger(changes)).toBe(true);
+    });
+
+    // Advisory: contract files that churn between releases are a warning, never a gate.
+    it('[TR-C13] contract files change at most MAX_CONTRACT_CHANGES_PER_RELEASE times per release (warning only)', () => {
+      const max = Number(read(ROOT, 'architecture/adl/contracts.adl').match(/DEFINE CONST MAX_CONTRACT_CHANGES_PER_RELEASE = (\d+)/)![1]);
+      const since = latestSemverTag();
+      let changes: number | null = null;
+      if (since) {
+        try {
+          const out = execFileSync('git', ['log', '--oneline', `${since}..HEAD`, '--',
+            'src/__tests__/integration/__fixtures__', 'src/frontmatter.ts', 'hooks/scripts', 'scripts/sync-org-memory.mjs'],
+          { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+          changes = out.split('\n').filter(Boolean).length;
+        } catch { /* no git history in this checkout: nothing to measure */ }
+      }
+      const warning = contractChurnWarning(changes, max);
+      if (warning) console.warn(`[TR-C13] ${warning}`);
+      expect(changes === null || Number.isInteger(changes)).toBe(true);
+    });
+
+    it('[TR-C13] known-fail: five contract changes against a limit of three produce a warning', () => {
+      expect(contractChurnWarning(5, 3)).toBe('contract files changed 5 times since the last release (limit 3)');
     });
   });
 });
