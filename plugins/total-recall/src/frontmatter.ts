@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Adrian Balaban
 // Minimal YAML-frontmatter parser/serializer for memory files.
 //
 // Replaces gray-matter (which pulled in EOL js-yaml 3.x — GHSA-h67p-54hq-rp68,

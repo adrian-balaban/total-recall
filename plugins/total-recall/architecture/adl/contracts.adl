@@ -34,3 +34,5 @@ ASSERT(The PostToolUse matcher stays a regex, never a bare exact-match list) # [
 
 # PreCompact finds the transcript only through the stdin hook JSON, never env or cwd guesses.
 ASSERT(PreCompact reads transcript_path from the stdin hook JSON) # [TR-C9]
+ASSERT(Installer Names: the bootstrap's marketplace name, the plugin name and the release ref are the ones marketplace.json declares) # [TR-C11]
+ASSERT(Contract Coverage: every shape the code shows crossing a release boundary has a DEFINE CONTRACT in contracts.adl) # [TR-C12]

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Adrian Balaban
 // Element-ID matching shared by the recall filter, get_related_memories and the
 // architecture tools. Leaf module.
 //

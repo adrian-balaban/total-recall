@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Adrian Balaban
 /**
  * Dynamic integration coverage for the SIGTERM shutdown path — REVIEW 11.2
  * (GLM 7.2/7.3 flagged src/index.ts shutdown/SIGTERM handlers as untested at

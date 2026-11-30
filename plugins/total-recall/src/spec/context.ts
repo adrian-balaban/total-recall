@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Adrian Balaban
 // Architecture-aware retrieval (SPEC-DRIVEN-PLAN phase 3): the system summary,
 // the context of one element, requirement → assertion → test traces and the
 // change history. Reads the in-memory index; only the architecture-index memory

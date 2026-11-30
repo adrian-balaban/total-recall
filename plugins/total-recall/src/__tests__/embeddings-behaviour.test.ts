@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Adrian Balaban
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 // embeddings.ts behaviour that the main embeddings.test.ts mocks away: the dependency probe behind

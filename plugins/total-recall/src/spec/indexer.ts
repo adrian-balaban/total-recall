@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Adrian Balaban
 // Builds the architecture model of a project from its ADL files
 // (index_architecture). One model per system; the memory written from it holds a
 // readable summary plus a JSON block with the parsed elements, assertions,

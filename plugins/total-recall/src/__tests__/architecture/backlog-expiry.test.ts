@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Adrian Balaban
 import { describe, it, expect } from 'vitest';
 import { execFileSync } from 'child_process';
 import * as fs from 'fs';
@@ -66,12 +68,15 @@ function walk(dir: string): string[] {
   });
 }
 
+// Only semver release tags (v<major>.<minor>.<patch>, the form release.yml creates).
+// Marker tags such as `v1.10.0-mit-final` are not releases and must not move the cutoff.
 function latestReleaseDate(): string | null {
   try {
-    const out = execFileSync('git', ['tag', '--sort=-creatordate', '--format=%(creatordate:short)'], {
+    const out = execFileSync('git', ['tag', '--sort=-creatordate', '--format=%(refname:short) %(creatordate:short)'], {
       cwd: REPO, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'],
     }).split('\n').map((s) => s.trim()).filter(Boolean);
-    return out[0] ?? null;
+    const release = out.find((line) => /^v\d+\.\d+\.\d+ /.test(line));
+    return release ? release.split(' ')[1] ?? null : null;
   } catch { return null; } // no git history (shallow clone / release zip)
 }
 

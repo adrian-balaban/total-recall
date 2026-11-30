@@ -40,7 +40,7 @@ Flags: `-y`/`--yes`, `--strict`, `--default`/`--complete`/`--vector`, `--no-vect
 
 How the pieces fit:
 
-- `.github/workflows/mutation.yml` is the gate: `npm ci` → audit → typecheck → build (which also checks manifest sync) → full coverage suite → integration tests → Stryker ≥65% → root npx launcher tests/pack guard. Build before tests because `hooks/scripts/store-learning.mjs` imports `dist/frontmatter.mjs`; run the full suite because Stryker's dry run only executes the curated allow-list. It runs on every push/PR to `main`.
+- `.github/workflows/mutation.yml` is the gate: `npm ci` → audit → typecheck → build (which also checks manifest sync) → full coverage suite → integration tests → Stryker ≥65% → root npx launcher tests/pack guard. The architecture tests (`src/__tests__/architecture/`) are not in that suite: they run in `.github/workflows/architecture-checks.yml`, which `release.yml` requires to be green on the same SHA. Build before tests because `hooks/scripts/store-learning.mjs` imports `dist/frontmatter.mjs`; run the full suite because Stryker's dry run only executes the curated allow-list. It runs on every push/PR to `main`.
 - `.github/workflows/release.yml` runs after a green gate, rebuilds `dist/`, and force-pushes `main`'s tree plus `dist/` to `release`, removing contributor-only files while keeping `src/`, `tsconfig.json` and the lockfile. When the version advances, it also cuts a tag/release and publishes the npx bootstrap to npm (Node 22 + npm 11.5.1+).
 - `.claude-plugin/marketplace.json` pins its `git-subdir` source to `"ref": "release"`; `main` stays artifact-free.
 

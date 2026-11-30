@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Adrian Balaban
 import { defineConfig, configDefaults } from 'vitest/config';
 
 export default defineConfig({
@@ -17,11 +19,8 @@ export default defineConfig({
     exclude: [
       ...configDefaults.exclude,
       'src/__tests__/integration/**',
-      // Architecture-kata fitness functions run in their own workflow
-      // (.github/workflows/katas.yml, `npm run test:katas`) so they never gate
-      // the mutation/release pipeline. Hygiene rules still see them: the
-      // ADL/test-quality checks walk the directory, they don't run the files.
-      'src/__tests__/katas/**',
+      // Architecture tests (ADL gates + kata fitness functions) run in .github/workflows/architecture-checks.yml.
+      'src/__tests__/architecture/**',
       '**/.stryker-tmp/**',
     ],
     coverage: {

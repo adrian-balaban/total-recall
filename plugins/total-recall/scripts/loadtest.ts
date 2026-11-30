@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Adrian Balaban
 /**
  * Load test for the total-recall memory engine: ADD → SEARCH → DELETE of
  * 10k personal + 10k org memories (20k total), then verify clean removal.
@@ -40,6 +42,7 @@ import { searchIndex, recallMemory } from '../src/tools/recall.js';
 import { listMemories, getStats } from '../src/tools/query.js';
 import { loadIndexes, flushPending, recalcIdfNow } from '../src/persistence.js';
 import { memIndex, invertedIndex } from '../src/state.js';
+import { __testSetDepsInstalled, __testSetEmbedder } from '../src/embeddings.js';
 
 // ─── SAFETY GUARD ──────────────────────────────────────────────────────────────
 // paths.ts derives TOTAL_RECALL_DIR from os.homedir(), which on Linux reads
@@ -136,6 +139,11 @@ fs.writeFileSync(
     2,
   ),
 );
+// LT_NO_VECTORS=1 (with NODE_ENV=test) forces TF-IDF without renaming the package in node_modules.
+if (process.env.LT_NO_VECTORS === '1') {
+  __testSetDepsInstalled(false);
+  __testSetEmbedder(null);
+}
 // memIndex starts empty on a fresh HOME; loadIndexes() is a no-op read but
 // matches the real boot sequence.
 loadIndexes();

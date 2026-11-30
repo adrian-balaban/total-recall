@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Adrian Balaban
 import { describe, it, expect, vi, beforeAll, beforeEach, afterAll, afterEach } from 'vitest';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -490,6 +492,27 @@ describe('store_memory', () => {
 // indexing) and records the supersession moment on the new frontmatter's
 // supersededAt[] so "what did I believe and when" is recoverable.
 describe("store_memory — supersede, don't overwrite (Graphiti #45)", () => {
+  it('[TR-D17] a failed supersede archive still overwrites and is recorded in get_stats', async () => {
+    const key = 'knowledge/supersede-archive-fail';
+    const fileRel = path.join(VAULT, 'personal-vault', 'knowledge', 'supersede-archive-fail.md');
+    result(await callTool('store_memory', {
+      title: 'Supersede Archive Fail', content: 'Original belief: keep v1.', tags: ['test'], category: 'knowledge',
+    }));
+    // Block the archive: .superseded must be a file, so the archive mkdir/write fails.
+    fs.writeFileSync(path.join(VAULT, 'personal-vault', '.superseded'), 'not a directory');
+    await new Promise(r => setTimeout(r, 15));
+    const r2 = result(await callTool('store_memory', {
+      title: 'Supersede Archive Fail', content: 'Revised belief: overwrite anyway.', tags: ['test'], category: 'knowledge', force: true,
+    }));
+    expect(r2.key).toBe(key);
+    // The overwrite still went ahead (data-preserving step is best-effort, not a blocker).
+    expect(fs.readFileSync(fileRel, 'utf8')).toContain('Revised belief: overwrite anyway.');
+    // ...and the lost archive is recorded, not swallowed.
+    const stats = result(await callTool('get_stats', {}));
+    expect(JSON.stringify(stats.recentErrors ?? [])).toContain('supersede archive failed for supersede-archive-fail');
+    fs.rmSync(path.join(VAULT, 'personal-vault', '.superseded'), { force: true });
+  });
+
   it('[TR-D11] archives the prior body and records supersededAt on a force-overwrite', async () => {
     const key = 'knowledge/supersede-trial';
     const fileRel = path.join(VAULT, 'personal-vault', 'knowledge', 'supersede-trial.md');

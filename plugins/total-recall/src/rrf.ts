@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Adrian Balaban
 /**
  * Reciprocal Rank Fusion — merges TF-IDF and vector search result lists.
  * score(d) = Σ 1/(k + rank(d))  where k=60

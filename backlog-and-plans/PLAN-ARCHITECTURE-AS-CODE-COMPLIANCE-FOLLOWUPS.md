@@ -8,73 +8,141 @@
 
 - No open **Fail**. Every Partial in `REVIEW.md` has a WP or a BACKLOG entry with an expiry.
 - 72 tagged assertions across 9 ADL files. `REVIEW.md` §3 still says 66.
-- Three items are already registered and time-boxed: TR-P6/P7 tagging, WP-5 (measurement refresh), WP-7 (contract churn and version fixtures).
+- Items already registered and time-boxed: TR-P6/P7 tagging (applied 2026-11-30), WP-5 (measurement refresh), WP-7 (contract churn and version fixtures).
 - Several governance rules are policy only, with no machine check: expiry enforcement, stale `it.fails`, the quantum rule, and the known-pass/known-fail fixtures.
+
+## Status (2026-11-30)
+
+| WP | State |
+|---|---|
+| P1, P2, P3, P8, P9 | Applied (`governance.adl`, `TR-A1`/`TR-A2`, `TR-S16`/`TR-S17`, `TR-D14`; REVIEW.md records them) |
+| P4 | Applied 2026-11-30 (`TR-P6`/`TR-P7`, gate lowered to 2 green runs) |
+| P5 | Not applied: `capabilities.adl` has neither the constants nor the ASSERTs. Steps in §1 P5 |
+| P6 | Not applied: `src/__tests__/fixtures/contracts/` does not exist. Expiry 2027-06-30. Steps in §1 P6 |
+| P7 | Not applied: `docs/QUALITY.md` still measures v1.7.1. Expiry 2027-03-31. Steps in §1 P7 |
+| P10 | Partial: fixture pairing exists; the agent complexity ratchet and the commit-trailer check are missing. Steps in §1 P10 |
+
+**Rules for every open step** (P5, P6, P7, P10):
+
+- Work from the repo root. `PLUGIN` means `plugins/total-recall`.
+- Change only the files the step names. If a check fails, stop and report the output; do not edit other files to make it pass.
+- Every new ASSERT gets a test whose name carries its `[TR-…]` ID, with one known-pass and one known-fail case (`adl-coverage.test.ts` and `fixture-pairing.test.ts` enforce this).
+- New tests under `PLUGIN/src/__tests__/architecture/` run only in `architecture-checks.yml`; all other tests run in `mutation.yml`.
+- Validation set after each WP:
+  ```bash
+  npm --prefix plugins/total-recall run typecheck
+  npm --prefix plugins/total-recall run test:coverage
+  npm --prefix plugins/total-recall run test:architecture-checks
+  npm --prefix plugins/total-recall run test:integration
+  npm test && node test/pack-guard.mjs
+  ```
+- When a WP is done: tick its boxes, add `— APPLIED <date>` to its heading, update this status table, and update the matching row or line in `PLUGIN/architecture/REVIEW.md` (the "Still pending" sentence of the 2026-11-28 follow-up paragraph). Commit one WP per commit; push only when the maintainer asks.
 
 ## 1. Work packages
 
 Ordered by value ÷ effort. **Expiry** is the date after which the item counts as a Fail at the next REVIEW pass (GOVERNANCE §3).
 
-### P1 — Housekeeping (now, ~30 min)
+### P1 — Housekeeping (now, ~30 min) — APPLIED
 
-- [ ] `REVIEW.md` §3: change "66 tagged assertions" to 72.
-- [ ] `REVIEW.md` header: move the baseline to the commit where this plan lands.
-- [ ] Register this plan in `REVIEW.md` §12 and in the Actions column of the affected rows.
+- [x] `REVIEW.md` §3: change "66 tagged assertions" to 72.
+- [x] `REVIEW.md` header: move the baseline to the commit where this plan lands.
+- [x] Register this plan in `REVIEW.md` §12 and in the Actions column of the affected rows.
 
-### P2 — Make governance self-enforcing (now, ~half day) — checklist §10.10, §10.11
+### P2 — Make governance self-enforcing (now, ~half day) — checklist §10.10, §10.11 — APPLIED
 
-- [ ] **Expiry gate:** add `src/__tests__/architecture/backlog-expiry.test.ts`. It parses the `Expiry:` lines of every DEFERRED entry in `BACKLOG.md`, treats an entry without one as 2027-06-30, and fails when today is past the expiry. Tag the test `[TR-G1]`.
-- [ ] **Stale `it.fails` gate:** list `it.fails('[TR-…]')` calls (there are none today) and fail if one is older than one release, using `git log -S` on the line. Tag `[TR-G2]`.
-- [ ] Add a new `governance.adl` with both ASSERTs, and a row for it in the GOVERNANCE §1 register.
+- [x] **Expiry gate:** add `src/__tests__/architecture/backlog-expiry.test.ts`. It parses the `Expiry:` lines of every DEFERRED entry in `BACKLOG.md`, treats an entry without one as 2027-06-30, and fails when today is past the expiry. Tag the test `[TR-G1]`.
+- [x] **Stale `it.fails` gate:** list `it.fails('[TR-…]')` calls (there are none today) and fail if one is older than one release, using `git log -S` on the line. Tag `[TR-G2]`.
+- [x] Add a new `governance.adl` with both ASSERTs, and a row for it in the GOVERNANCE §1 register.
 - Known-pass case: the current tree passes. Known-fail case: a fixture BACKLOG with a past expiry, and a fixture test file containing `it.fails`.
 
-### P3 — Quanta as checked assertions (now, ~half day) — checklist §5.3, §5.4
+### P3 — Quanta as checked assertions (now, ~half day) — checklist §5.3, §5.4 — APPLIED
 
-- [ ] `system.adl`: turn the quantum comments into a parseable line format, `# quantum <name> = { … }`, the same pattern as the stressor lines checked by `[TR-E1]`.
-- [ ] `ASSERT(Every actor, service, database and external belongs to exactly one declared quantum) # [TR-A1]`, enforced in `adl-consistency.test.ts`.
-- [ ] `ASSERT(Static coupling between quanta exists only through TR-S13, TR-S14 and TR-R5) # [TR-A2]`. Concretely: the hook bundles import nothing from the server entry, and session-end is the one exception. Most of this already exists across S13/S14/R5. The new assertion makes the quantum rule itself visible and tagged.
+- [x] `system.adl`: turn the quantum comments into a parseable line format, `# quantum <name> = { … }`, the same pattern as the stressor lines checked by `[TR-E1]`.
+- [x] `ASSERT(Every actor, service, database and external belongs to exactly one declared quantum) # [TR-A1]`, enforced in `adl-consistency.test.ts`.
+- [x] `ASSERT(Static coupling between quanta exists only through TR-S13, TR-S14 and TR-R5) # [TR-A2]`. Concretely: the hook bundles import nothing from the server entry, and session-end is the one exception. Most of this already exists across S13/S14/R5. The new assertion makes the quantum rule itself visible and tagged.
 
-### P4 — Tag the scale targets TR-P6 / TR-P7 (gated) — checklist §10.3, §12.8
+### P4 — Tag the scale targets TR-P6 / TR-P7 — APPLIED 2026-11-30 — checklist §10.3, §12.8
 
-- **Trigger:** ≥ 3 green weekly `benchmark-full` runs on the same runner image (`mutation.yml`, Mon 03:00).
-- [ ] Recalibrate `scripts/loadtest-budget.json` on the CI runner and drop the "provisional" status.
-- [ ] Tag the two ASSERTs in `capabilities.adl` as `[TR-P6]` (≥ 1000 writes/s flat to 20k) and `[TR-P7]` (recall p95 < 150 ms). Add the smoke-scale architecture test that carries both IDs.
-- [ ] Remove "TR-P6/P7 pending" from GOVERNANCE §2.
-- [ ] `RELEASE-SMOKE-TEST.md` §10: replace the interim "run locally and record" item with a checkbox against the latest scheduled run.
+- **Trigger:** ≥ 2 green weekly `benchmark-full` runs on the same runner image (`mutation.yml`, Mon 03:00) (lowered from 3 to 2 on 2026-11-30, maintainer decision). Met on 2026-11-30 (runs of 2026-11-23 and 2026-11-30).
+- [x] Recalibrate `scripts/loadtest-budget.json` on the CI runner and drop the "provisional" status.
+- [x] Tag the two ASSERTs in `capabilities.adl` as `[TR-P6]` (≥ 1000 writes/s flat to 20k) and `[TR-P7]` (recall p95 < 150 ms). Two architecture tests carry both IDs: `capability-benchmark.test.ts` runs `loadtest.ts` at smoke scale (`LT_N=250`, TF-IDF via `LT_NO_VECTORS=1`) against the budget, with a known-fail on an impossible budget; the promoted K9-01 check in `k9-fitness-first.test.ts` keeps the ADL targets equal to the budget.
+- [x] Remove "TR-P6/P7 pending" from GOVERNANCE §2.
+- [x] Kata K9-01 (moved here when `applied/PLAN-ARCHITECTURE-KATAS.md` closed on 2026-11-30): in `src/__tests__/architecture/k9-fitness-first.test.ts` rename `[K9-01]` to the new IDs; in `architecture/adl/fitness-first-kata.adl` replace the K9-01 line with `# K9-01 promoted as TR-P6/TR-P7 on <date>`; in `architecture/REVIEW.md` mark K9-01 promoted and set §12 re-audit items 1 and 6 to `Pass`.
+- [x] `RELEASE-SMOKE-TEST.md` §10: replace the interim "run locally and record" item with a checkbox against the latest scheduled run.
 - **Expiry:** 2027-03-31 (decide after ≥ 12 scheduled runs).
 
 ### P5 — Remaining capability budgets (~2 h) — checklist §1.4, §4.8
 
-- [ ] Check whether existing tests already cover the REVIEW §0 targets: startup < 500 ms and SessionStart index ≤ 300 entries (`indexMaxEntries`). Look at `index-cache.test.ts` and `server.integration.test.ts`.
-- [ ] Add `DEFINE CONST MAX_INDEX_ENTRIES = 300` and `MAX_STARTUP_MS = 500` to `capabilities.adl`, as tagged ASSERTs `[TR-P8]` and `[TR-P9]`. Tag the existing test if one covers it, otherwise add one. Put startup in the benchmark job, not unit tests, to avoid runner flakiness.
+Facts (checked 2026-11-30): the index cap lives in `PLUGIN/src/index-cache.ts` (`loadConfig().indexMaxEntries`, default 300); `PLUGIN/src/__tests__/index-cache.test.ts` already has the test "the default cap is 300 and indexMaxEntries in config.json overrides it" (~line 448). No test measures server start time; `docs/QUALITY.md` shows 99 ms from v1.6.8.
+
+- [ ] **Step 1 — ADL.** In `PLUGIN/architecture/adl/capabilities.adl`, after `DEFINE CONST MAX_SESSIONS_PER_MEMORY = 50` add:
+  ```
+  DEFINE CONST MAX_INDEX_ENTRIES = 300
+  DEFINE CONST MAX_STARTUP_MS = 500
+  ```
+  After the `[TR-P7]` line add:
+  ```
+  ASSERT(The SessionStart index lists at most MAX_INDEX_ENTRIES memories by default) # [TR-P8]
+  ASSERT(The MCP server answers list_tools within MAX_STARTUP_MS of process start) # [TR-P9]
+  ```
+- [ ] **Step 2 — TR-P8 test.** In `index-cache.test.ts`, rename the test at ~line 448 to start with `[TR-P8] ` and keep its body (it is the known-pass: 300 lines from a larger set). Add a known-fail next to it: `[TR-P8] known-fail: a cap of 10 in config.json renders 10, not 300` (the existing override half of that test can move here).
+- [ ] **Step 3 — TR-P9 measurement.** Startup is measured in the benchmark job, not in unit tests (runner noise). Create `PLUGIN/scripts/startup-bench.ts`: spawn `node dist/server.mjs` with a throwaway `HOME` (`fs.mkdtempSync(os.tmpdir())`), connect with the MCP SDK `StdioClientTransport` the way `src/__tests__/integration/server.integration.test.ts` does, time from spawn to the first `listTools()` reply, repeat 5 times, print the median and write it to `LT_RESULT_JSON` if set. Exit 3 when the median is over `MAX_STARTUP_MS × tolerance`; read both from a new `startup` profile in `scripts/loadtest-budget.json` (`{ "max_startup_ms": 500, "tolerance": 2.0 }`).
+- [ ] **Step 4 — CI.** In `.github/workflows/mutation.yml`, job `benchmark-smoke`, after the loadtest step add a step `Startup benchmark` that runs `npm run build && npx tsx scripts/startup-bench.ts`.
+- [ ] **Step 5 — TR-P9 test.** Add `PLUGIN/src/__tests__/architecture/startup-budget.test.ts` with two tests named `[TR-P9] …`: known-pass, the ADL constant `MAX_STARTUP_MS` equals `profiles.startup.max_startup_ms` in the budget file; known-fail, a synthetic budget string with 900 is reported as drift (same pattern as `k9-fitness-first.test.ts` `targetDrift`).
+- [ ] **Step 6 — docs.** GOVERNANCE §1 row for `capabilities.adl`: add `scripts/startup-bench.ts` to "Data source". REVIEW.md: drop P5 from "Still pending".
+- **Done when:** validation set green; `grep -c "TR-P8\|TR-P9" PLUGIN/architecture/adl/capabilities.adl` prints 2; the smoke job prints a startup median.
 
 ### P6 — Contract evolution (WP-7) — checklist §6.10, §6.11, §6.12
 
-- [ ] **Endpoint bound:** `DEFINE CONST MAX_TOOLS` in `contracts.adl`, with `ASSERT(The server registers at most MAX_TOOLS tools) # [TR-C10]`. Test it against the registry. The count includes the spec tools; note that number when writing the constant.
-- [ ] **Version-fixture matrix:** old-form memory file, old hook envelope and old org `index.json`, all read without error. This extends `[TR-C6]` across versions (`src/__tests__/fixtures/contracts/v<x>/`).
-- [ ] **Contract churn report** (advisory, warning only, like `[TR-Q11]`): use git history over the golden schema fixture, the hook-envelope readers, the frontmatter fields and the `index.json` shape. Add `MAX_CONTRACT_CHANGES_PER_RELEASE`.
+Facts (checked 2026-11-30): the server exposes 22 tools by default (17 core + 5 spec-driven), asserted by name in `src/__tests__/integration/server.integration.test.ts` (~line 94); tools are registered in `PLUGIN/src/tools/registry.ts`. `[TR-C6]` is tested in `src/__tests__/frontmatter.test.ts` (~line 164) through the exported `parseFrontmatter`. The org-index reader `unwrapOrgIndex` in `scripts/sync-org-memory.mjs` (~line 198) is not exported. Integration fixtures live in `src/__tests__/integration/__fixtures__/`; there is no `src/__tests__/fixtures/contracts/`.
+
+- [ ] **Step 1 — TR-C10 ADL.** In `PLUGIN/architecture/adl/contracts.adl` add `DEFINE CONST MAX_TOOLS = 24` (22 today + 2 headroom; write that in a comment) and `ASSERT(The server registers at most MAX_TOOLS tools) # [TR-C10]`.
+- [ ] **Step 2 — TR-C10 test.** In `server.integration.test.ts` add `[TR-C10] list_tools returns at most MAX_TOOLS tools`: read `MAX_TOOLS` from `contracts.adl` with a regex (`/DEFINE CONST MAX_TOOLS = (\d+)/`) and assert `tools.length <= MAX_TOOLS`. Known-fail: a pure helper `overTools(n, max)` tested with `(25, 24)` → non-empty.
+- [ ] **Step 3 — version fixtures.** Create `PLUGIN/src/__tests__/fixtures/contracts/v1.0/` with three files copied from `git show v1.0.0:<path>` output or written by hand in the old shape:
+  - `memory.md` — a memory file with the oldest frontmatter (no `sessions`, no `importanceScore`);
+  - `hook-envelope.json` — a SessionStart payload as `hooks.json` sent it at v1.0.0;
+  - `org-index.json` — an org `index.json` in the bare (unwrapped) form.
+  Do the same for the latest released shape under `v1.10/`.
+- [ ] **Step 4 — version-fixture test.** Export `unwrapOrgIndex` from `sync-org-memory.mjs` (add it to the existing `export { … }` line). Add `PLUGIN/src/__tests__/contract-fixtures.test.ts`: for each `v*/` folder, `[TR-C6] reads <version> memory.md without error` (`parseFrontmatter`), `[TR-C6] reads <version> org-index.json` (`unwrapOrgIndex` returns an object), and the hook envelope parses as JSON with the fields the hook scripts read. Known-fail: a fixture with broken YAML makes `parseFrontmatter` fall back (assert the fallback, not a throw).
+- [ ] **Step 5 — contract churn (advisory).** In `PLUGIN/architecture/adl/contracts.adl` add `DEFINE CONST MAX_CONTRACT_CHANGES_PER_RELEASE = 3` and `ASSERT(Contract files change at most MAX_CONTRACT_CHANGES_PER_RELEASE times between releases (warning only)) # [TR-C13]`. In `PLUGIN/src/__tests__/architecture/fitness.test.ts`, next to the `[TR-Q11]` test (~line 267), add `[TR-C13] …` using the same shape: `git log --oneline <latest semver tag>..HEAD -- <files>` over `src/__tests__/integration/__fixtures__/` (golden schema), `src/frontmatter.ts`, `hooks/scripts/*.mjs`, `scripts/sync-org-memory.mjs`; `console.warn` when the count exceeds the constant, never fail. Known-fail: a helper fed a synthetic count of 5 returns a warning.
+- [ ] **Step 6 — docs.** GOVERNANCE §1 `contracts.adl` row: add the fixture folder to "Threshold lives in". REVIEW.md: drop P6 from "Still pending".
 - **Expiry:** 2027-06-30.
+- **Done when:** validation set green; `ls PLUGIN/src/__tests__/fixtures/contracts` lists at least two versions.
 
 ### P7 — Measurement refresh and trends (WP-5) — checklist §1.9, §4.15, §7, §8.7
 
-- [ ] Re-measure for v1.10.0: coverage, mutation (19 modules), complexity table, DORA from tags, startup and index build, and NDQMS with measured inputs. Update `docs/QUALITY.md` and README "At a glance".
-- [ ] Automate the refresh: a release-time script writes `metrics/<version>.json` and diffs it against the previous release. The diff is advisory and gets attached to the release PR. Without the automation, the refresh goes stale again.
+Facts (checked 2026-11-30): `docs/QUALITY.md` (repo root) measures v1.7.1 at `af0c7cf`; start time, lead time, time to restore and scale still show v1.6.8. Sections: Summary, Tests and mutation, Complexity, Components (A/I/D), Quantum coupling (NDQMS), Delivery (DORA), Scale, Reproduce. Stryker mutates 19 files (`stryker.conf.json` `mutate`). No `metrics/` folder exists.
+
+- [ ] **Step 1 — metrics script.** Create `PLUGIN/scripts/metrics-snapshot.ts` that writes `metrics/<version>.json` at the repo root with: `version`, `commit`, `date`, `tests` and `coverage` (read `PLUGIN/coverage/coverage-summary.json` after `test:coverage`), `mutationScore` (read `PLUGIN/reports/mutation/mutation.json` if present, else `null`), `complexity` (top 10 from `src/__tests__/architecture/complexity.ts`), `components` (A/I/D from `components.ts`, same method as QUALITY.md "Reproduce"), `dora` (release count and mean days between semver tags from `git tag`), `startupMs` and `loadtest` (from the P5 and P4 result JSON if present, else `null`).
+- [ ] **Step 2 — diff.** Same script, flag `--diff`: load the previous `metrics/*.json` by semver order and print a Markdown table of changed fields. Advisory: exit 0 always.
+- [ ] **Step 3 — wire it.** Add `"metrics": "tsx scripts/metrics-snapshot.ts"` to `PLUGIN/package.json`. In `.github/workflows/release.yml`, after "Create tag and release", add a step that runs `npm run metrics -- --diff` and appends the output to the release notes with `gh release edit v$VERSION --notes-file -` (append, do not replace).
+- [ ] **Step 4 — refresh by hand once.** Run `test:coverage`, `mutation`, the loadtest and `npm run metrics` on the current version; write `metrics/<version>.json`; update every figure in `docs/QUALITY.md` from it and change the header line to the new version and commit. Re-measure start time on an idle machine (the note in "Reproduce" explains why). Update README "At a glance" with the same numbers.
+- [ ] **Step 5 — test.** `PLUGIN/src/__tests__/metrics-snapshot.test.ts`: known-pass, a synthetic pair of snapshots diffs to the changed fields only; known-fail, identical snapshots give an empty diff.
+- [ ] **Step 6 — docs.** REVIEW.md: drop P7 from "Still pending"; GOVERNANCE §4 "Trend metrics" row: name `npm run metrics`.
 - **Expiry:** 2027-03-31.
+- **Done when:** `metrics/<version>.json` is committed, `docs/QUALITY.md` names the current version, validation set green.
 
-### P8 — Positive dependency rules (~1 h) — checklist §2.7, §9.5
+### P8 — Positive dependency rules (~1 h) — checklist §2.7, §9.5 — APPLIED
 
-- [ ] `structure.adl` has only "has no dependency" rules. Add the required edges as tagged ASSERTs, for example `Each tool depends on Tool Registry` and `Server depends on Tool Registry`. Implement them the correct way: *at least one file depends on X*, not *every file depends on X*.
-- [ ] Known-fail fixture: a tool file with its registry import removed.
+- [x] `structure.adl` has only "has no dependency" rules. Add the required edges as tagged ASSERTs, for example `Each tool depends on Tool Registry` and `Server depends on Tool Registry`. Implement them the correct way: *at least one file depends on X*, not *every file depends on X*.
+- [x] Known-fail fixture: a tool file with its registry import removed.
 
-### P9 — Sensitive-data isolation, personal side (~2 h) — checklist §4.7
+### P9 — Sensitive-data isolation, personal side (~2 h) — checklist §4.7 — APPLIED
 
-- [ ] `ASSERT(Journal entries and .superseded archives of Personal Vault never enter an org sync) # [TR-D14]`. Add it to the e2e sync test: seed both, sync, and assert they are absent from the remote tree.
+- [x] `ASSERT(Journal entries and .superseded archives of Personal Vault never enter an org sync) # [TR-D14]`. Add it to the e2e sync test: seed both, sync, and assert they are absent from the remote tree.
 
-### P10 — Agent governance hardening (advisory first) — checklist §7.5, §9.4, §11.7, §11.9
+### P10 — Agent governance hardening (advisory first) — PARTIAL (fixture pairing applied) — checklist §7.5, §9.4, §11.7, §11.9
 
-- [ ] **Fixture pairing:** a meta-test that every fitness test file added after this plan contains at least one known-fail case, for example a `describe('known-fail')` or an `it` tagged `(negative)`. Advisory until the spec-driven tools start generating checks in bulk, then gating.
-- [ ] **Agent complexity ratchet:** promote the advisory "complexity ≥ 5 for agent code" to warn-then-fail on *new* functions only, keyed on `Co-Authored-By: Claude` commits.
-- [ ] **Agent commit identity:** a CI check that agent-authored commits carry the attribution trailer. Revisit CODEOWNERS when a second maintainer joins.
+Facts (checked 2026-11-30): `[TR-Q9]` in `PLUGIN/src/__tests__/architecture/fitness.test.ts` (~line 209) fails any function at `MAX_CC = 10` or above outside `complexity-baseline.json`; the measurer is `complexity.ts`. Agent commits carry `Co-Authored-By: Claude <model> <noreply@anthropic.com>` (122 in the last 200 commits, five model names).
+
+- [x] **Fixture pairing:** a meta-test that every fitness test file added after this plan contains at least one known-fail case, for example a `describe('known-fail')` or an `it` tagged `(negative)`. Advisory until the spec-driven tools start generating checks in bulk, then gating.
+- [ ] **Agent complexity ratchet — Step 1 (ADL).** In `PLUGIN/architecture/adl/code-quality.adl` add `DEFINE CONST MAX_CC_AGENT = 5` and `ASSERT(A function first added in an agent-authored commit has a cyclomatic complexity below MAX_CC_AGENT (warning first)) # [TR-Q17]`.
+- [ ] **Step 2 (helper).** In `fitness.test.ts` add `agentNewFunctions(base)`: list commits since the latest semver tag whose body matches `/^Co-Authored-By: Claude/m` (`git log --format=%H%x00%B <tag>..HEAD`), take the `.ts` files under `src/` they touched, and for each function in those files (from `complexity.ts`) keep the ones whose name does not appear in the same file at the tag (`git show <tag>:<file>`). Return `{ key, cc }[]`.
+- [ ] **Step 3 (test).** `[TR-Q17] new agent-authored functions stay below MAX_CC_AGENT (warning only)`: `console.warn` each one at or above 5; the assertion is `expect(Array.isArray(list)).toBe(true)`. Known-fail: feed the filter a synthetic list with one cc 7 entry and assert it is reported. Turning the warning into a failure is a later, separate decision; record it in this WP when taken.
+- [ ] **Agent commit identity — Step 1.** Add `.github/workflows/commit-trailer.yml` (on `pull_request` to `main`): for every commit in the PR (`git log --format=%H%x00%an%x00%B origin/main..HEAD`), if the body mentions `Claude Code` or `Generated with` but lacks a `Co-Authored-By: Claude` line, print the SHA and fail. Human-only commits pass untouched.
+- [ ] **Step 2.** Put the parsing in `PLUGIN/scripts/check-commit-trailers.mjs` (exported function `missingTrailer(commits)`), called by the workflow, and test it in `PLUGIN/src/__tests__/check-commit-trailers.test.ts`: known-pass, a body with the trailer; known-fail, a body that says `Generated with [Claude Code]` without it.
+- [ ] **Step 3 — docs.** GOVERNANCE §2 "Agents" paragraph: name `[TR-Q17]` and `commit-trailer.yml`. CODEOWNERS stays out until a second maintainer joins (§2 "Not doing").
+- **Done when:** validation set green; a test PR with a trailer-less agent commit fails `commit-trailer.yml`.
 
 ## 2. Not doing (recorded tolerances)
 
@@ -90,7 +158,7 @@ Ordered by value ÷ effort. **Expiry** is the date after which the item counts a
 
 1. **Now:** P1 → P2 → P3 → P8 → P9. These are cheap, deterministic, and mostly one file each.
 2. **Next release:** P5, P7 (with the REVIEW.md pass due per GOVERNANCE §4).
-3. **Gated or later:** P4 (benchmark trigger), P6 (by 2027-06-30), P10 (advisory now).
+3. **Gated or later:** P6 (by 2027-06-30), P10 (advisory now). P4 applied 2026-11-30.
 
 ## 4. Done when
 

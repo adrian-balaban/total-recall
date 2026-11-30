@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Adrian Balaban
 // ─── Tool registration helper (Phase 6.1-6.3) ───────────────────────────────
 //
 // Co-locating each tool's Zod schema + handler in its own tools/*.ts module

@@ -34,3 +34,5 @@ DEFINE CAPABILITY Evolvability AS tools isolated behind one registry (TR-S5, TR-
 #   S8 → Vectors: better-sqlite3 / sqlite-vec bindings (server quantum × vectors.db)
 #   S9 → PreCompact and SessionEnd extraction (hooks quantum × the nested claude process)
 ASSERT(Each stressor above has at least one tagged assertion as its residue) # [TR-E1]
+ASSERT(Incidence Matrix: every source file named in the stressor incidence lines of architecture-style.adl exists) # [TR-E2]
+ASSERT(Stressor List: every source of variability found in the code is named by a stressor line with a residue) # [TR-E3]

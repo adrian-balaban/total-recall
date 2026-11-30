@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Adrian Balaban
 /**
  * HuggingFace embedding model — the single embedding provider. Lazy-loaded
  * from vector/node_modules; if @huggingface/transformers is not installed, all

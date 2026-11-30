@@ -47,6 +47,18 @@ jobs:
       # have advanced while the gate was running. Falls back to the dispatch SHA.
       SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
     steps:
+      # Architecture checks (src/__tests__/architecture/) run only in architecture-checks.yml,
+      # not in mutation. Require that check to be green on the same commit before publishing.
+      - name: Require green architecture checks on this commit
+        if: github.event_name == 'workflow_run'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          conclusion=$(gh api "repos/${{ github.repository }}/commits/$SHA/check-runs" \
+            --jq '[.check_runs[] | select(.name | startswith("Architecture checks"))][0].conclusion')
+          echo "architecture checks: $conclusion"
+          test "$conclusion" = "success"
+
       - uses: actions/checkout@v5
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}

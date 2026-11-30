@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Adrian Balaban
 // Optional spec-driven frontmatter fields (SPEC-DRIVEN-PLAN phase 1). Leaf module.
 // Every field is optional, so files and exports written before these fields
 // existed stay valid. `pickSpecFields` is the single sanitiser used on every path

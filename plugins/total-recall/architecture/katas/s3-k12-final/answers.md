@@ -1,8 +1,8 @@
 # K12 — Final: dispositions and the promotion plan
 
-**Status: PROPOSAL for the maintainer. Nothing here changes the production ADL, a test, a workflow or an ID.** The plan (§1, §5) says promotion is decided in `architecture/REVIEW.md` on the evidence of K1–K11; this file is that evidence, in one table, plus a staged way to act on it. Every "promote" below is a recommendation, and every ID is a reservation, not an allocation.
+**Status: applied (updated 2026-11-30).** This file started as a proposal. Stage 1 (§3 step 1; commit `015788d`, PR #92) revised `contracts.adl`, `system.adl` and `architecture-style.adl` and fixed the comment in `capabilities.adl`. Stages 2 and 3 are done too: all 16 `(a)` items are promoted with their `TR-*` ID in the production ADL, and the kata tests carry the new tags; `K9-01` became `TR-P6`/`TR-P7` with the `capabilities.adl` tagging (P4). The plan (§1, §5) says promotion is decided in `architecture/REVIEW.md` on the evidence of K1–K11; this file is that evidence, in one table, plus a staged way to act on it. Every "promote" below is a recommendation, and every ID is a reservation, not an allocation.
 
-**Evidence.** K1–K11 are PRs #73, #75–#84 (K1 is #73, K2 #75, K3 #76, K4 #77, K5 #78, K6 #79, K7 #80, K8 #81, K9 #82, K10 #83, K11 #84). Each carries its sketch, kata tests, `answers.md` and a stored decision memory. The sketches live in those PRs, so the table below cites them by ID, not by link.
+**Evidence.** K1–K11 are PRs #73, #75–#84 (K1 is #73, K2 #75, K3 #76, K4 #77, K5 #78, K6 #79, K7 #80, K8 #81, K9 #82, K10 #83, K11 #84). Each carries its sketch, kata tests, `answers.md` and a stored decision memory. All 11 PRs are closed and merged into `main`, so the sketches and kata tests are on `main` now. The table below cites them by ID, not by link.
 
 ## 1. The 26 sketch assertions
 
@@ -22,22 +22,22 @@ Dispositions use the plan's three outcomes: **(a)** promote into `architecture/a
 | K5-01 | each artifact is written only by its declared writers | pass | **(a)** promote; overlaps `TR-D14` (personal provenance vs org sync), fold the shared part | TR-D15 |
 | K5-02 | every `git push` site knows the privacy filter | pass | **(a)** promote (sharpens `TR-D3`) | TR-D16 |
 | K6-01 | every saga failure site has a declared compensation | pass | **(a)** promote | TR-W11 |
-| K6-02 | every failure mode is exercised by a test | **7 untested** | hold until the pinned list is empty (backlog entry) | — |
+| K6-02 | every failure mode is exercised by a test | **7 untested** → 0 on 2026-11-30 | held, then promoted once the pinned list was empty | TR-W12 |
 | K7-01 | every dynamic cross-quantum coupling is declared | **gap: hooks → server** | ~~Revise ADL~~ **done:** `marker-and-signal` edge declared; then **(a)** | TR-R9 |
 | K7-02 | every edge to an external is async | pass | **(a)** promote | TR-R10 |
 | K8-01 | every file in the stressor matrix exists | pass | **(a)** promote | TR-E2 |
 | K8-02 | every source of variability is a stressor | **3 missing, 2 closed** | **Partly done:** S8 and S9 added; config-read-once has no tagged residue (stays a gap, BACKLOG); then **(a)** | TR-E3 |
-| K9-01 | ADL performance numbers equal the enforced budget | pass | **(a)** promote, as the follow-ups' `TR-P6`/`TR-P7` (WP P4, gated on 3 green weekly runs) | TR-P6, TR-P7 |
+| K9-01 | ADL performance numbers equal the enforced budget | pass | **(a)** promote, as the follow-ups' `TR-P6`/`TR-P7` (WP P4, gate lowered from 3 to 2 green weekly runs; promoted 2026-11-30) | TR-P6, TR-P7 |
 | K9-02 | the ADL does not understate what CI enforces | ~~stale comment~~ **fixed** | comment revised; no assertion | — |
 | K9-03 | "not yet measured" has a backlog entry with a trigger | pass | **(c)** reject: cheap but rarely changes | — |
 | K10-01 | raw memory writes are a recorded exemption | pass (4 sites) | **(b)**: folds into the atomic-writes ADR | — |
 | K10-02 | no memory writer leaves provenance empty | **extractor flagged** | hold until the backlog fix lands | — |
-| K10-03 | a failed supersede archive is recorded | **swallowed** | hold until the backlog fix lands | — |
+| K10-03 | a failed supersede archive is recorded | **fixed 2026-11-30** (`store.ts` records the error) | **(a)** promoted as `TR-D17` | TR-D17 |
 | K11-01 | instructions point at things that exist | pass | **(a)** promote | TR-Q15 |
 | K11-02 | every ADL file has an owner row | pass | **(a)** promote | TR-Q16 |
 | K11-03 | ADL commits carry evidence | 1 early exception | **(c)** reject, or keep as a sketch: needs full git history | — |
 
-Counts: **16 to promote** (the ADL revisions for `org-index`, hooks → server and S8/S9 are now done), **3 held** behind a backlog fix, **2 interactive or folded**, **5 rejected or dropped**.
+Counts: **16 to promote** (the ADL revisions for `org-index`, hooks → server and S8/S9 are now done), **2 held** behind a backlog fix, **2 interactive or folded**, **5 rejected or dropped**.
 
 ## 2. Findings that need a decision regardless of promotion
 
@@ -71,9 +71,9 @@ Open points the maintainer should settle, because they are judgement, not eviden
 
 ## 4. What this file does not do
 
-- It does not allocate IDs, edit any `.adl` file, move a test, or change a workflow.
+- It does not allocate IDs, move a test, or change a workflow. The stage 1 ADL revisions in §3 step 1 are the only `.adl` edits, and they are already on `main`.
 - It does not decide: every row is a recommendation.
-- It does not assert that the 11 open PRs are merged. Until they are, the sketches live only in their branches.
+- It does not claim that the K1–K11 PRs are still open: #73 and #75–#84 are closed and merged, so the sketches are on `main`.
 
 ## 5. Dogfood
 

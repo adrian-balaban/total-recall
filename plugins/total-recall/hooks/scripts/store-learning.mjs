@@ -133,7 +133,8 @@ process.stdin.on('end', () => {
 
     const fm = {
       title: obj.title,
-      tags: Array.isArray(obj.tags) ? obj.tags : [],
+      // K10-02: mark every PreCompact extract so it is not mistaken for a deliberate store.
+      tags: [...new Set([...(Array.isArray(obj.tags) ? obj.tags : []), 'precompact-extract'])],
       author: os.userInfo().username,
       sessions: [],
       created: now,

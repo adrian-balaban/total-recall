@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Adrian Balaban
 // Tolerant reader for the ADL notation used in the "Architecture as Code" course:
 // header directives (DESCRIPTION, CATEGORY, NAMESPACE, TYPE, CAPABILITY), DEFINE
 // <KIND> <Name> AS <id> nested by indentation, value definitions (DEFINE CAPABILITY

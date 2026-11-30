@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Adrian Balaban
 // The five spec-driven tools (SPEC-DRIVEN-PLAN phases 2–4). register() adds only
 // the tools listed in specDriven.tools. Like bulk.ts, this module reuses the
 // single-item write paths (storeMemory / updateMemory) instead of writing files.

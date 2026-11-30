@@ -1,6 +1,6 @@
 # 🧠 total-recall
 
-[![CI](https://github.com/adrian-balaban/total-recall/actions/workflows/mutation.yml/badge.svg?branch=main)](https://github.com/adrian-balaban/total-recall/actions/workflows/mutation.yml) [![Release](https://img.shields.io/github/v/release/adrian-balaban/total-recall)](https://github.com/adrian-balaban/total-recall/releases) [![License: MIT](https://img.shields.io/github/license/adrian-balaban/total-recall)](LICENSE)
+[![CI](https://github.com/adrian-balaban/total-recall/actions/workflows/mutation.yml/badge.svg?branch=main)](https://github.com/adrian-balaban/total-recall/actions/workflows/mutation.yml) [![Release](https://img.shields.io/github/v/release/adrian-balaban/total-recall)](https://github.com/adrian-balaban/total-recall/releases) [![License: AGPL-3.0-or-later](https://img.shields.io/github/license/adrian-balaban/total-recall)](LICENSE)
 
 **Your AI assistant forgets everything at the end of each session. This plugin fixes that.**
 
@@ -10,13 +10,13 @@ Persistent, searchable memory for AI coding assistants. **Supported and tested:*
 
 - **What you get:** your assistant can save what you tell it ("remember that…"), find it again in any later session, and update or forget it. In Claude Code it also sees an index of its memories at the start of every session and saves 0–3 lessons on its own before the context is compacted and when the session ends.
 - **Where it lives:** `~/.total-recall/`, one `.md` file per memory, one vault for all your projects. No external server or account to manage. Memories you tag `org` can go to a shared Git repo (optional), after a privacy filter that blocks secrets and common personal identifiers (patterns only: see [Privacy](#privacy-what-leaves-your-machine)).
-- **Cost:** free and open source (MIT). The plugin is ~1–2 MB; the default profile downloads a local multilingual model on first use (449 MB; 87 MB for the English-only one; `--no-vector` skips it).
+- **Cost:** free and open source (AGPL-3.0-or-later from 2.0.0; earlier versions MIT). The plugin is ~1–2 MB; the default profile downloads a local multilingual model on first use (449 MB; 87 MB for the English-only one; `--no-vector` skips it).
 
 ![Session loop](docs/diagrams/session-loop-en.svg)
 
 ## At a glance
 
-- **License:** MIT, free. **Maintainer:** one person, [Adrian Balaban](https://github.com/adrian-balaban), best-effort — issues and PRs welcome, but there's no SLA.
+- **License:** AGPL-3.0-or-later, free (versions up to 1.10.0 are MIT). **Maintainer:** one person, [Adrian Balaban](https://github.com/adrian-balaban), best-effort — issues and PRs welcome, but there's no SLA.
 - **Maturity:** tagged releases since August 2026. Latest measured baseline (v1.7.1): 1,046 tests, 97% coverage, 81% mutation score. Releases build on GitHub Actions from `main` after the test gate and are published to the `release` branch; the plugin is **not signed** (only the npx launcher has npm provenance).
 - **Files stay local** by default. The model provider sees what the assistant reads, and Claude Code sends the last 1 MiB of the transcript to `claude -p` for automatic capture (the session-end part can be switched off with `TR_SESSION_END_EXTRACT=0`; the part before compaction cannot yet). The only other outbound traffic is package and model downloads at setup (Complete profile) and, if you opt in, your own team's git repo.
 - **Team vault risk:** anyone with push access to the team repo can edit any memory, and nothing is reviewed before it goes live ([details](#team-setup-org-vault)). Team sync is automatic in Claude Code and Gemini/Antigravity; on other assistants set `"orgSync": "server"` so the server pushes, and pull teammates' memories by hand.
@@ -193,6 +193,19 @@ Start solo and add the team later: `install.sh` is safe to re-run. Settings (`or
 - **Nothing is deleted automatically.** The forgetting curve only ranks results. A deleted memory stays in the vault's local git history and in `.superseded/`.
 - **Automatic capture** runs only where the `claude` CLI is installed, and only the session-end part can be switched off (`TR_SESSION_END_EXTRACT=0`).
 - **Retrieval quality is not yet measured** against an evaluation set; it is on the [backlog](backlog-and-plans/BACKLOG.md).
+
+## License
+
+From version 2.0.0, total-recall is licensed under the [GNU Affero General Public License v3.0 or later](LICENSE) (AGPL-3.0-or-later). Versions up to and including 1.10.0, and every commit made before the relicensing, remain under the [MIT License (Expat)](https://directory.fsf.org/wiki/License:Expat). The MCP server runs locally over stdio. The AGPL network clause applies if you run a modified version as a network service.
+
+Third-party components:
+
+- **npm dependencies** are MIT, ISC, BSD-2/3-Clause, Apache-2.0, 0BSD, or dual-licensed (MIT/Apache, MIT/WTFPL, CC0), with one exception: `@img/sharp-libvips-*` (LGPL-3.0-or-later), a native library pulled in through `@huggingface/transformers` → `sharp`. It is used unmodified, and the LGPL terms apply to it.
+- **Hugging Face models** are downloaded by you on first use. They are not part of this repository and are not covered by the AGPL:
+  - `Xenova/paraphrase-multilingual-MiniLM-L12-v2` (default): the Xenova conversion declares no license of its own; the upstream model `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` is Apache-2.0.
+  - `Xenova/all-MiniLM-L6-v2` (English-only option): Apache-2.0.
+
+Contributions require a signed Contributor License Agreement; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## More
 

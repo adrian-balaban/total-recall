@@ -1,19 +1,21 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Adrian Balaban
 import { defineConfig, configDefaults } from 'vitest/config';
 
-// Dedicated config for the architecture-kata fitness functions
-// (src/__tests__/katas/**; see backlog-and-plans/PLAN-ARCHITECTURE-KATAS.md).
-// They are excluded from the default suite (vitest.config.ts) and from Stryker,
-// and run via `npm run test:katas` / .github/workflows/katas.yml instead.
+// Dedicated config for ALL architecture tests (src/__tests__/architecture/**): the ADL
+// gates and the kata fitness functions. The default suite excludes them
+// (vitest.config.ts); this config runs them via `npm run test:architecture-checks`
+// and .github/workflows/architecture-checks.yml. See backlog-and-plans/applied/PLAN-ARCHITECTURE-KATAS.md §8.2.
 export default defineConfig({
   test: {
     globals: true,
     environment: 'node',
     pool: 'forks',
     maxWorkers: 1,
-    include: ['src/__tests__/katas/**/*.test.ts'],
+    include: ['src/__tests__/architecture/**/*.test.ts'],
     exclude: [...configDefaults.exclude, '**/.stryker-tmp/**'],
-    // No kata has landed yet at the start of the programme; an empty folder is
-    // not a failure.
-    passWithNoTests: true,
+    // The kata tests exist; a pattern that matches nothing is a broken config,
+    // so it must fail instead of passing silently.
+    passWithNoTests: false,
   },
 });

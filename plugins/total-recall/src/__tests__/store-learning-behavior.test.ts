@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Adrian Balaban
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -59,6 +61,13 @@ suite('store-learning.mjs behavior (input validation, never-overwrite, batches)'
 
   beforeEach(() => {
     fs.rmSync(path.join(tmpHome, '.total-recall'), { recursive: true, force: true });
+  });
+
+  it('[TR-D18] every PreCompact extract is tagged precompact-extract, so it is not taken for a deliberate store', () => {
+    const r = runMjs(line('Provenance Probe'));
+    expect(counts(r.stderr).written).toBe(1);
+    const file = path.join(vault(), 'knowledge', 'provenance-probe.md');
+    expect(fs.readFileSync(file, 'utf8')).toMatch(/tags:[\s\S]*precompact-extract/);
   });
 
   it('B1: a malformed JSON line is counted as an error; later lines still process', () => {

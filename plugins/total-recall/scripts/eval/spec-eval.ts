@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Adrian Balaban
 // Spec-driven evaluation (SPEC-DRIVEN-PLAN phase 7). Indexes every project folder
 // of a corpus, seeds decision and requirement memories linked to its elements,
 // and measures whether the architecture tools give them back:

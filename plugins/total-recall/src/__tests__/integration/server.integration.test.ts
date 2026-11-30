@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Adrian Balaban
 /**
  * Integration tests — the "real process over real transport" layer.
  *
@@ -104,7 +106,11 @@ describe('total-recall over real stdio', () => {
   it('indexes this repo\'s own ADL and answers an element query over stdio', async () => {
     const archDir = path.resolve(__dirname, '../../../architecture/adl');
     const indexed = json(await client.callTool({ name: 'index_architecture', arguments: { path: archDir } }));
-    expect(indexed.systems.map((s: any) => s.system)).toEqual(['tr']);
+    // Production ADL is system 'tr'. The 11 kata sketches (architecture/adl/*-kata.adl) each
+    // declare their own system 'trk<n>', so they appear alongside it.
+    const systems = indexed.systems.map((s: any) => s.system).sort();
+    expect(systems).toContain('tr');
+    expect(systems.filter((s: string) => s !== 'tr').every((s: string) => /^trk\d+$/.test(s))).toBe(true);
     const ctx = json(await client.callTool({ name: 'get_architecture_context', arguments: { system: 'tr', element: 'adl:org-vault' } }));
     expect(ctx.rules.map((r: any) => r.id)).toContain('TR-D1');
     expect(ctx.relationships.map((r: any) => r.nodes.join('>')).sort()).toEqual([

@@ -277,6 +277,10 @@ function removeFromOrgIndex(key) {
 // (or any segment containing them) must never become property names on the org
 // index.json object. Reject both at the entry point and inside the delete/store paths.
 const RESERVED_SEGMENTS = new Set(['__proto__', 'constructor', 'prototype']);
+// path.join/resolve behave oddly on embedded nulls, so such a key is rejected outright.
+function hasNulByte(key) {
+  return typeof key === 'string' && key.includes('\0');
+}
 function isReservedKey(key) {
   if (typeof key !== 'string' || !key) return true;
   return key.split('/').some((s) => RESERVED_SEGMENTS.has(s));
@@ -388,7 +392,7 @@ async function main() {
     // startsWith containment), so they were redundant — kept only the explicit `\0`
     // rejection (path.join/resolve behave oddly on embedded nulls) plus the containment
     // check.
-    if (relKey.includes('\0')) {
+    if (hasNulByte(relKey)) {
       console.error(`Rejecting suspicious org key: ${key}`);
       process.exit(0);
     }
@@ -538,7 +542,7 @@ async function main() {
 // Export the H2 wipe-tripwire helpers for unit testing. Guard the top-level
 // main() run behind an "invoked as a script" check so importing this module in a
 // test does NOT kick off a real org sync (which would need HOME/config/git set up).
-export { countHeadMd, countDiskMd, guardTreeWipe, detectOrgBranch };
+export { countHeadMd, countDiskMd, guardTreeWipe, detectOrgBranch, hasNulByte };
 
 const invokedDirectly =
   process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);

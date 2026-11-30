@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Adrian Balaban
 // Typed errors for tool handlers, so callers (import_memories) can branch on
 // type instead of regex-matching the (English, mutable) error message text.
 // Adding a new case: throw a typed subclass here and branch on `instanceof` at

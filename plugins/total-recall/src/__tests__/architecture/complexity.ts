@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Adrian Balaban
 // Cyclomatic complexity of every production function, for the [TR-Q9] ratchet.
 // V(G) = decision points + 1 (equal to E - N + 2 for one connected control-flow
 // graph). Decision points: if, ?:, case, loops, catch, &&, ||, ?? and their

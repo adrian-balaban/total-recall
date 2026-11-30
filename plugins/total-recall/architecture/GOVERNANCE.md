@@ -8,7 +8,7 @@ Every ADL assertion is a fitness function enforced by a test that carries its ID
 
 | ADL file (family) | Owner | Threshold lives in | Trigger | Data source | Remediation on failure |
 |---|---|---|---|---|---|
-| `structure.adl` (`TR-S*`) | maintainer | the assertions + `components.ts` sets | every push/PR (`mutation.yml`) | ArchUnitTS import graph | fix the import; or revise `structure.adl` + `components.ts` together |
+| `structure.adl` (`TR-S*`) | maintainer | the assertions + `components.ts` sets | every push/PR (`architecture-checks.yml`) | ArchUnitTS import graph | fix the import; or revise `structure.adl` + `components.ts` together |
 | `data-governance.adl` (`TR-D*`) | maintainer (org sync: same) | the assertions | every push/PR | unit + e2e sync tests | fix the code path; a deliberate policy change revises the ADL first |
 | `runtime-safety.adl` (`TR-R*`) | maintainer | the assertions + `package.json` build flags (`[TR-R7]`) | every push/PR | unit tests, bundle checks | fix the code/build; never widen the rule to get green |
 | `workflows.adl` (`TR-W*`) | maintainer (shutdown / org sync per GOVERNANCE §2) | the assertions | every push/PR | unit + integration + e2e tests | fix the workflow code; crash-matrix row updated in REVIEW §4 |
@@ -19,6 +19,17 @@ Every ADL assertion is a fitness function enforced by a test that carries its ID
 | `system.adl` (quanta, `TR-A*`) | maintainer | the `# quantum` declarations (`[TR-A1]`) + the hook/server coupling (`[TR-A2]`) | every push/PR | `adl-consistency.test.ts` + `adl-repo-rules.test.ts` | add the element to its one quantum, or declare a new quantum; fix the cross-quantum import |
 | `architecture-style.adl` (stressors) | maintainer | the stressor/residue format (`[TR-E1]`) | every push/PR | `stressor-residues.test.ts` | add the missing residue as a tagged assertion before merging |
 | `governance.adl` (`TR-G*`) | maintainer | BACKLOG `Expiry:` lines + git tags (`[TR-G2]`) | every push/PR | `backlog-expiry.test.ts` (BACKLOG.md + `git log`) | pick up or close the expired/stale item; an expiry only moves forward |
+| `structure-kata.adl` (kata sketch, `K1-*`) | maintainer | the sketch assertions | every push/PR + `architecture-checks.yml` | `k1-structure.test.ts` | apply its K12 disposition in REVIEW.md: promote with a `TR-*` ID, hold, or reject |
+| `code-quality-kata.adl` (kata sketch, `K2-*`) | maintainer | the sketch assertions | every push/PR + `architecture-checks.yml` | `k2-code-quality.test.ts` | apply its K12 disposition in REVIEW.md: promote with a `TR-*` ID, hold, or reject |
+| `contracts-kata.adl` (kata sketch, `K3-*`) | maintainer | the sketch assertions | every push/PR + `architecture-checks.yml` | `k3-contracts.test.ts` | apply its K12 disposition in REVIEW.md: promote with a `TR-*` ID, hold, or reject |
+| `repo-topology-kata.adl` (kata sketch, `K4-*`) | maintainer | the sketch assertions | every push/PR + `architecture-checks.yml` | `k4-repo-topology.test.ts` | apply its K12 disposition in REVIEW.md: promote with a `TR-*` ID, hold, or reject |
+| `write-matrix-kata.adl` (kata sketch, `K5-*`) | maintainer | the sketch assertions | every push/PR + `architecture-checks.yml` | `k5-write-matrix.test.ts` | apply its K12 disposition in REVIEW.md: promote with a `TR-*` ID, hold, or reject |
+| `saga-kata.adl` (kata sketch, `K6-*`) | maintainer | the sketch assertions | every push/PR + `architecture-checks.yml` | `k6-org-sync-saga.test.ts` | apply its K12 disposition in REVIEW.md: promote with a `TR-*` ID, hold, or reject |
+| `quanta-kata.adl` (kata sketch, `K7-*`) | maintainer | the sketch assertions | every push/PR + `architecture-checks.yml` | `k7-quanta-coupling.test.ts` | apply its K12 disposition in REVIEW.md: promote with a `TR-*` ID, hold, or reject |
+| `stressors-kata.adl` (kata sketch, `K8-*`) | maintainer | the sketch assertions | every push/PR + `architecture-checks.yml` | `k8-stressors.test.ts` | apply its K12 disposition in REVIEW.md: promote with a `TR-*` ID, hold, or reject |
+| `fitness-first-kata.adl` (kata sketch, `K9-*`) | maintainer | the sketch assertions | every push/PR + `architecture-checks.yml` | `k9-fitness-first.test.ts` | apply its K12 disposition in REVIEW.md: promote with a `TR-*` ID, hold, or reject |
+| `no-lost-memory-kata.adl` (kata sketch, `K10-*`) | maintainer | the sketch assertions | every push/PR + `architecture-checks.yml` | `k10-no-lost-memory.test.ts` | apply its K12 disposition in REVIEW.md: promote with a `TR-*` ID, hold, or reject |
+| `team-kata.adl` (kata sketch, `K11-*`) | maintainer | the sketch assertions | every push/PR + `architecture-checks.yml` | `k11-team.test.ts` | apply its K12 disposition in REVIEW.md: promote with a `TR-*` ID, hold, or reject |
 
 ## 2. Named ownership
 
@@ -27,7 +38,7 @@ One stream-aligned maintainer owns the system end to end. Per-area owners (same 
 - **Shutdown (`TR-W2`)** and the crash matrix — the release owner.
 - **Org sync (`TR-W5`, `TR-W9`, `TR-W10`)** — the durability owner.
 - **Contracts (`TR-C*`)** — the compatibility owner.
-- **Benchmark (`TR-P6/P7` pending, budget file)** — the performance owner.
+- **Benchmark (`TR-P6`, `TR-P7`, budget file)** — the performance owner.
 
 **Agents** are contributors with a bounded scope, never approvers: they may not approve their own exemptions, may not remove or weaken tests to make the build pass (`[TR-Q2]`, `[TR-Q4]`, `[TR-Q5]` enforce the mechanical part), and a generated fitness function ships only with a known-passing and a known-failing fixture that demonstrate it can both pass and fail.
 
@@ -43,7 +54,7 @@ A newly introduced pre-code objective may temporarily live as `it.fails('[TR-…
 
 | Check class | When |
 |---|---|
-| Static + structural + contract + crash-safety gates | every push/PR (`mutation.yml`) |
+| Static + structural + contract + crash-safety gates (architecture tests) | every push/PR (`architecture-checks.yml`, required by `release.yml`) |
 | Smoke benchmark (budget-enforced) | every push/PR (`benchmark-smoke` job) |
 | Full 20k benchmark | weekly schedule + `workflow_dispatch`, before a release (RELEASE-SMOKE-TEST §10) |
 | Trend metrics (QUALITY.md refresh, DORA, NDQMS) | per release, or quarterly — whichever comes first (WP-5) |
@@ -51,7 +62,7 @@ A newly introduced pre-code objective may temporarily live as `it.fails('[TR-…
 
 ## 5. Governance boundary
 
-The stable governance boundary for this repository is the `mutation.yml` workflow: everything load-bearing fails there, on the same SHA that `release.yml` is allowed to publish. The shipped spec-driven MCP tools (`validate_architecture`, `index_architecture`) expose the same governance model to users' own repositories — the tool is its own dogfood.
+The stable governance boundary for this repository is the `mutation.yml` workflow together with `architecture-checks.yml`: everything load-bearing fails in one of them, and `release.yml` publishes only a SHA on which both are green. The shipped spec-driven MCP tools (`validate_architecture`, `index_architecture`) expose the same governance model to users' own repositories — the tool is its own dogfood.
 
 ## 6. Reevaluation triggers
 

@@ -37,3 +37,5 @@ ASSERT(The esbuild bundle keeps the optional native dependencies external, never
 # SessionEnd must not block the host and must not recurse into itself (the nested
 # claude -p fires SessionEnd too; TR_EXTRACT_RUNNING=1 breaks the cycle).
 ASSERT(SessionEnd extraction runs detached from the hook and is skipped inside a nested extraction run) # [TR-R8]
+ASSERT(Cross-quantum Couplings: every dynamic coupling found in the hook scripts (marker file, signal) has a DEFINE COMMUNICATION between the same two services in system.adl) # [TR-R9]
+ASSERT(External Edges: every DEFINE COMMUNICATION whose target is a DEFINE EXTERNAL carries # edge: async) # [TR-R10]

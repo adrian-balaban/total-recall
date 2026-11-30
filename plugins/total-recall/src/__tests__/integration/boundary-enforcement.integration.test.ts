@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Adrian Balaban
 /**
  * Integration tests pinning the 6.2 boundary-enforcement contract of the
  * 6.1-6.3 McpServer migration.

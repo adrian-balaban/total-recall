@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Adrian Balaban
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
@@ -5,7 +7,7 @@ import { parseFrontmatter, stringifyFrontmatter, withExecutiveSummary } from '..
 import { clampImportanceScore } from '../ebbinghaus.js';
 import { ORG_VAULT, PERSONAL_VAULT, HOME, ensureDir, NO_PRUNE_TAG, loadConfig } from '../paths.js';
 import { slugify, keyFromPath, tokenEstimate, deriveCategory, assertLstat, isReservedKey } from '../vault-scan.js';
-import { memIndex } from '../state.js';
+import { memIndex, recordError } from '../state.js';
 import { registerDocument } from '../tfidf.js';
 import { contentCache } from '../lru-cache.js';
 import { appendJournal } from '../journal.js';
@@ -265,7 +267,10 @@ export function storeMemory(args: any): any {
       const slugBase = path.basename(filePath, '.md');
       const archivePath = path.join(archiveRoot, `${slugBase}.${ts}.md`);
       fs.writeFileSync(archivePath, fs.readFileSync(filePath, 'utf8'));
-    } catch { /* best-effort archive; the marker below still records the supersession */ }
+    } catch (e) {
+      // Best-effort: the overwrite still proceeds, but the lost archive must be visible (K10-03).
+      recordError(`supersede archive failed for ${path.basename(filePath, '.md')}: ${String(e)}`);
+    }
     supersededAt = [
       ...(Array.isArray(existingFm.supersededAt) ? existingFm.supersededAt : []),
       supersessionTs,

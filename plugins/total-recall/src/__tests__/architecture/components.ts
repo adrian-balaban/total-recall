@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Adrian Balaban
 // Single source for the ADL component → file mapping used by the fitness tests
 // (architecture/adl/*.adl names the components; this file says which files they are).
 // Production code only: src/__tests__/** is excluded from every set.
