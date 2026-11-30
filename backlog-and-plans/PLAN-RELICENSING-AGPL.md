@@ -66,6 +66,26 @@ All changes go into a single PR, so the switch has one clear point in history.
 
 The MCP server stays local (stdio), so the AGPL network clause only matters if someone hosts it as a service. No code changes are needed.
 
+## Phase 2b – CLA follow-up (pending, to do later)
+
+Not done yet. Do these before the first external pull request is accepted.
+
+### 1. CLA text
+
+- [ ] **Choose the base.** Recommended: Project Harmony Contributor Agreement, which has an explicit relicensing clause. Alternative: Apache ICLA with one added clause that the copyright holder may relicense contributions under any license, including commercial.
+- [ ] **Adapt the text.** Keep the base text unchanged, with the exact holder name (Adrian Balaban), date and version. Add one clause: the contributor grants the right to relicense the contribution under any license, not only the right to use it.
+- [ ] **Legal review.** A lawyer reads the final text before the first external PR. The plan calls for dual licensing, so this matters. The text is not drafted by the assistant.
+- [ ] **Save it in the repo.** Create `CLA.md` at the root, with the text and its version.
+- [ ] **Link it from CONTRIBUTING.** Replace the placeholder in `CONTRIBUTING.md` with a link to `CLA.md`.
+
+### 2. CLA Assistant on GitHub
+
+- [ ] **Install the app.** Sign in at cla-assistant.io with the maintainer account and authorize `adrian-balaban/total-recall`.
+- [ ] **Point it at the document.** Set the URL of `CLA.md` on `main`. Check on the site which signature storage options exist now (a gist or a separate branch) and pick one. Do not assume the interface.
+- [ ] **Exempt bots and the maintainer.** Add `dependabot[bot]` to the allowlist. If Actions opens PRs, add `github-actions[bot]` too. The maintainer's own account can stay exempt so its PRs are not blocked.
+- [ ] **Make the check required.** In Settings → Branches for `main`, mark the CLA Assistant check as a required status check.
+- [ ] **Test it.** Open a test PR from a second account. Check that it asks for a signature, that it passes after signing, and that Dependabot is not blocked. Close the test PR afterwards.
+
 ## Phase 3 – Release and communication
 
 How the release works (`.github/workflows/release.yml`): it starts after the mutation check on `main`. It builds `dist/` and force-pushes it to the `release` branch, which the marketplace installs from. If the `v$VERSION` tag does not exist yet, it **automatically** creates the tag and the GitHub release (`gh release create --generate-notes`) and publishes the npm package (`npm publish --provenance`).
