@@ -134,7 +134,7 @@ jobs:
         run: npm run build && npx tsx scripts/startup-bench.ts
       - name: Upload the benchmark result
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: loadtest-smoke
           path: /tmp/loadtest-smoke.json
@@ -165,7 +165,7 @@ jobs:
           npx tsx scripts/loadtest.ts
       - name: Upload the benchmark result
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: loadtest-full-${{ github.run_id }}
           path: /tmp/loadtest-full.json

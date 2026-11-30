@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Adrian Balaban
 import { describe, it, expect } from 'vitest';
 // @ts-expect-error — scripts/ sits outside the typechecked src tree
-import { diffSnapshots, diffMarkdown, bySemver } from '../../scripts/metrics-snapshot.ts';
+import { diffSnapshots, diffMarkdown, bySemver, scoreFromReport } from '../../scripts/metrics-snapshot.ts';
 
 describe('metrics snapshot diff', () => {
   it('known-pass: a synthetic pair diffs to the changed fields only', () => {
@@ -24,5 +24,16 @@ describe('metrics snapshot diff', () => {
     expect(diffMarkdown([{ field: 'startupMs', before: 99, after: 110 }])).toBe(
       '| Field | Before | After |\n|---|---|---|\n| startupMs | `99` | `110` |');
     expect(['1.10.0', '1.9.1', '1.2.0'].sort(bySemver)).toEqual(['1.2.0', '1.9.1', '1.10.0']);
+  });
+
+  it('scores mutants the way Stryker does: runtime errors, compile errors and ignored mutants do not count', () => {
+    const mutants = [
+      ...Array(6).fill({ status: 'Killed' }), { status: 'Timeout' },
+      { status: 'Survived' }, { status: 'NoCoverage' },
+      { status: 'RuntimeError' }, { status: 'CompileError' }, { status: 'Ignored' },
+    ];
+    expect(scoreFromReport({ files: { 'a.ts': { mutants } } })).toBe(77.78); // 7 detected of 9 counted
+    expect(scoreFromReport({ files: {} })).toBeNull();
+    expect(scoreFromReport(null)).toBeNull();
   });
 });

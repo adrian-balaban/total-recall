@@ -107,19 +107,24 @@ function coverage(): Snapshot | null {
   return { statements: total.statements.pct, branches: total.branches.pct, functions: total.functions.pct, lines: total.lines.pct };
 }
 
-function mutationScore(): number | null {
-  const report = readJson(path.join(PLUGIN, 'reports', 'mutation', 'mutation.json'));
+// Stryker's own formula: Killed and Timeout are detected; Survived and NoCoverage are not;
+// Ignored, CompileError and RuntimeError mutants are left out of the total.
+export function scoreFromReport(report: { files?: Record<string, { mutants: { status: string }[] }> } | null): number | null {
   if (!report?.files) return null;
-  let killed = 0;
+  let detected = 0;
   let total = 0;
-  for (const f of Object.values<any>(report.files)) {
+  for (const f of Object.values(report.files)) {
     for (const m of f.mutants) {
-      if (['Ignored', 'CompileError'].includes(m.status)) continue;
+      if (['Ignored', 'CompileError', 'RuntimeError'].includes(m.status)) continue;
       total++;
-      if (['Killed', 'Timeout'].includes(m.status)) killed++;
+      if (['Killed', 'Timeout'].includes(m.status)) detected++;
     }
   }
-  return total ? Number(((killed / total) * 100).toFixed(2)) : null;
+  return total ? Number(((detected / total) * 100).toFixed(2)) : null;
+}
+
+function mutationScore(): number | null {
+  return scoreFromReport(readJson(path.join(PLUGIN, 'reports', 'mutation', 'mutation.json')));
 }
 
 export function takeSnapshot(): Snapshot {
@@ -139,8 +144,9 @@ export function takeSnapshot(): Snapshot {
     components: components(),
     dora: dora(),
     startupMs: startup?.startup_median_ms ?? null,
+    // lt_n is per vault; the benchmark fills a personal and an org vault, so `memories` is twice that.
     loadtest: loadtest
-      ? { store_writes_per_sec: loadtest.store_writes_per_sec, recall_p95_ms: loadtest.recall_p95_ms, lt_n: loadtest.lt_n }
+      ? { store_writes_per_sec: loadtest.store_writes_per_sec, recall_p95_ms: loadtest.recall_p95_ms, lt_n: loadtest.lt_n, memories: loadtest.lt_n * 2 }
       : null,
   };
 }
