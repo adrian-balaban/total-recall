@@ -85,7 +85,6 @@ Run this after every release, not just hardening ones.
 - [ ] (host matrix) VS Code with Copilot and a Claude model, and Visual Studio: install per INSTALL.md, then `get_stats` and a store/recall round trip. **Not run: no client available.** Record the result here when someone does
 - [ ] (1.8.0) With more memories than `indexMaxEntries` (set it to 3 to try): the SessionStart index lists 3 memories, the first line shows the real total, the last line says how many are not listed, and `search_index` finds one of them
 - [ ] (1.8.0) After a PreCompact, `~/.total-recall/.extract.log` ends with `outcome=wrote` or `outcome=nothing`, not `cli-error` (the nested `claude -p` now runs with `--tools ""`)
-- [ ] (2.0.0) The installed plugin's `LICENSE` is the AGPL-3.0 text, and `.claude-plugin/plugin.json` and `package.json` say `"license": "AGPL-3.0-or-later"`; the npm page of `@adrian-balaban/total-recall` shows AGPL-3.0-or-later; the `v2.0.0` release notes say that earlier versions remain MIT
 - [ ] (npm) The npm page of `@adrian-balaban/total-recall` shows the current release version with a provenance badge (published by `release.yml` through Trusted Publishing); `npm pack --dry-run @adrian-balaban/total-recall` lists only the launcher, `package.json`, README and LICENSE
 - [ ] (npx) `npx -y @adrian-balaban/total-recall --help` prints the usage; on a clean sandboxed `HOME` (with `claude` installed) `npx -y @adrian-balaban/total-recall -y` adds the marketplace, installs the plugin, runs `install.sh`, and a new session shows the memory index
 - [ ] (local-install channel, `HOME=$(mktemp -d)`, a clean clone with no `node_modules`/`dist`) See [PLAN-LOCAL-INSTALL-FINAL.md § Step 9](backlog-and-plans/applied/PLAN-LOCAL-INSTALL-FINAL.md#step-9--end-to-end-smoke) for the full checklist. Short form:
@@ -96,7 +95,7 @@ Run this after every release, not just hardening ones.
   - marketplace already installed + `--local` → stop with the switch-channel command; `--force` → proceeds, installing both side by side (1.9.1 prints no warning for this; the reverse direction stops the same way)
   - without `claude`: exits 0, vaults + index created, no MCP registered unless `--vscode`/`--gemini` was passed
   - documented uninstall (both with and without `claude`) leaves `claude plugin list` clean / no orphaned VS Code `mcp.json` entry, and memories untouched
-- [ ] (2.0.0) Licence: `package.json` and `plugins/total-recall/package.json` declare `AGPL-3.0-or-later`, and `LICENSE` is the GNU AGPL v3 text (not MIT). The npm page shows the same licence
+- [ ] (2.0.0) Licence: `package.json`, `plugins/total-recall/package.json` and the installed plugin's `.claude-plugin/plugin.json` declare `AGPL-3.0-or-later`, and `LICENSE` is the GNU AGPL v3 text (not MIT). The npm page of `@adrian-balaban/total-recall` shows the same licence, and the `v2.0.0` release notes say that earlier versions remain MIT
 - [ ] (2.0.0) The `release` branch `plugins/total-recall/package.json` is at version 2.0.0; `architecture-checks` (`.github/workflows/architecture-checks.yml`) is green on the release SHA, since it gates the release
 - [ ] (2.0.0) The architecture katas and ADL files live under `plugins/total-recall/architecture/` (also on `release`); `tools/list` still shows 22 tools
 
