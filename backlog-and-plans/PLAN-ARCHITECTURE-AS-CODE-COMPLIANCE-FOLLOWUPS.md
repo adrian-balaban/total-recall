@@ -20,7 +20,7 @@
 | P5 | Applied 2026-11-30 (`TR-P8`/`TR-P9`, startup budget profile and `scripts/startup-bench.ts`) |
 | P6 | Applied 2026-11-30 (`TR-C10`, `TR-C13`, `src/__tests__/fixtures/contracts/v1.0` and `v1.10`, `unwrapOrgIndex` exported) |
 | P7 | Partial: `scripts/metrics-snapshot.ts`, `npm run metrics`, the release-notes diff and the test are applied (2026-11-30). Step 4, the measured refresh of `docs/QUALITY.md` (which still measures v1.7.1) and the first `metrics/<version>.json`, is pending. Expiry 2027-03-31 |
-| P10 | Partial: fixture pairing exists; the agent complexity ratchet and the commit-trailer check are missing. Steps in §1 P10 |
+| P10 | Partial: fixture pairing and the agent ratchet (`TR-Q17`, advisory) and the commit-trailer check are applied (2026-11-30); the decision to turn the warning into a failure is still open |
 
 **Rules for every open step** (P5, P6, P7, P10):
 
@@ -132,17 +132,17 @@ Facts (checked 2026-11-30): `docs/QUALITY.md` (repo root) measures v1.7.1 at `af
 
 - [x] `ASSERT(Journal entries and .superseded archives of Personal Vault never enter an org sync) # [TR-D14]`. Add it to the e2e sync test: seed both, sync, and assert they are absent from the remote tree.
 
-### P10 — Agent governance hardening (advisory first) — PARTIAL (fixture pairing applied) — checklist §7.5, §9.4, §11.7, §11.9
+### P10 — Agent governance hardening (advisory first) — PARTIAL (fixture pairing, TR-Q17 and commit trailer applied 2026-11-30) — checklist §7.5, §9.4, §11.7, §11.9
 
 Facts (checked 2026-11-30): `[TR-Q9]` in `PLUGIN/src/__tests__/architecture/fitness.test.ts` (~line 209) fails any function at `MAX_CC = 10` or above outside `complexity-baseline.json`; the measurer is `complexity.ts`. Agent commits carry `Co-Authored-By: Claude <model> <noreply@anthropic.com>` (122 in the last 200 commits, five model names).
 
 - [x] **Fixture pairing:** a meta-test that every fitness test file added after this plan contains at least one known-fail case, for example a `describe('known-fail')` or an `it` tagged `(negative)`. Advisory until the spec-driven tools start generating checks in bulk, then gating.
-- [ ] **Agent complexity ratchet — Step 1 (ADL).** In `PLUGIN/architecture/adl/code-quality.adl` add `DEFINE CONST MAX_CC_AGENT = 5` and `ASSERT(A function first added in an agent-authored commit has a cyclomatic complexity below MAX_CC_AGENT (warning first)) # [TR-Q17]`.
-- [ ] **Step 2 (helper).** In `fitness.test.ts` add `agentNewFunctions(base)`: list commits since the latest semver tag whose body matches `/^Co-Authored-By: Claude/m` (`git log --format=%H%x00%B <tag>..HEAD`), take the `.ts` files under `src/` they touched, and for each function in those files (from `complexity.ts`) keep the ones whose name does not appear in the same file at the tag (`git show <tag>:<file>`). Return `{ key, cc }[]`.
-- [ ] **Step 3 (test).** `[TR-Q17] new agent-authored functions stay below MAX_CC_AGENT (warning only)`: `console.warn` each one at or above 5; the assertion is `expect(Array.isArray(list)).toBe(true)`. Known-fail: feed the filter a synthetic list with one cc 7 entry and assert it is reported. Turning the warning into a failure is a later, separate decision; record it in this WP when taken.
-- [ ] **Agent commit identity — Step 1.** Add `.github/workflows/commit-trailer.yml` (on `pull_request` to `main`): for every commit in the PR (`git log --format=%H%x00%an%x00%B origin/main..HEAD`), if the body mentions `Claude Code` or `Generated with` but lacks a `Co-Authored-By: Claude` line, print the SHA and fail. Human-only commits pass untouched.
-- [ ] **Step 2.** Put the parsing in `PLUGIN/scripts/check-commit-trailers.mjs` (exported function `missingTrailer(commits)`), called by the workflow, and test it in `PLUGIN/src/__tests__/check-commit-trailers.test.ts`: known-pass, a body with the trailer; known-fail, a body that says `Generated with [Claude Code]` without it.
-- [ ] **Step 3 — docs.** GOVERNANCE §2 "Agents" paragraph: name `[TR-Q17]` and `commit-trailer.yml`. CODEOWNERS stays out until a second maintainer joins (§2 "Not doing").
+- [x] **Agent complexity ratchet — Step 1 (ADL).** In `PLUGIN/architecture/adl/code-quality.adl` add `DEFINE CONST MAX_CC_AGENT = 5` and `ASSERT(A function first added in an agent-authored commit has a cyclomatic complexity below MAX_CC_AGENT (warning first)) # [TR-Q17]`.
+- [x] **Step 2 (helper).** In `fitness.test.ts` add `agentNewFunctions(base)`: list commits since the latest semver tag whose body matches `/^Co-Authored-By: Claude/m` (`git log --format=%H%x00%B <tag>..HEAD`), take the `.ts` files under `src/` they touched, and for each function in those files (from `complexity.ts`) keep the ones whose name does not appear in the same file at the tag (`git show <tag>:<file>`). Return `{ key, cc }[]`.
+- [x] **Step 3 (test).** `[TR-Q17] new agent-authored functions stay below MAX_CC_AGENT (warning only)`: `console.warn` each one at or above 5; the assertion is `expect(Array.isArray(list)).toBe(true)`. Known-fail: feed the filter a synthetic list with one cc 7 entry and assert it is reported. Turning the warning into a failure is a later, separate decision; record it in this WP when taken.
+- [x] **Agent commit identity — Step 1.** Add `.github/workflows/commit-trailer.yml` (on `pull_request` to `main`): for every commit in the PR (`git log --format=%H%x00%an%x00%B origin/main..HEAD`), if the body mentions `Claude Code` or `Generated with` but lacks a `Co-Authored-By: Claude` line, print the SHA and fail. Human-only commits pass untouched.
+- [x] **Step 2.** Put the parsing in `PLUGIN/scripts/check-commit-trailers.mjs` (exported function `missingTrailer(commits)`), called by the workflow, and test it in `PLUGIN/src/__tests__/check-commit-trailers.test.ts`: known-pass, a body with the trailer; known-fail, a body that says `Generated with [Claude Code]` without it.
+- [x] **Step 3 — docs.** GOVERNANCE §2 "Agents" paragraph: name `[TR-Q17]` and `commit-trailer.yml`. CODEOWNERS stays out until a second maintainer joins (§2 "Not doing").
 - **Done when:** validation set green; a test PR with a trailer-less agent commit fails `commit-trailer.yml`.
 
 ## 2. Not doing (recorded tolerances)

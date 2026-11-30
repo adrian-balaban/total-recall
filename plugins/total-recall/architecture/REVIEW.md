@@ -197,7 +197,7 @@
 
 See applied/PLAN-ARCHITECTURE-AS-CODE-COMPLIANCE.md §5 for the item-by-item mapping. Summary at this baseline: items 2, 3, 4, 9 Pass with evidence; 1, 6, 7, 10 Partial with owned actions; 5 closed by WP-2 (`[TR-W9]`/`[TR-W10]`); 8 closed by WP-1 (smoke benchmark in the gate, full 20k scheduled).
 
-**2026-11-28 follow-up (PLAN-ARCHITECTURE-AS-CODE-COMPLIANCE-FOLLOWUPS.md)** applied P1 (this pass), P2 (`[TR-G1]/[TR-G2]` governance gates + `governance.adl`), P3 (`[TR-A1]/[TR-A2]` quanta), P8 (`[TR-S16]/[TR-S17]` positive dependencies) and P9 (`[TR-D14]` personal provenance vs org sync), plus the P10 advisory fixture-pairing check. Still pending (time-boxed in BACKLOG): P7 step 4 (the measured QUALITY.md refresh; the `npm run metrics` script itself is applied).
+**2026-11-28 follow-up (PLAN-ARCHITECTURE-AS-CODE-COMPLIANCE-FOLLOWUPS.md)** applied P1 (this pass), P2 (`[TR-G1]/[TR-G2]` governance gates + `governance.adl`), P3 (`[TR-A1]/[TR-A2]` quanta), P8 (`[TR-S16]/[TR-S17]` positive dependencies) and P9 (`[TR-D14]` personal provenance vs org sync), plus the P10 advisory checks (fixture pairing, `[TR-Q17]` agent complexity, commit trailers). Still pending (time-boxed in BACKLOG): P7 step 4 (the measured QUALITY.md refresh; the `npm run metrics` script itself is applied).
 
 ### §12 re-audit (2026-11-30) — drafted by LLM; `Pass` rows confirmed by the maintainer on 2026-11-30
 

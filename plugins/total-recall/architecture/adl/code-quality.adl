@@ -5,6 +5,7 @@ DEFINE CONST MAX_LINES_PER_FILE = 600
 DEFINE CONST MAX_CC = 10
 DEFINE CONST MAX_DUP_LINES = 10
 DEFINE CONST MAX_SHARED_CHANGES = 2
+DEFINE CONST MAX_CC_AGENT = 5
 DEFINE SYSTEM Total Recall AS tr
     DEFINE COMPONENT Pure Helpers AS helpers
     DEFINE COMPONENT State AS state
@@ -39,3 +40,4 @@ ASSERT(Release Tree: every tracked path that looks contributor-only (workflows, 
 ASSERT(Version Declarations: the plugin package.json, the Claude manifest, the Gemini manifest and the npx bootstrap declare one version, and sync-version.mjs names every copy) # [TR-Q14]
 ASSERT(Instructions: every test file and every TR-* ID named in CLAUDE.md, GOVERNANCE.md, REVIEW.md and ARCHITECTURE.md exists, unless the line says it is pending) # [TR-Q15]
 ASSERT(Owner Register: every production ADL file has a row in the governance register, and every row names a file that exists) # [TR-Q16]
+ASSERT(A function first added in an agent-authored commit has a cyclomatic complexity below MAX_CC_AGENT (warning first)) # [TR-Q17]

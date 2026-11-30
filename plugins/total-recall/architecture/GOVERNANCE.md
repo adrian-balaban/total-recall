@@ -40,7 +40,7 @@ One stream-aligned maintainer owns the system end to end. Per-area owners (same 
 - **Contracts (`TR-C*`)** — the compatibility owner.
 - **Benchmark (`TR-P6`, `TR-P7`, budget file)** — the performance owner.
 
-**Agents** are contributors with a bounded scope, never approvers: they may not approve their own exemptions, may not remove or weaken tests to make the build pass (`[TR-Q2]`, `[TR-Q4]`, `[TR-Q5]` enforce the mechanical part), and a generated fitness function ships only with a known-passing and a known-failing fixture that demonstrate it can both pass and fail.
+**Agents** are contributors with a bounded scope, never approvers: they may not approve their own exemptions, may not remove or weaken tests to make the build pass (`[TR-Q2]`, `[TR-Q4]`, `[TR-Q5]` enforce the mechanical part), and a generated fitness function ships only with a known-passing and a known-failing fixture that demonstrate it can both pass and fail. `[TR-Q17]` warns when a new agent-authored function reaches complexity 5 (`MAX_CC_AGENT`); a commit whose body says it was generated with Claude Code must carry a `Co-Authored-By: Claude` trailer (`commit-trailer.yml`, `scripts/check-commit-trailers.mjs`).
 
 ## 3. Dispositions for a failed assertion
 
