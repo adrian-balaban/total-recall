@@ -19,7 +19,7 @@
 | P4 | Applied 2026-11-30 (`TR-P6`/`TR-P7`, gate lowered to 2 green runs) |
 | P5 | Applied 2026-11-30 (`TR-P8`/`TR-P9`, startup budget profile and `scripts/startup-bench.ts`) |
 | P6 | Applied 2026-11-30 (`TR-C10`, `TR-C13`, `src/__tests__/fixtures/contracts/v1.0` and `v1.10`, `unwrapOrgIndex` exported) |
-| P7 | Not applied: `docs/QUALITY.md` still measures v1.7.1. Expiry 2027-03-31. Steps in §1 P7 |
+| P7 | Partial: `scripts/metrics-snapshot.ts`, `npm run metrics`, the release-notes diff and the test are applied (2026-11-30). Step 4, the measured refresh of `docs/QUALITY.md` (which still measures v1.7.1) and the first `metrics/<version>.json`, is pending. Expiry 2027-03-31 |
 | P10 | Partial: fixture pairing exists; the agent complexity ratchet and the commit-trailer check are missing. Steps in §1 P10 |
 
 **Rules for every open step** (P5, P6, P7, P10):
@@ -109,17 +109,18 @@ Facts (checked 2026-11-30): the server exposes 22 tools by default (17 core + 5 
 - **Expiry:** 2027-06-30.
 - **Done when:** validation set green; `ls PLUGIN/src/__tests__/fixtures/contracts` lists at least two versions.
 
-### P7 — Measurement refresh and trends (WP-5) — checklist §1.9, §4.15, §7, §8.7
+### P7 — Measurement refresh and trends (WP-5) — checklist §1.9, §4.15, §7, §8.7 — PARTIAL (script applied 2026-11-30; step 4 pending)
 
 Facts (checked 2026-11-30): `docs/QUALITY.md` (repo root) measures v1.7.1 at `af0c7cf`; start time, lead time, time to restore and scale still show v1.6.8. Sections: Summary, Tests and mutation, Complexity, Components (A/I/D), Quantum coupling (NDQMS), Delivery (DORA), Scale, Reproduce. Stryker mutates 19 files (`stryker.conf.json` `mutate`). No `metrics/` folder exists.
 
-- [ ] **Step 1 — metrics script.** Create `PLUGIN/scripts/metrics-snapshot.ts` that writes `metrics/<version>.json` at the repo root with: `version`, `commit`, `date`, `tests` and `coverage` (read `PLUGIN/coverage/coverage-summary.json` after `test:coverage`), `mutationScore` (read `PLUGIN/reports/mutation/mutation.json` if present, else `null`), `complexity` (top 10 from `src/__tests__/architecture/complexity.ts`), `components` (A/I/D from `components.ts`, same method as QUALITY.md "Reproduce"), `dora` (release count and mean days between semver tags from `git tag`), `startupMs` and `loadtest` (from the P5 and P4 result JSON if present, else `null`).
-- [ ] **Step 2 — diff.** Same script, flag `--diff`: load the previous `metrics/*.json` by semver order and print a Markdown table of changed fields. Advisory: exit 0 always.
-- [ ] **Step 3 — wire it.** Add `"metrics": "tsx scripts/metrics-snapshot.ts"` to `PLUGIN/package.json`. In `.github/workflows/release.yml`, after "Create tag and release", add a step that runs `npm run metrics -- --diff` and appends the output to the release notes with `gh release edit v$VERSION --notes-file -` (append, do not replace).
+- [x] **Step 1 — metrics script.** Create `PLUGIN/scripts/metrics-snapshot.ts` that writes `metrics/<version>.json` at the repo root with: `version`, `commit`, `date`, `tests` and `coverage` (read `PLUGIN/coverage/coverage-summary.json` after `test:coverage`), `mutationScore` (read `PLUGIN/reports/mutation/mutation.json` if present, else `null`), `complexity` (top 10 from `src/__tests__/architecture/complexity.ts`), `components` (A/I/D from `components.ts`, same method as QUALITY.md "Reproduce"), `dora` (release count and mean days between semver tags from `git tag`), `startupMs` and `loadtest` (from the P5 and P4 result JSON if present, else `null`).
+- [x] **Step 2 — diff.** Same script, flag `--diff`: load the previous `metrics/*.json` by semver order and print a Markdown table of changed fields. Advisory: exit 0 always.
+- [x] **Step 3 — wire it.** Add `"metrics": "tsx scripts/metrics-snapshot.ts"` to `PLUGIN/package.json`. In `.github/workflows/release.yml`, after "Create tag and release", add a step that runs `npm run metrics -- --diff` and appends the output to the release notes with `gh release edit v$VERSION --notes-file -` (append, do not replace).
 - [ ] **Step 4 — refresh by hand once.** Run `test:coverage`, `mutation`, the loadtest and `npm run metrics` on the current version; write `metrics/<version>.json`; update every figure in `docs/QUALITY.md` from it and change the header line to the new version and commit. Re-measure start time on an idle machine (the note in "Reproduce" explains why). Update README "At a glance" with the same numbers.
-- [ ] **Step 5 — test.** `PLUGIN/src/__tests__/metrics-snapshot.test.ts`: known-pass, a synthetic pair of snapshots diffs to the changed fields only; known-fail, identical snapshots give an empty diff.
-- [ ] **Step 6 — docs.** REVIEW.md: drop P7 from "Still pending"; GOVERNANCE §4 "Trend metrics" row: name `npm run metrics`.
+- [x] **Step 5 — test.** `PLUGIN/src/__tests__/metrics-snapshot.test.ts`: known-pass, a synthetic pair of snapshots diffs to the changed fields only; known-fail, identical snapshots give an empty diff.
+- [x] **Step 6 — docs.** REVIEW.md: drop P7 from "Still pending"; GOVERNANCE §4 "Trend metrics" row: name `npm run metrics`.
 - **Expiry:** 2027-03-31.
+- **Script deviations (2026-11-30):** `components` holds the production file count per component, not A/I/D (the QUALITY.md method needs the full import graph); `tests` is not recorded (coverage-summary has no test count); `mutationScore` stays `null` until Stryker also writes `mutation.json` (the `json` reporter is not enabled in `stryker.conf.json`); `coverage` needs the `json-summary` reporter, added to `vitest.config.ts`. `--diff` compares the two newest committed snapshots and prints nothing with fewer than two.
 - **Done when:** `metrics/<version>.json` is committed, `docs/QUALITY.md` names the current version, validation set green.
 
 ### P8 — Positive dependency rules (~1 h) — checklist §2.7, §9.5 — APPLIED

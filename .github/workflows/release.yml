@@ -155,6 +155,20 @@ jobs:
             --title "v$VERSION" \
             --generate-notes
 
+      # Advisory: append what changed between the two newest committed metrics snapshots
+      # (metrics/<version>.json). Nothing is appended when fewer than two exist.
+      - name: Append the metrics diff to the release notes
+        if: steps.check.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          DIFF=$(npm --prefix plugins/total-recall run --silent metrics -- --diff || true)
+          if [ -n "$DIFF" ]; then
+            { gh release view "v$VERSION" --json body --jq .body; printf '\n\n## Metrics vs the previous snapshot\n\n%s\n' "$DIFF"; } > "$RUNNER_TEMP/notes.md"
+            gh release edit "v$VERSION" --notes-file "$RUNNER_TEMP/notes.md"
+          fi
+
       # The npm package is only the install bootstrap (bin/cli.mjs, no plugin code; the
       # prepublishOnly guard fails the publish if anything else would ship). It is published
       # when the version advances, from the same validated commit, with provenance.

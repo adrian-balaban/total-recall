@@ -57,7 +57,7 @@ A newly introduced pre-code objective may temporarily live as `it.fails('[TR-…
 | Static + structural + contract + crash-safety gates (architecture tests) | every push/PR (`architecture-checks.yml`, required by `release.yml`) |
 | Smoke benchmark (budget-enforced) | every push/PR (`benchmark-smoke` job) |
 | Full 20k benchmark | weekly schedule + `workflow_dispatch`, before a release (RELEASE-SMOKE-TEST §10) |
-| Trend metrics (QUALITY.md refresh, DORA, NDQMS) | per release, or quarterly — whichever comes first (WP-5) |
+| Trend metrics (QUALITY.md refresh, DORA, NDQMS) | per release, or quarterly — whichever comes first (WP-5); `npm run metrics` writes `metrics/<version>.json`, and the release notes get the diff against the previous snapshot |
 | REVIEW.md pass | every release and at major architecture changes |
 
 ## 5. Governance boundary

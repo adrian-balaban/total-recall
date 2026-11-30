@@ -21,7 +21,8 @@
     "test:watch": "vitest",
     "test:architecture-checks": "vitest run --config vitest.katas.config.ts",
     "test:integration": "npm run build && vitest run --config vitest.integration.config.ts",
-    "mutation": "stryker run"
+    "mutation": "stryker run",
+    "metrics": "tsx scripts/metrics-snapshot.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.0.0",
