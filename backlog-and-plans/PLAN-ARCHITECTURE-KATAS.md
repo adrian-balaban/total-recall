@@ -1,8 +1,8 @@
 # Plan — Architecture Katas on the `total-recall` repo
 
-**Date:** 2026-11-25 · **Status:** ACTIVE · **Owner:** Adrian Balaban
+**Date:** 2026-11-25 · **Updated:** 2026-11-30 · **Status:** ACTIVE (K1–K11 applied; K12 partly applied, see §7) · **Owner:** Adrian Balaban
 **Source repo:** `/home/adrianb/_/in-progress/total-recall` — branch `main` @ `2ea8d53` (the plan was verified against the code at this commit)
-**Replaces:** `PLAN-ARCHITECTURE-KATAS-TOTAL-RECALL.md` from `cursuri/masterclassNealFord2026/` (deleted at the pivot; the orphan drafts `sysops-squad/` and `monitor-me/` stay as raw material, untouched).
+**Replaces:** `PLAN-ARCHITECTURE-KATAS-TOTAL-RECALL.md` from `cursuri/masterclassNealFord2026/` (deleted at the pivot; the orphan drafts `sysops-squad/` and `monitor-me/` stay as raw material, untouched). Note: `cursuri/masterclassNealFord2026/` is outside this repo and is not under git, so the deletion leaves no trace in this repo's history. Checked on disk on 2026-11-30: the old plan is gone; the two drafts are at `/home/adrianb/_/in-progress/cursuri/masterclassNealFord2026/{sysops-squad,monitor-me}/`. Each has its own `.git`, but with no commit and no remote (all content untracked), so the drafts have no history either. Their `answers.md` and `REVIEW-*.md` are empty directories, not files.
 **Reason for the pivot:** the course katas (Make the Grade, Sysops Squad, Monitor Me) become exercises on the real `total-recall` repo, not in separate repos. The repo already has a mature AaC system: 9 production ADL files in `plugins/total-recall/architecture/adl/`, the `adl-coverage.test.ts` gate (plus `adl-consistency.test.ts`, `adl-repo-rules.test.ts`, `stressor-residues.test.ts`), ArchUnitTS fitness functions (`fitness.test.ts`), the mutation gate, `capabilities.adl` + the budgeted benchmark (`scripts/loadtest.ts` + `scripts/loadtest-budget.json`), `GOVERNANCE.md`/`REVIEW.md`. The katas are no longer built separately — they run on total-recall itself, with synthetic fixtures in temporary directories and through the existing gates.
 
 > **Path convention:** paths in the tables without a prefix (`src/…`, `hooks/…`, `architecture/…`, `scripts/…`) are relative to `plugins/total-recall/`. Prefixed paths (`katas/…`, `backlog-and-plans/…`, `.github/…`) are relative to the repo root.
@@ -13,7 +13,7 @@
 
 - **3 series (4+4+3) + a final K12 — 12 katas in total (K1–K12)**, applied directly to the real repo: S1 = K1–K4, S2 = K5–K8, S3 = K9–K11, K12 = the decision finale.
 - The `TR-*` assertions in the 9 ADL files (e.g. `TR-S1`, `TR-D5`, `TR-Q3`, `TR-P2`) are already in `architecture/adl/` and are validated by `adl-coverage.test.ts` — the katas do not invent a parallel system, they exercise the existing one.
-- Each round = one session (~1–1.5 h) = branch `feat/katas-kX` + a PR through the existing gate `.github/workflows/mutation.yml`: npm audit → typecheck → build (+ version-sync check) → `test:coverage` (thresholds 95/95/90/95) → `test:integration` → Stryker ≥ 65 → `npx` launcher tests (`npm test` at the root + `test/pack-guard.mjs`); in parallel, the `benchmark-smoke` job (`LT_N=250`, budget enforced). The kata tests are **not** part of this gate: they run in the separate workflow `.github/workflows/katas.yml` (§3.6), which does not block the release (`release.yml` starts only after `mutation`).
+- Each round = one session (~1–1.5 h) = branch `feat/katas-kX` + a PR through the existing gate `.github/workflows/mutation.yml`: npm audit → typecheck → build (+ version-sync check) → `test:coverage` (thresholds 95/95/90/95) → `test:integration` → Stryker ≥ 65 → `npx` launcher tests (`npm test` at the root + `test/pack-guard.mjs`); in parallel, the `benchmark-smoke` job (`LT_N=250`, budget enforced). The kata tests are **not** part of this gate: they run in the separate workflow `.github/workflows/katas.yml` (§3.6), which does not block the release (`release.yml` starts only after `mutation`). Renamed on 2026-11-30 from `katas.yml` to `architecture-checks.yml`.
 - **Load-bearing, not wallpaper:** every new fitness function protects data integrity, privacy (`privacy-filter`), write atomicity, crash safety — nothing cosmetic.
 - **Fail = feedback, not a bug:** every failing assertion gets an explicit disposition (fix implementation / revise ADL / exemption with expiry — the format in `architecture/GOVERNANCE.md` §3).
 - **ADL sandbox until K12:** the sketches live in `plugins/total-recall/architecture/katas/**/adl/*.adl` at the repo root — outside the scan of the ADL gates (they all read only `plugins/total-recall/architecture/adl/`) and not shipped (the root npm package publishes only `bin`; the plugin is distributed from `plugins/total-recall/` through the `release` branch). Promotion is decided only at K12, on the criteria in `architecture/REVIEW.md` + checklist §1–12.
@@ -33,7 +33,7 @@ plugins/total-recall/architecture/katas/
   s3-k11-team/         (same for K1–K11; K12 has no adl/ — only the wrap-up and decisions)
 
 plugins/total-recall/src/__tests__/katas/
-  k1-*.test.ts …         (kata fitness functions — separate workflow `katas.yml`, see §3.6)
+  k1-*.test.ts …         (kata fitness functions — separate workflow `architecture-checks.yml`, see §3.6)
 ```
 
 | Series | Kata | What is exercised on total-recall | ADL reference / real file | Course pages (`AaC-2day_ex`) |
@@ -80,7 +80,7 @@ All in `/home/adrianb/_/in-progress/cursuri/masterclassNealFord2026/`. The pages
 6. **ADL sandbox until K12.**
    - The sketches live in `plugins/total-recall/architecture/katas/**/adl/*.adl`; they do not enter `plugins/total-recall/architecture/adl/` (the gate would go red there immediately), `dist/` or the npm packages.
    - Sketch IDs have the form `[K<n>-<nn>]`, never `[TR-…]`. A kata test may cite an **existing** `[TR-xx]`, but not a new one: `adl-coverage` fails on any `[TR-xx]` in a test name that has no production ASSERT.
-   - Kata tests live in `plugins/total-recall/src/__tests__/katas/` (vitest is rooted in `plugins/total-recall/`, so a test placed in `katas/` at the repo root would not run anywhere and could not resolve `archunit` from `node_modules`). They are excluded from the default suite (`vitest.config.ts`, so also from `test:coverage` in the `mutation` gate) and from Stryker (which runs only the allow-list anyway), and run through `vitest.katas.config.ts` / `npm run test:katas` / `.github/workflows/katas.yml` (triggered by changes in `katas/**`, `src/**`, `architecture/**`; `passWithNoTests` until the first kata lands). The hygiene rules `[TR-Q4]`/`[TR-Q5]` and `adl-coverage` still walk the directory, so they apply to the kata tests too.
+   - Kata tests live in `plugins/total-recall/src/__tests__/katas/` (vitest is rooted in `plugins/total-recall/`, so a test placed in `katas/` at the repo root would not run anywhere and could not resolve `archunit` from `node_modules`). They are excluded from the default suite (`vitest.config.ts`, so also from `test:coverage` in the `mutation` gate) and from Stryker (which runs only the allow-list anyway), and run through `vitest.katas.config.ts` / `npm run test:architecture-checks` / `.github/workflows/architecture-checks.yml` (triggered by changes in `katas/**`, `src/**`, `architecture/**`). The script was called `test:katas` and the workflow `katas.yml` until 2026-11-30. The hygiene rules `[TR-Q4]`/`[TR-Q5]` and `adl-coverage` still walk the directory, so they apply to the kata tests too.
 7. **ADL notation** is the one in the guide pp. 75–123: `DEFINE SYSTEM X AS id`, `ASSERT(...)`, indentation = containment. Prefer `IS DEPENDENT ON` + an explicit `HAS NO DEPENDENCY ON` over the exclusive form `IS ONLY DEPENDENT ON` (the guide, "Prefer …"). `IS DEPENDENT ON` is an existence claim: the generated check is "at least one class", not a per-class rule. Note: the production ADL writes assertions in natural language, with the ID as a trailing comment (`ASSERT(Tool Registry depends only on State and Paths) # [TR-S6]`). Sketches may use the form from the guide, but at promotion (K12) they are rewritten in the house style.
 8. **External materials stay read-only.** The folders `make-the-grade-pages-*`, `workshop2024/` and the orphan drafts (`sysops-squad/`, `monitor-me/`) in the masterclass are not modified — read only.
 
@@ -107,7 +107,7 @@ All in `/home/adrianb/_/in-progress/cursuri/masterclassNealFord2026/`. The pages
 ```bash
 npm --prefix plugins/total-recall run typecheck
 npm --prefix plugins/total-recall run test:coverage     # unit + adl-* + fitness, with the CI coverage thresholds (without katas)
-npm --prefix plugins/total-recall run test:katas        # kata fitness functions (workflow `katas.yml`)
+npm --prefix plugins/total-recall run test:architecture-checks        # kata fitness functions (workflow `architecture-checks.yml`)
 npm --prefix plugins/total-recall run test:integration  # builds and runs against the real bundle
 npm --prefix plugins/total-recall run mutation          # Stryker ≥ 65 (break), when promoting new tests
 npm test && node test/pack-guard.mjs                    # at the root: the npx launcher + the package guard
@@ -129,5 +129,29 @@ npm test && node test/pack-guard.mjs                    # at the root: the npx l
 - No mandatory CALM — it stays only an optional stretch at K12 (support was removed in 1.3.0, recorded in `docs/SPEC-DRIVEN.md`); if retried, the dependency sits in tooling/CI, not at runtime.
 
 ---
+
+## 7. Status (2026-11-30)
+
+Checked against the repo at `main` (`e6b1c67`) and PR #94. Only the items below are verified; the rest of the plan is not claimed as done.
+
+| Item | State |
+|---|---|
+| Katas K1–K11: `answers.md`, sandbox ADL in `architecture/katas/**/adl/`, kata tests in `src/__tests__/katas/`, dispositions in each `answers.md` | Applied. Merged to `main` through the `integrate/katas-and-aac` line |
+| Kata gate kept out of the default suite and the `mutation` gate (`vitest.config.ts` excludes `src/__tests__/katas/**`) | Applied |
+| Kata script and workflow names | Renamed on PR #94: `test:katas` → `test:architecture-checks`, `katas.yml` → `architecture-checks.yml` (commit `f47e956`, pushed) |
+| K12 folder: `answers.md`, no `adl/` | Applied |
+| K12 stage 1 (PR #92): ADL revisions in `contracts.adl`, `system.adl`, `architecture-style.adl`, and the comment in `capabilities.adl` | Applied (commit `015788d`) |
+| K12: tagging in `capabilities.adl` | Open. Waits for the follow-ups WP P4 |
+| K12 promotion (§5): ID allocation, tag rename `[Kn-nn]` → `[TR-xx]`, move tests next to their suites | Not done. Decisions are open in `s3-k12-final/answers.md` §3 |
+| K12 sketches and kata tests removed after promotion (§5 step 5) | Not done. Open: remove them, or keep `answers.md` as the record |
+| `architecture/REVIEW.md`: K12 decision and renewed §1–12 sign-off | Not done |
+| `s3-k12-final/answers.md` header ("PROPOSAL… nothing here changes the production ADL") | Stale. It contradicts stage 1 and must be corrected |
+| §5 validation (`test:coverage`, `test:integration`, Stryker) on this state | Not run. `test:architecture-checks` passes: 11 files, 93 tests |
+
+**Next actions, in order**
+1. Correct the stale header in `s3-k12-final/answers.md`.
+2. Decide whether the sketches and kata tests stay after promotion.
+3. Record the K12 decision in `REVIEW.md` and renew the sign-off.
+4. Run the §5 validation before any promotion.
 
 _The plan is designed to be runnable in kata sessions (~1–1.5 h/round), on the existing gates; every new fitness function must have known-pass + known-fail + an explicit disposition._

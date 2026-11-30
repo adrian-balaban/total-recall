@@ -1,8 +1,8 @@
 # K12 — Final: dispositions and the promotion plan
 
-**Status: PROPOSAL for the maintainer. Nothing here changes the production ADL, a test, a workflow or an ID.** The plan (§1, §5) says promotion is decided in `architecture/REVIEW.md` on the evidence of K1–K11; this file is that evidence, in one table, plus a staged way to act on it. Every "promote" below is a recommendation, and every ID is a reservation, not an allocation.
+**Status: partly applied (updated 2026-11-30).** This file started as a proposal that changed no production ADL, test, workflow or ID. Stage 1 (§3 step 1; commit `015788d`, PR #92) has since revised `contracts.adl`, `system.adl` and `architecture-style.adl`, fixed the comment in `capabilities.adl`, and flipped the kata pins for K3-01, K7-01, K8-02 and K9-02. The rest is still a proposal for the maintainer: no `TR-*` ID is allocated, no test is moved, and the `capabilities.adl` tagging waits for P4. The plan (§1, §5) says promotion is decided in `architecture/REVIEW.md` on the evidence of K1–K11; this file is that evidence, in one table, plus a staged way to act on it. Every "promote" below is a recommendation, and every ID is a reservation, not an allocation.
 
-**Evidence.** K1–K11 are PRs #73, #75–#84 (K1 is #73, K2 #75, K3 #76, K4 #77, K5 #78, K6 #79, K7 #80, K8 #81, K9 #82, K10 #83, K11 #84). Each carries its sketch, kata tests, `answers.md` and a stored decision memory. The sketches live in those PRs, so the table below cites them by ID, not by link.
+**Evidence.** K1–K11 are PRs #73, #75–#84 (K1 is #73, K2 #75, K3 #76, K4 #77, K5 #78, K6 #79, K7 #80, K8 #81, K9 #82, K10 #83, K11 #84). Each carries its sketch, kata tests, `answers.md` and a stored decision memory. All 11 PRs are closed and merged into `main`, so the sketches and kata tests are on `main` now. The table below cites them by ID, not by link.
 
 ## 1. The 26 sketch assertions
 
@@ -71,9 +71,9 @@ Open points the maintainer should settle, because they are judgement, not eviden
 
 ## 4. What this file does not do
 
-- It does not allocate IDs, edit any `.adl` file, move a test, or change a workflow.
+- It does not allocate IDs, move a test, or change a workflow. The stage 1 ADL revisions in §3 step 1 are the only `.adl` edits, and they are already on `main`.
 - It does not decide: every row is a recommendation.
-- It does not assert that the 11 open PRs are merged. Until they are, the sketches live only in their branches.
+- It does not claim that the K1–K11 PRs are still open: #73 and #75–#84 are closed and merged, so the sketches are on `main`.
 
 ## 5. Dogfood
 
