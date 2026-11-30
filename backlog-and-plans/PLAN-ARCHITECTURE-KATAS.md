@@ -151,6 +151,8 @@ Checked against the repo on 2026-11-30. Only the items below are verified; the r
 | §8.5 K6-02 (six of seven paths) | Applied 2026-11-30: six failure paths now have behavioural tests in `sync-org-memory.e2e.test.ts` (usage, unset orgRepo, escapes vault, missing file, failed branch switch, org+personal). **NUL-byte path is not tested**: Node rejects a NUL in argv, so the guard is unreachable through the CLI, and it is not a separately exported function. Pinned list in the K6 test reduced to that one mode. Verified: e2e 23/23 |
 | §8.5 side fix | The org-sync e2e branch test pins `orgBranch` in config, because without it the script targets the current branch and never attempts the switch |
 | CI fix (run 46502211429, commit `d758db0`) | Stryker job failed because `server.integration` expected one system (`tr`). The 11 kata sketches declare `trk<n>` systems in the same folder, so the test now accepts `tr` plus `trk<n>` systems |
+| §8.6 K9-01 / P4 | **Not applied, gate not met.** Needs ≥3 green scheduled `mutation` runs; as of 2026-11-30 there are 2 (`gh run list --event schedule`) |
+| §8.7 §12 re-audit | Applied 2026-11-30 as a DRAFT in `architecture/REVIEW.md` ("§12 re-audit"): 10 rows, 8 `Pass` and 2 `Partial` (items 1 and 6, both waiting on P4). `Pass` rows await maintainer confirmation |
 | §8.1 Stryker | Applied 2026-11-30: exit 0, mutation score 85.83% (break 65) |
 | K12 sketches and kata tests after promotion (§5 step 5) | Decided 2026-11-30: keep them as the record |
 | `architecture/REVIEW.md`: K12 decision and sign-off | Applied 2026-11-30. The §12 gate was not re-audited |

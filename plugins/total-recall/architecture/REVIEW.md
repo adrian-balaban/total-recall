@@ -199,6 +199,23 @@ See applied/PLAN-ARCHITECTURE-AS-CODE-COMPLIANCE.md §5 for the item-by-item map
 
 **2026-11-28 follow-up (PLAN-ARCHITECTURE-AS-CODE-COMPLIANCE-FOLLOWUPS.md)** applied P1 (this pass), P2 (`[TR-G1]/[TR-G2]` governance gates + `governance.adl`), P3 (`[TR-A1]/[TR-A2]` quanta), P8 (`[TR-S16]/[TR-S17]` positive dependencies) and P9 (`[TR-D14]` personal provenance vs org sync), plus the P10 advisory fixture-pairing check. Still pending (time-boxed in BACKLOG): P4 `[TR-P6]/[TR-P7]` (gated on ≥3 green `benchmark-full` runs), P5 `[TR-P8]/[TR-P9]` (capability budgets), P6 `[TR-C10]` + contract churn + version fixtures, P7 (QUALITY.md v1.10.0 refresh).
 
+### §12 re-audit (2026-11-30) — DRAFT by LLM, `Pass` rows await maintainer confirmation
+
+| # | Item | Status | Evidence (exists today) | Action |
+| --- | --- | --- | --- | --- |
+| 1 | Business capabilities have measurable targets | Partial | `capabilities.adl` TR-P1..P3 (rerank, session cap, access flush); the 1000 writes/s and p95 < 150 ms targets are not yet tagged because the budget is provisional | Close with P4 (WP P4, gated on 3 green scheduled runs; only 2 exist as of 2026-11-30) |
+| 2 | Repository and deployment structure match intent | Pass | `structure.adl` (18 assertions, incl. TR-S10, TR-S12, TR-S13); `release.yml` publishes only a green SHA | Maintainer confirm |
+| 3 | Forbidden dependencies and cycles checked | Pass | `structure.adl` TR-S10, TR-S13 (Vault Walk has no dependency on State/Vectors/Persistence); ArchUnitTS in `fitness.test.ts` | Maintainer confirm |
+| 4 | Data ownership and sensitive-data access enforced | Pass | `data-governance.adl` TR-D1 (org writes only to Org Vault), TR-D2, TR-D3 (privacy filter before push), TR-D15/D16 (writer inventory, privacy import) | Maintainer confirm |
+| 5 | Critical data survives downstream crashes; reconciliation proves it | Pass | `workflows.adl` TR-W1 (atomic index writes), TR-W2 (single shutdown), TR-W4 (counters survive rebuild), TR-W10 (queue drain reconciliation), TR-D17 (failed supersede archive is recorded) | Maintainer confirm |
+| 6 | Sync dependencies do not invalidate scale or availability targets | Partial | `system.adl` edge labels (`# edge: sync/async`) are enforced; the scale claim depends on item 1 | Close with item 1 |
+| 7 | Distributed workflows and contracts have ownership and failure handling | Pass | `workflows.adl` saga (TR-W11 failure sites), `contracts.adl` (TR-C11, TR-C12 installer names and org-index contract), K6-02 failure paths tested (6 of 7) | Document the untested NUL-byte path as a known limit (plan §8.5); no code path reaches it from the CLI |
+| 8 | The hardest load-bearing fitness function runs automatically | Pass | `mutation.yml` benchmark-smoke (every push) and benchmark-full (weekly); `architecture-checks.yml` on every architecture change | Maintainer confirm |
+| 9 | Agent-generated changes stay within declared boundaries | Pass | `architecture-checks.yml` gates every change to `architecture/**` and `src/__tests__/architecture/**`; `release.yml` requires it green; `index_architecture`/`validate_architecture` expose the same rules to agents | Maintainer confirm |
+| 10 | Every failure has a disposition | Pass | `governance.adl` TR-G1 (no expired DEFERRED entry), TR-G2 (no stale it.fails); `REVIEW.md` K12 decision lists every held or rejected sketch | Maintainer confirm |
+
+Open items from this audit: item 1 and item 6 stay `Partial` until P4 closes (BACKLOG-tracked). Item 7 has one untested failure path (NUL byte), which is not reachable through the CLI.
+
 ## K12 decision (2026-11-30)
 
 Source: `architecture/katas/s3-k12-final/answers.md` §1, the 26 sketch assertions from K1–K11. Recorded here as the maintainer's decision. Promotion status (2026-11-30): 15 of the 16 `(a)` items are promoted: `TR-S18`, `TR-Q12`–`TR-Q16`, `TR-C11`, `TR-C12`, `TR-D15`, `TR-D16`, `TR-W11`, `TR-R9`, `TR-R10`, `TR-E2`, `TR-E3`. Each sketch line is marked as promoted and its kata test carries the new `TR-*` tag. The 16th, `K9-01` (`TR-P6`/`TR-P7`) is pending: it is gated on 3 green weekly benchmark runs (WP P4).
