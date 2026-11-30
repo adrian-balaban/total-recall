@@ -38,7 +38,7 @@ Ordered by value ÷ effort. **Expiry** is the date after which the item counts a
 
 - **Trigger:** ≥ 2 green weekly `benchmark-full` runs on the same runner image (`mutation.yml`, Mon 03:00) (lowered from 3 to 2 on 2026-11-30, maintainer decision). Met on 2026-11-30 (runs of 2026-11-23 and 2026-11-30).
 - [x] Recalibrate `scripts/loadtest-budget.json` on the CI runner and drop the "provisional" status.
-- [x] Tag the two ASSERTs in `capabilities.adl` as `[TR-P6]` (≥ 1000 writes/s flat to 20k) and `[TR-P7]` (recall p95 < 150 ms). The architecture test carrying both IDs is the promoted K9-01 check in `k9-fitness-first.test.ts` (ADL targets equal the enforced budget); the benchmark jobs enforce the numbers.
+- [x] Tag the two ASSERTs in `capabilities.adl` as `[TR-P6]` (≥ 1000 writes/s flat to 20k) and `[TR-P7]` (recall p95 < 150 ms). Two architecture tests carry both IDs: `capability-benchmark.test.ts` runs `loadtest.ts` at smoke scale (`LT_N=250`, TF-IDF via `LT_NO_VECTORS=1`) against the budget, with a known-fail on an impossible budget; the promoted K9-01 check in `k9-fitness-first.test.ts` keeps the ADL targets equal to the budget.
 - [x] Remove "TR-P6/P7 pending" from GOVERNANCE §2.
 - [x] Kata K9-01 (moved here when `applied/PLAN-ARCHITECTURE-KATAS.md` closed on 2026-11-30): in `src/__tests__/architecture/k9-fitness-first.test.ts` rename `[K9-01]` to the new IDs; in `architecture/adl/fitness-first-kata.adl` replace the K9-01 line with `# K9-01 promoted as TR-P6/TR-P7 on <date>`; in `architecture/REVIEW.md` mark K9-01 promoted and set §12 re-audit items 1 and 6 to `Pass`.
 - [x] `RELEASE-SMOKE-TEST.md` §10: replace the interim "run locally and record" item with a checkbox against the latest scheduled run.

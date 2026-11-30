@@ -203,7 +203,7 @@ See applied/PLAN-ARCHITECTURE-AS-CODE-COMPLIANCE.md §5 for the item-by-item map
 
 | # | Item | Status | Evidence (exists today) | Action |
 | --- | --- | --- | --- | --- |
-| 1 | Business capabilities have measurable targets | Pass | `capabilities.adl` TR-P1..P5, plus TR-P6 (≥1000 writes/s flat to 20k) and TR-P7 (recall p95 < 150 ms), tagged 2026-11-30 (P4); budget calibrated on the CI runner from 2 green scheduled runs (gate lowered from 3 to 2, maintainer decision) | Confirmed by the maintainer (2026-11-30) |
+| 1 | Business capabilities have measurable targets | Pass | `capabilities.adl` TR-P1..P5, plus TR-P6 (≥1000 writes/s flat to 20k) and TR-P7 (recall p95 < 150 ms), tagged 2026-11-30 (P4), enforced at smoke scale by `capability-benchmark.test.ts` and at 20k by `benchmark-full`; budget calibrated on the CI runner from 2 green scheduled runs (gate lowered from 3 to 2, maintainer decision) | Confirmed by the maintainer (2026-11-30) |
 | 2 | Repository and deployment structure match intent | Pass | `structure.adl` (18 assertions, incl. TR-S10, TR-S12, TR-S13); `release.yml` publishes only a green SHA | Confirmed by the maintainer (2026-11-30) |
 | 3 | Forbidden dependencies and cycles checked | Pass | `structure.adl` TR-S10, TR-S13 (Vault Walk has no dependency on State/Vectors/Persistence); ArchUnitTS in `fitness.test.ts` | Confirmed by the maintainer (2026-11-30) |
 | 4 | Data ownership and sensitive-data access enforced | Pass | `data-governance.adl` TR-D1 (org writes only to Org Vault), TR-D2, TR-D3 (privacy filter before push), TR-D15/D16 (writer inventory, privacy import) | Confirmed by the maintainer (2026-11-30) |

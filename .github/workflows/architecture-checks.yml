@@ -17,6 +17,8 @@ on:
       - 'plugins/total-recall/src/**'
       - 'plugins/total-recall/architecture/**'
       - 'plugins/total-recall/vitest.katas.config.ts'
+      - 'plugins/total-recall/scripts/loadtest.ts'
+      - 'plugins/total-recall/scripts/loadtest-budget.json'
       - 'plugins/total-recall/package.json'
       - '.github/workflows/architecture-checks.yml'
   pull_request:
@@ -27,6 +29,8 @@ on:
       - 'plugins/total-recall/src/**'
       - 'plugins/total-recall/architecture/**'
       - 'plugins/total-recall/vitest.katas.config.ts'
+      - 'plugins/total-recall/scripts/loadtest.ts'
+      - 'plugins/total-recall/scripts/loadtest-budget.json'
       - 'plugins/total-recall/package.json'
       - '.github/workflows/architecture-checks.yml'
   workflow_dispatch:
