@@ -4,6 +4,8 @@ DESCRIPTION Bounded work per tool call, and every tool call observed
 NAMESPACE TrCapabilitiesNS
 DEFINE CONST MAX_RERANK_KEYS = 200
 DEFINE CONST MAX_SESSIONS_PER_MEMORY = 50
+DEFINE CONST MAX_INDEX_ENTRIES = 300
+DEFINE CONST MAX_STARTUP_MS = 500
 DEFINE SYSTEM Total Recall AS tr
     DEFINE COMPONENT Persistence AS persistence
     DEFINE COMPONENT Tool Registry AS registry
@@ -22,3 +24,5 @@ ASSERT(PreCompact extraction failures are reported at the next SessionStart) # [
 # (smoke on every push, full 20k weekly). Tagged on 2026-11-30 after the budget was calibrated on the CI runner (P4).
 ASSERT(store_memory sustains at least 1000 writes per second, flat up to 20000 memories) # [TR-P6]
 ASSERT(recall_memory p95 stays under 150 ms at 20000 memories) # [TR-P7]
+ASSERT(The SessionStart index lists at most MAX_INDEX_ENTRIES memories by default) # [TR-P8]
+ASSERT(The MCP server answers list_tools within MAX_STARTUP_MS of process start) # [TR-P9]

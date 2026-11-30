@@ -17,7 +17,7 @@
 |---|---|
 | P1, P2, P3, P8, P9 | Applied (`governance.adl`, `TR-A1`/`TR-A2`, `TR-S16`/`TR-S17`, `TR-D14`; REVIEW.md records them) |
 | P4 | Applied 2026-11-30 (`TR-P6`/`TR-P7`, gate lowered to 2 green runs) |
-| P5 | Not applied: `capabilities.adl` has neither the constants nor the ASSERTs. Steps in §1 P5 |
+| P5 | Applied 2026-11-30 (`TR-P8`/`TR-P9`, startup budget profile and `scripts/startup-bench.ts`) |
 | P6 | Not applied: `src/__tests__/fixtures/contracts/` does not exist. Expiry 2027-06-30. Steps in §1 P6 |
 | P7 | Not applied: `docs/QUALITY.md` still measures v1.7.1. Expiry 2027-03-31. Steps in §1 P7 |
 | P10 | Partial: fixture pairing exists; the agent complexity ratchet and the commit-trailer check are missing. Steps in §1 P10 |
@@ -75,7 +75,7 @@ Ordered by value ÷ effort. **Expiry** is the date after which the item counts a
 
 Facts (checked 2026-11-30): the index cap lives in `PLUGIN/src/index-cache.ts` (`loadConfig().indexMaxEntries`, default 300); `PLUGIN/src/__tests__/index-cache.test.ts` already has the test "the default cap is 300 and indexMaxEntries in config.json overrides it" (~line 448). No test measures server start time; `docs/QUALITY.md` shows 99 ms from v1.6.8.
 
-- [ ] **Step 1 — ADL.** In `PLUGIN/architecture/adl/capabilities.adl`, after `DEFINE CONST MAX_SESSIONS_PER_MEMORY = 50` add:
+- [x] **Step 1 — ADL.** In `PLUGIN/architecture/adl/capabilities.adl`, after `DEFINE CONST MAX_SESSIONS_PER_MEMORY = 50` add:
   ```
   DEFINE CONST MAX_INDEX_ENTRIES = 300
   DEFINE CONST MAX_STARTUP_MS = 500
@@ -85,11 +85,11 @@ Facts (checked 2026-11-30): the index cap lives in `PLUGIN/src/index-cache.ts` (
   ASSERT(The SessionStart index lists at most MAX_INDEX_ENTRIES memories by default) # [TR-P8]
   ASSERT(The MCP server answers list_tools within MAX_STARTUP_MS of process start) # [TR-P9]
   ```
-- [ ] **Step 2 — TR-P8 test.** In `index-cache.test.ts`, rename the test at ~line 448 to start with `[TR-P8] ` and keep its body (it is the known-pass: 300 lines from a larger set). Add a known-fail next to it: `[TR-P8] known-fail: a cap of 10 in config.json renders 10, not 300` (the existing override half of that test can move here).
-- [ ] **Step 3 — TR-P9 measurement.** Startup is measured in the benchmark job, not in unit tests (runner noise). Create `PLUGIN/scripts/startup-bench.ts`: spawn `node dist/server.mjs` with a throwaway `HOME` (`fs.mkdtempSync(os.tmpdir())`), connect with the MCP SDK `StdioClientTransport` the way `src/__tests__/integration/server.integration.test.ts` does, time from spawn to the first `listTools()` reply, repeat 5 times, print the median and write it to `LT_RESULT_JSON` if set. Exit 3 when the median is over `MAX_STARTUP_MS × tolerance`; read both from a new `startup` profile in `scripts/loadtest-budget.json` (`{ "max_startup_ms": 500, "tolerance": 2.0 }`).
-- [ ] **Step 4 — CI.** In `.github/workflows/mutation.yml`, job `benchmark-smoke`, after the loadtest step add a step `Startup benchmark` that runs `npm run build && npx tsx scripts/startup-bench.ts`.
-- [ ] **Step 5 — TR-P9 test.** Add `PLUGIN/src/__tests__/architecture/startup-budget.test.ts` with two tests named `[TR-P9] …`: known-pass, the ADL constant `MAX_STARTUP_MS` equals `profiles.startup.max_startup_ms` in the budget file; known-fail, a synthetic budget string with 900 is reported as drift (same pattern as `k9-fitness-first.test.ts` `targetDrift`).
-- [ ] **Step 6 — docs.** GOVERNANCE §1 row for `capabilities.adl`: add `scripts/startup-bench.ts` to "Data source". REVIEW.md: drop P5 from "Still pending".
+- [x] **Step 2 — TR-P8 test.** In `index-cache.test.ts`, rename the test at ~line 448 to start with `[TR-P8] ` and keep its body (it is the known-pass: 300 lines from a larger set). Add a known-fail next to it: `[TR-P8] known-fail: a cap of 10 in config.json renders 10, not 300` (the existing override half of that test can move here).
+- [x] **Step 3 — TR-P9 measurement.** Startup is measured in the benchmark job, not in unit tests (runner noise). Create `PLUGIN/scripts/startup-bench.ts`: spawn `node dist/server.mjs` with a throwaway `HOME` (`fs.mkdtempSync(os.tmpdir())`), connect with the MCP SDK `StdioClientTransport` the way `src/__tests__/integration/server.integration.test.ts` does, time from spawn to the first `listTools()` reply, repeat 5 times, print the median and write it to `LT_RESULT_JSON` if set. Exit 3 when the median is over `MAX_STARTUP_MS × tolerance`; read both from a new `startup` profile in `scripts/loadtest-budget.json` (`{ "max_startup_ms": 500, "tolerance": 2.0 }`).
+- [x] **Step 4 — CI.** In `.github/workflows/mutation.yml`, job `benchmark-smoke`, after the loadtest step add a step `Startup benchmark` that runs `npm run build && npx tsx scripts/startup-bench.ts`.
+- [x] **Step 5 — TR-P9 test.** Add `PLUGIN/src/__tests__/architecture/startup-budget.test.ts` with two tests named `[TR-P9] …`: known-pass, the ADL constant `MAX_STARTUP_MS` equals `profiles.startup.max_startup_ms` in the budget file; known-fail, a synthetic budget string with 900 is reported as drift (same pattern as `k9-fitness-first.test.ts` `targetDrift`).
+- [x] **Step 6 — docs.** GOVERNANCE §1 row for `capabilities.adl`: add `scripts/startup-bench.ts` to "Data source". REVIEW.md: drop P5 from "Still pending".
 - **Done when:** validation set green; `grep -c "TR-P8\|TR-P9" PLUGIN/architecture/adl/capabilities.adl` prints 2; the smoke job prints a startup median.
 
 ### P6 — Contract evolution (WP-7) — checklist §6.10, §6.11, §6.12

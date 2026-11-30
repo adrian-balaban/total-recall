@@ -445,9 +445,13 @@ describe('renderIndexCache: size cap (indexMaxEntries)', () => {
     expect(renderIndexCache(many, 0).split('\n').filter((l) => l.startsWith('- '))).toHaveLength(450);
   });
 
-  it('the default cap is 300 and indexMaxEntries in config.json overrides it', () => {
+  it('[TR-P8] the default cap is 300 memories', () => {
     const many = Array.from({ length: 320 }, (_, i) => mk(i));
     expect(renderIndexCache(many).split('\n').filter((l) => l.startsWith('- '))).toHaveLength(300);
+  });
+
+  it('[TR-P8] known-fail: a cap of 10 in config.json renders 10, not 300', () => {
+    const many = Array.from({ length: 320 }, (_, i) => mk(i));
     fs.mkdirSync(path.join(process.env.HOME!, '.total-recall'), { recursive: true });
     fs.writeFileSync(path.join(process.env.HOME!, '.total-recall', 'config.json'), JSON.stringify({ indexMaxEntries: 10 }));
     try {

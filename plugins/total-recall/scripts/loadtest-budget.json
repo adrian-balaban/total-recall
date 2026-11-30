@@ -17,6 +17,10 @@
       "min_store_writes_per_sec": 1000,
       "max_recall_p95_ms": 150,
       "tolerance": 1.3
+    },
+    "startup": {
+      "max_startup_ms": 500,
+      "tolerance": 2.0
     }
   }
 }
