@@ -1,6 +1,6 @@
 # K7 — Quanta and coupling (course pp. 40–43)
 
-Sketch: [adl/quanta-kata.adl](adl/quanta-kata.adl) · Fitness functions: [k7-quanta-coupling.test.ts](../../plugins/total-recall/src/__tests__/katas/k7-quanta-coupling.test.ts) · Sketch IDs `[K7-01]`, `[K7-02]` (not `TR-*`; promotion is decided at K12).
+Sketch: [quanta-kata.adl](../../adl/quanta-kata.adl) · Fitness functions: [k7-quanta-coupling.test.ts](../../../src/__tests__/architecture/k7-quanta-coupling.test.ts) · Sketch IDs `[K7-01]`, `[K7-02]` (the K12 decision for each, promoted to a `TR-*` ID or not, is in [REVIEW.md](../../REVIEW.md)).
 
 **Scenario recap.** Count the architecture quanta and list every static coupling point that binds them; apply a broker to break the coupling; write the static-coupling ADL; then reason about dynamic coupling (concurrency, entanglement), write capability ADL, and a communication ADL that chooses sync or async per link and an assertion that keeps agents to it. (Course model: `masterclassNealFord2026/make-the-grade-pages-40-41` and `-42-43`, outside this repo.)
 

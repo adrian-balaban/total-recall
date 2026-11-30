@@ -205,7 +205,7 @@ Componente terțe:
   - `Xenova/paraphrase-multilingual-MiniLM-L12-v2` (implicit): conversia Xenova nu declară o licență proprie; modelul original `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` este Apache-2.0.
   - `Xenova/all-MiniLM-L6-v2` (varianta doar în engleză): Apache-2.0.
 
-Contribuțiile necesită un Contributor License Agreement semnat; vezi [CONTRIBUTING.md](CONTRIBUTING.md).
+Contribuțiile vor necesita un Contributor License Agreement semnat, pus în funcțiune înainte de acceptarea primului pull request extern; vezi [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Mai mult (în engleză)
 

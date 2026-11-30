@@ -18,8 +18,8 @@ this page is not evidence of absence.
 
 | # | Title | Severity | Needs | Status |
 |---|---|---|---|---|
-| [V1](#v1--redos-in-the-privacy-filters-email-regex) | ReDoS in the privacy filter's email regex | Medium | A long memory body | **Fixed** (unreleased) |
-| [V2](#v2--org-index-framing-can-be-escaped-from-a-memory-title) | Org index framing can be escaped from a memory title | Medium | Org-repo push access | **Fixed** (unreleased) |
+| [V1](#v1--redos-in-the-privacy-filters-email-regex) | ReDoS in the privacy filter's email regex | Medium | A long memory body | **Fixed** in 1.10.0 |
+| [V2](#v2--org-index-framing-can-be-escaped-from-a-memory-title) | Org index framing can be escaped from a memory title | Medium | Org-repo push access | **Fixed** in 1.10.0 |
 | [V3](#v3--labelled-secrets-under-16-characters-pass-the-filter) | Labelled secrets under 16 characters pass the filter | Low | An `org`-tagged memory | Known, documented |
 | [V4](#v4--automatic-capture-stores-attacker-text-without-review) | Automatic capture stores attacker text without review | Medium | Text the session reads | Partly mitigated |
 | [V5](#v5--org-push-access-is-the-only-real-access-control) | Org push access is the only real access control | Medium (by design) | Org-repo push access | By design, documented |
@@ -33,7 +33,7 @@ There is no CVSS scoring and no CVE has been requested for any of these.
 
 ## V1 — ReDoS in the privacy filter's email regex
 
-**Severity:** Medium · **Status:** **Fixed** (unreleased; anchored local part) · **Component:** `src/privacy-filter.ts` (`EMAIL_RE`)
+**Severity:** Medium · **Status:** **Fixed** in 1.10.0 (anchored local part) · **Component:** `src/privacy-filter.ts` (`EMAIL_RE`)
 
 `EMAIL_RE` is applied with `exec` in a loop over the whole memory text. Its local-part
 and host character classes overlap, so on input that *looks* like it is heading toward
@@ -102,7 +102,7 @@ mask the next one.
 
 ## V2 — Org index framing can be escaped from a memory title
 
-**Severity:** Medium · **Status:** **Fixed** (unreleased; `defuseOrgTags`) · **Component:** `hooks/scripts/frame-org-index.mjs`, `src/host-context.ts`
+**Severity:** Medium · **Status:** **Fixed** in 1.10.0 (`defuseOrgTags`) · **Component:** `hooks/scripts/frame-org-index.mjs`, `src/host-context.ts`
 
 Since 1.4.0 org entries in the injected index are wrapped in a delimited block to mark
 them as data, not instructions ([SECURITY.md](SECURITY.md), threat model T1):
@@ -185,7 +185,7 @@ names, client and project names, business facts, and obfuscated emails
 
 **Severity:** Medium · **Status:** Partly mitigated · **Component:** `hooks/scripts/extract-and-store-memories.sh`, `store-learning.mjs`
 
-At PreCompact a nested `claude -p` reads the last 1 MiB of the transcript — including
+At PreCompact, and again at session end, a nested `claude -p` reads the last 1 MiB of the transcript — including
 web pages and tool output, all untrusted — and stores what it judges worth keeping,
 with no review step. A stored memory then reaches **later sessions in every project**.
 
@@ -202,7 +202,8 @@ confirmed those guards hold:
 - An existing file is never overwritten.
 
 **What remains.** A planted *memory* is still possible and persists indefinitely, and
-**capture cannot be switched off**. This is the top item on the project's own fix list.
+**the PreCompact capture cannot be switched off** (the session-end one can, with
+`TR_SESSION_END_EXTRACT=0`). This is the top item on the project's own fix list.
 
 **Mitigation today:** ask for *"list my recent memories"* periodically and delete what
 you did not intend to keep.
@@ -262,7 +263,7 @@ Restricting it to the project directory by default is on the project's fix list.
 
 In the maintainer's order of value:
 
-1. Let users switch automatic capture off (V4).
+1. Let users switch the PreCompact capture off too (V4).
 2. ~~Escape the framing delimiter in index titles and tags (V2)~~ — **done**, see V2.
 3. ~~Bound the text handed to the privacy filter, or de-ambiguate `EMAIL_RE` (V1)~~ — **done**, see V1.
 4. Signed commits and a build-provenance attestation for `dist/` (V6).

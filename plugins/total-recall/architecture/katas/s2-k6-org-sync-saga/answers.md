@@ -1,6 +1,6 @@
 # K6 — Org-sync as a saga: failure modes (course pp. 44–45)
 
-Sketch: [adl/saga-kata.adl](adl/saga-kata.adl) · Fitness functions: [k6-org-sync-saga.test.ts](../../plugins/total-recall/src/__tests__/katas/k6-org-sync-saga.test.ts) · Sketch IDs `[K6-01]`, `[K6-02]` (not `TR-*`; promotion is decided at K12).
+Sketch: [saga-kata.adl](../../adl/saga-kata.adl) · Fitness functions: [k6-org-sync-saga.test.ts](../../../src/__tests__/architecture/k6-org-sync-saga.test.ts) · Sketch IDs `[K6-01]`, `[K6-02]` (the K12 decision for each, promoted to a `TR-*` ID or not, is in [REVIEW.md](../../REVIEW.md)).
 
 **Scenario recap.** The Close Test saga needs a communication style, coordination and consistency chosen against the requirements; a teammate wants atomic consistency with choreography; the saga ADL and a contract ADL are written; agents regenerate the service, so guardrails must pass first. (Course model: `masterclassNealFord2026/make-the-grade-pages-44-45/answers.md`, outside this repo.)
 

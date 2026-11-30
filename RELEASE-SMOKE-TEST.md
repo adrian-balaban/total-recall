@@ -1,13 +1,14 @@
 # Post-release smoke test — total-recall
 
 Manual checklist to run after `claude plugin update total-recall@my-claude-plugins` picks up a
-new version. CI (`mutation.yml`) already proves the code is correct in
-isolation; this catches packaging/runtime regressions that no unit test can
+new version. CI (`mutation.yml` and `architecture-checks.yml`) already proves the code is
+correct in isolation; this catches packaging/runtime regressions that no unit test can
 see — a missing `.mcp.json` server, a stale plugin cache, a broken native
 binding — because those only surface in a real installed plugin, in a real
 Claude Code session, talking to the real filesystem.
 
 Run this after every release, not just hardening ones.
+
 ---
 
 ## 0. Before updating
@@ -94,7 +95,7 @@ Run this after every release, not just hardening ones.
   - marketplace already installed + `--local` → stop with the switch-channel command; `--force` → proceeds, installing both side by side (1.9.1 prints no warning for this; the reverse direction stops the same way)
   - without `claude`: exits 0, vaults + index created, no MCP registered unless `--vscode`/`--gemini` was passed
   - documented uninstall (both with and without `claude`) leaves `claude plugin list` clean / no orphaned VS Code `mcp.json` entry, and memories untouched
-- [ ] (2.0.0) Licence: `package.json` and `plugins/total-recall/package.json` declare `AGPL-3.0-or-later`, and `LICENSE` is the GNU AGPL v3 text (not MIT). The npm page shows the same licence
+- [ ] (2.0.0) Licence: `package.json`, `plugins/total-recall/package.json` and the installed plugin's `.claude-plugin/plugin.json` declare `AGPL-3.0-or-later`, and `LICENSE` is the GNU AGPL v3 text (not MIT). The npm page of `@adrian-balaban/total-recall` shows the same licence, and the `v2.0.0` release notes say that earlier versions remain MIT
 - [ ] (2.0.0) The `release` branch `plugins/total-recall/package.json` is at version 2.0.0; `architecture-checks` (`.github/workflows/architecture-checks.yml`) is green on the release SHA, since it gates the release
 - [ ] (2.0.0) The architecture katas and ADL files live under `plugins/total-recall/architecture/` (also on `release`); `tools/list` still shows 22 tools
 

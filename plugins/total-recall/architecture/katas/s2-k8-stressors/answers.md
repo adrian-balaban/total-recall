@@ -1,6 +1,6 @@
 # K8 — Stressor × component (course pp. 66–67)
 
-Sketch: [adl/stressors-kata.adl](adl/stressors-kata.adl) · Fitness functions: [k8-stressors.test.ts](../../plugins/total-recall/src/__tests__/katas/k8-stressors.test.ts) · Sketch IDs `[K8-01]`, `[K8-02]` (not `TR-*`; promotion is decided at K12).
+Sketch: [stressors-kata.adl](../../adl/stressors-kata.adl) · Fitness functions: [k8-stressors.test.ts](../../../src/__tests__/architecture/k8-stressors.test.ts) · Sketch IDs `[K8-01]`, `[K8-02]` (the K12 decision for each, promoted to a `TR-*` ID or not, is in [REVIEW.md](../../REVIEW.md)).
 
 **Scenario recap.** List the stressors the architecture must survive, map each to the components it hits, and write each residue as an assertion so the next change (or agent) cannot simplify it away. (Course model: `masterclassNealFord2026/make-the-grade-pages-66-67`, outside this repo; these pages sit in the course's S3 block.)
 

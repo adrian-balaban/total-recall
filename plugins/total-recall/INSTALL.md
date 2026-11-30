@@ -6,7 +6,7 @@ One plugin for Claude Code, Gemini/Antigravity, VS Code (GitHub Copilot agent mo
 
 - **Node.js v18+** on PATH
 - `git`
-- `claude` CLI — for Claude Code: MCP registration and automatic capture before compaction (skipped with a warning if absent). Optional for Gemini/Antigravity, where it is used only for automatic capture. The Claude Code VS Code extension ships its own `claude` binary under its extension directory, which is not on `PATH`; if `install.sh` reports the CLI as missing on such a machine, MCP registration is the only step skipped — the plugin and its hooks still load.
+- `claude` CLI — for Claude Code: MCP registration and automatic capture before compaction and at session end (skipped with a warning if absent). Optional for Gemini/Antigravity, where it is used only for automatic capture. The Claude Code VS Code extension ships its own `claude` binary under its extension directory, which is not on `PATH`; if `install.sh` reports the CLI as missing on such a machine, MCP registration is the only step skipped — the plugin and its hooks still load.
 - `gh` CLI authenticated — **only** for a shared org vault on GitHub (other hosts need git credentials that work without a prompt)
 - `agy` CLI — **required** for Gemini/Antigravity (`--gemini` installs the extension with it)
 - **Git Bash** — **only** on Windows, to run `install.sh` (see [Windows](#-windows))

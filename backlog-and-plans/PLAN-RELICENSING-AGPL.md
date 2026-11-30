@@ -46,7 +46,7 @@ Nothing changes in the repo until all of these are ticked.
 
 All changes go into a single PR, so the switch has one clear point in history.
 
-> Status 2026-11-30: the Phase 2 file changes are applied in the working tree and **not committed**. Still open: the `gmail.ro` identity check (Phase 1), the CLA document and the CLA Assistant setup on GitHub (the link in `CONTRIBUTING.md` is a placeholder), the GNU license-recommendations re-read, and all of Phase 3.
+> Status 2026-11-30: Phases 1 and 2 are committed on `relicense/agpl-2-0` (PR #94) and the `gmail.ro` identity is confirmed. Still open: the CLA document and the CLA Assistant setup (Phase 2b, deferred until before the first external PR), the GNU license-recommendations re-read, and all of Phase 3.
 
 | File | Change |
 |---|---|

@@ -49,7 +49,7 @@ ADL is the notation from Neal Ford's masterclass [How to Teach Your Agents About
 
 ## This repository's own ADL
 
-Total Recall describes itself in nine ADL files under [plugins/total-recall/architecture/adl/](../plugins/total-recall/architecture/adl/), each assertion enforced by a tagged test (ArchUnitTS for the dependency rules). The repository's own gate, `adl-coverage.test.ts`, is stricter than the shipped `validate_architecture`: it counts an ID only in a test name (an `it(…)` call), and it also fails when a test name carries an ID that no assertion defines.
+Total Recall describes itself in ten ADL files under [plugins/total-recall/architecture/adl/](../plugins/total-recall/architecture/adl/), each assertion enforced by a tagged test (ArchUnitTS for the dependency rules). The repository's own gate, `adl-coverage.test.ts`, is stricter than the shipped `validate_architecture`: it counts an ID only in a test name (an `it(…)` call), and it also fails when a test name carries an ID that no assertion defines.
 
 | File | What it governs |
 |---|---|
@@ -60,13 +60,16 @@ Total Recall describes itself in nine ADL files under [plugins/total-recall/arch
 | [contracts.adl](../plugins/total-recall/architecture/adl/contracts.adl) | Contracts at the boundaries: strict where one release controls both ends, tolerant where it does not (`[TR-C*]`) |
 | [capabilities.adl](../plugins/total-recall/architecture/adl/capabilities.adl) | Bounded work per tool call, and every tool call observed (`[TR-P*]`) |
 | [code-quality.adl](../plugins/total-recall/architecture/adl/code-quality.adl) | Complexity, file size, duplication, mutation gate (`[TR-Q*]`) |
-| [system.adl](../plugins/total-recall/architecture/adl/system.adl) | The runtime landscape: who talks to whom |
-| [architecture-style.adl](../plugins/total-recall/architecture/adl/architecture-style.adl) | The architecture style, the capabilities it favours, and the stressors it must survive |
+| [system.adl](../plugins/total-recall/architecture/adl/system.adl) | The runtime landscape: who talks to whom, and the architecture quanta (`[TR-A*]`) |
+| [architecture-style.adl](../plugins/total-recall/architecture/adl/architecture-style.adl) | The architecture style, the capabilities it favours, and the stressors it must survive (`[TR-E*]`) |
+| [governance.adl](../plugins/total-recall/architecture/adl/governance.adl) | Deferred work does not outlive its expiry date, and an `it.fails` rule does not outlive a release (`[TR-G*]`) |
+
+The same folder also holds eleven `*-kata.adl` sketches from the architecture katas. They are kept as the record of how the rules above were found; each kept rule was promoted into one of the ten files with a `TR-*` ID.
 
 ### Adding a module or rule here
 
 - **A new source file** must belong to exactly one component: add it to the matching pattern in [components.ts](../plugins/total-recall/src/__tests__/architecture/components.ts), or the partition rule `[TR-S12]` fails.
-- **A new rule** is an `ASSERT(…)` in the ADL file it belongs to, tagged with the next free ID of that file's prefix (`TR-S` structure, `TR-D` data governance, `TR-R` runtime safety, `TR-W` workflows, `TR-C` contracts, `TR-P` capabilities, `TR-Q` code quality).
+- **A new rule** is an `ASSERT(…)` in the ADL file it belongs to, tagged with the next free ID of that file's prefix (`TR-S` structure, `TR-D` data governance, `TR-R` runtime safety, `TR-W` workflows, `TR-C` contracts, `TR-P` capabilities, `TR-Q` code quality, `TR-A` quanta in `system.adl`, `TR-E` architecture style, `TR-G` governance).
 - **Its test** carries the ID in its name, `it('[TR-S15] …')`. A rule the code does not meet yet can start as `it.fails('[TR-…] …')` and be switched to `it` once the code complies.
 - **A generated fitness function** ships only together with a known-passing and a known-failing fixture that demonstrate the test can both pass and fail — a checker that has never failed cannot be trusted (see `architecture/GOVERNANCE.md`).
 - **A new runtime edge** in `system.adl` carries a `# edge: sync` or `# edge: async` comment on the line directly above its `DEFINE COMMUNICATION` (enforced by `adl-consistency.test.ts`); the stressor/residue list in `architecture-style.adl` is machine-checked by `[TR-E1]`.

@@ -127,7 +127,7 @@ This is an MCP server that exposes 22 tools: 17 for persistent memory management
 - `PostToolUse` (store/update/delete): sync to org vault if tagged `org` (skipped for org keys when `orgSync` is `server`; the server then runs the same script)
 - `PostToolUse` (`Write|Edit|MultiEdit`): `architecture-change.sh` asks for a reindex + change memory when an `.adl` file is edited
 - `PreCompact`: the nested `claude -p` is sandboxed since 1.8.0 (`--tools ""`, `--strict-mcp-config`, no slash commands, no session persistence); never re-add tools because the transcript is untrusted. It reads `transcript_path` from stdin JSON, extracts 0–3 learnings, appends one capped line to `~/.total-recall/.extract.log` per run, and `store-learning.mjs` writes non-overwriting `.md` files directly to the personal vault.
-- `SessionEnd`: `session-end.sh` logs the session, SIGTERMs the MCP child to flush pending embedding writes, auto-commits the personal vault if it is a git repo (H1 durability; see gotcha), and emits `{"continue":true}` — NOT a `hookSpecificOutput.additionalContext` envelope (SessionEnd rejects that shape as "Invalid input", unlike SessionStart)
+- `SessionEnd`: `session-end.sh` logs the session, starts the same extractor as PreCompact detached (skipped under `TR_EXTRACT_RUNNING=1` or `TR_SESSION_END_EXTRACT=0`), SIGTERMs the MCP child to flush pending embedding writes, auto-commits the personal vault if it is a git repo (H1 durability; see gotcha), and emits `{"continue":true}` — NOT a `hookSpecificOutput.additionalContext` envelope (SessionEnd rejects that shape as "Invalid input", unlike SessionStart)
 
 ## 🧪 Toolchain
 
@@ -158,7 +158,7 @@ Every stored memory must include a `## Executive Summary` section (answers WHY i
 - `EXCLUDED_DIRS` in `src/paths.ts` skips `projects`, `templates`, `.obsidian`, etc. during vault scan
 - `category` is derived from the first subdirectory under the vault root; files at vault root get category `knowledge`
 - `slugify` (vault-scan.ts) collapses an empty or all-punctuation title to `''`, then falls back to the literal slug `'untitled'` (`slug || 'untitled'`) — without it an empty title would produce `knowledge/.md` with the path-shaped key `knowledge/`. Pinned by `slugify` tests in `vault-scan.test.ts`; never drop the `|| 'untitled'` fallback
-- `journal` entries are auto-appended on `store_memory` only (personal memories only — org stores are skipped); `update_memory` and `delete_memory` do NOT write journal entries; never store to `journal` manually
+- `journal` entries are auto-appended on `store_memory`, `update_memory` and `delete_memory`, for personal memories only (org writes are skipped, `[TR-D13]`); never store to `journal` manually
 - `since`/`before` date filters in `recall_memory` / `search_index` / `get_timeline` silently exclude memories with a missing `updated` field (by design); `list_memories` has no date filter
 - `rebuild_index` preserves `accessCount`/`lastAccessed` — safe to run anytime
 - Native-binding self-heal — a plugin update can leave `better-sqlite3` source-only. On first binding failure, `getDb` runs one in-process `npm rebuild` and retries. Never judge success from npm's exit code; the recorded error must say the binding is still missing and suggest a manual rebuild. If no plugin-local dependency is present, degrade silently. Pinned by `vectorStore` tests.

@@ -4,7 +4,7 @@ Thanks for your interest. total-recall is licensed under **AGPL-3.0-or-later** f
 
 ## Contributor License Agreement (required)
 
-Pull requests cannot be merged until the author has signed the Contributor License Agreement (CLA). [CLA Assistant](https://github.com/cla-assistant/cla-assistant) checks the signature on every pull request. You sign once per GitHub account.
+Pull requests will be merged only after the author has signed the Contributor License Agreement (CLA). The CLA and its [CLA Assistant](https://github.com/cla-assistant/cla-assistant) check are being set up and will be in place before the first external pull request is accepted; you will sign once per GitHub account.
 
 By signing, you agree that your contribution is distributed under AGPL-3.0-or-later, and you grant the maintainer (Adrian Balaban) the right to **relicense your contribution under any license**, including proprietary and commercial licenses. A right to use the contribution is not enough: the grant must allow relicensing. This is what allows a commercial license to be offered later without asking every contributor.
 

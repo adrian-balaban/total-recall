@@ -205,7 +205,7 @@ Third-party components:
   - `Xenova/paraphrase-multilingual-MiniLM-L12-v2` (default): the Xenova conversion declares no license of its own; the upstream model `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` is Apache-2.0.
   - `Xenova/all-MiniLM-L6-v2` (English-only option): Apache-2.0.
 
-Contributions require a signed Contributor License Agreement; see [CONTRIBUTING.md](CONTRIBUTING.md).
+Contributions will require a signed Contributor License Agreement, set up before the first external pull request is accepted; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## More
 

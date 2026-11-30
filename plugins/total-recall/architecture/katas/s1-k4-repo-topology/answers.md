@@ -1,6 +1,6 @@
 # K4 — Repo topology and shared code (course pp. 26–27)
 
-Sketch: [adl/repo-topology-kata.adl](adl/repo-topology-kata.adl) · Fitness functions: [k4-repo-topology.test.ts](../../plugins/total-recall/src/__tests__/katas/k4-repo-topology.test.ts) · Sketch IDs `[K4-01]`, `[K4-02]` (not `TR-*`; promotion is decided at K12).
+Sketch: [repo-topology-kata.adl](../../adl/repo-topology-kata.adl) · Fitness functions: [k4-repo-topology.test.ts](../../../src/__tests__/architecture/k4-repo-topology.test.ts) · Sketch IDs `[K4-01]`, `[K4-02]` (the K12 decision for each, promoted to a `TR-*` ID or not, is in [REVIEW.md](../../REVIEW.md)).
 
 **Scenario recap.** A mono-repo has services with an allow-list of dependencies, and an agent adds three forbidden ones. Explicit rules (name each forbidden pair) catch one, implicit rules (deny by default plus an inventory) catch all three. Then the team moves to repo-per-service and must decide what to share and what to duplicate. (Course model: `masterclassNealFord2026/make-the-grade-pages-26-27/answers.md`, outside this repo.)
 

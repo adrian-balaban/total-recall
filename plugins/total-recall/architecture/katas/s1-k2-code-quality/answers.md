@@ -1,6 +1,6 @@
 # K2 — Quality of agent-generated code (course pp. 28–29)
 
-Sketch: [adl/code-quality-kata.adl](adl/code-quality-kata.adl) · Fitness functions: [k2-code-quality.test.ts](../../plugins/total-recall/src/__tests__/katas/k2-code-quality.test.ts) · Sketch IDs `[K2-01]`..`[K2-03]` (not `TR-*`; promotion is decided at K12).
+Sketch: [code-quality-kata.adl](../../adl/code-quality-kata.adl) · Fitness functions: [k2-code-quality.test.ts](../../../src/__tests__/architecture/k2-code-quality.test.ts) · Sketch IDs `[K2-01]`..`[K2-03]` (the K12 decision for each, promoted to a `TR-*` ID or not, is in [REVIEW.md](../../REVIEW.md)).
 
 **Scenario recap.** An agent generates Auto Grading; functional tests pass. CI reports Na/Nc/Ca/Ce per component. Is the code any good, and how would the build know? (Course model: `masterclassNealFord2026/make-the-grade-pages-28-29/answers.md`, outside this repo; `grade()` has complexity 15, AutoGrading is in the zone of pain with D = 0.857.)
 

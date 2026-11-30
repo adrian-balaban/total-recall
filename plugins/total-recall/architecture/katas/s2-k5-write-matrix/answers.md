@@ -1,6 +1,6 @@
 # K5 — The write matrix and privacy (course pp. 33–38)
 
-Sketch: [adl/write-matrix-kata.adl](adl/write-matrix-kata.adl) · Fitness functions: [k5-write-matrix.test.ts](../../plugins/total-recall/src/__tests__/katas/k5-write-matrix.test.ts) · Sketch IDs `[K5-01]`, `[K5-02]` (not `TR-*`; promotion is decided at K12).
+Sketch: [write-matrix-kata.adl](../../adl/write-matrix-kata.adl) · Fitness functions: [k5-write-matrix.test.ts](../../../src/__tests__/architecture/k5-write-matrix.test.ts) · Sketch IDs `[K5-01]`, `[K5-02]` (the K12 decision for each, promoted to a `TR-*` ID or not, is in [REVIEW.md](../../REVIEW.md)).
 
 **Scenario recap.** Make the Grade picks a database topology (monolithic, domain, dedicated) and writes access assertions: which services may touch which databases, where the answer keys live, and why access is an assertion and not a nested `DEFINE DATABASE`. (Course model: `masterclassNealFord2026/make-the-grade-pages-33-34`, `-35-36`, `-37-38`, outside this repo.)
 

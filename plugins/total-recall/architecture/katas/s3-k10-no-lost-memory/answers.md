@@ -1,6 +1,6 @@
 # K10 — "No memory may be lost" (course pp. 35–36, no-lost-answer reconciliation)
 
-Sketch: [adl/no-lost-memory-kata.adl](adl/no-lost-memory-kata.adl) · Fitness functions: [k10-no-lost-memory.test.ts](../../plugins/total-recall/src/__tests__/katas/k10-no-lost-memory.test.ts) · Sketch IDs `[K10-01]`..`[K10-03]` (not `TR-*`; promotion is decided at K12).
+Sketch: [no-lost-memory-kata.adl](../../adl/no-lost-memory-kata.adl) · Fitness functions: [k10-no-lost-memory.test.ts](../../../src/__tests__/architecture/k10-no-lost-memory.test.ts) · Sketch IDs `[K10-01]`..`[K10-03]` (the K12 decision for each, promoted to a `TR-*` ID or not, is in [REVIEW.md](../../REVIEW.md)).
 
 **Scenario recap.** Prove that no answer was lost between receipt and grading; say what happens when the consumer crashes right after taking a message off the queue. (Course model: `masterclassNealFord2026/make-the-grade-pages-35-36`, outside this repo; these pages sit in the course's S2 block.)
 

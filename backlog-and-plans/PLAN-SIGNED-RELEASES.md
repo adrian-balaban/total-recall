@@ -2,7 +2,7 @@
 
 **Status:** proposed · **Date:** 2026-11-03 · **Branch:** `main`
 **Goal:** let a consumer verify who produced what they install, and replace the README's "releases are **not signed**" caveat with a claim that is true and checkable.
-**Out of scope:** changing the distribution channel (plugin code only through the marketplace, no zip). The one exception, the npx bootstrap launcher, shipped in 1.7.0 ([PLAN-NPX-INSTALL-BOOTSTRAP.md](PLAN-NPX-INSTALL-BOOTSTRAP.md)); its npm tarball holds no plugin code.
+**Out of scope:** changing the distribution channel (plugin code only through the marketplace, no zip). The one exception, the npx bootstrap launcher, shipped in 1.7.0 (its plan was removed after it shipped, commit `7f12721`); its npm tarball holds no plugin code.
 
 ## §1 Current state (facts from the repo)
 
