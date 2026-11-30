@@ -33,7 +33,7 @@ model can still be influenced by text it reads.
 
 ## Automatic capture is a lasting injection path
 
-At PreCompact (and session end, where the host has it), a nested `claude -p` run reads the end of the session, including web pages and tool output, and stores what it judges worth keeping, without review. Since 1.8.0 that run is sandboxed: no tools, no MCP servers, no skills and no saved session, so planted text cannot make it run commands or read files. It still runs with your OS account and model-provider login, and planted text can become a stored memory that reaches later sessions in every project. Capture cannot be switched off yet. Check what was stored with "list my recent memories", and delete what you do not want.
+At PreCompact (and session end, where the host has it), a nested `claude -p` run reads the end of the session, including web pages and tool output, and stores what it judges worth keeping, without review. Since 1.8.0 that run is sandboxed: no tools, no MCP servers, no skills and no saved session, so planted text cannot make it run commands or read files. It still runs with your OS account and model-provider login, and planted text can become a stored memory that reaches later sessions in every project. The session-end run can be switched off with `TR_SESSION_END_EXTRACT=0`; the PreCompact run cannot yet. Check what was stored with "list my recent memories", and delete what you do not want.
 
 ## Other data flows
 

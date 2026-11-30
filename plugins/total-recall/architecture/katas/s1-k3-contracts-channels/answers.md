@@ -1,6 +1,6 @@
 # K3 — Install channels and strict/permissive contracts (course pp. 30–31)
 
-Sketch: [adl/contracts-kata.adl](adl/contracts-kata.adl) · Fitness functions: [k3-contracts.test.ts](../../plugins/total-recall/src/__tests__/katas/k3-contracts.test.ts) · Sketch IDs `[K3-01]`, `[K3-02]` (not `TR-*`; promotion is decided at K12).
+Sketch: [contracts-kata.adl](../../adl/contracts-kata.adl) · Fitness functions: [k3-contracts.test.ts](../../../src/__tests__/architecture/k3-contracts.test.ts) · Sketch IDs `[K3-01]`, `[K3-02]` (the K12 decision for each, promoted to a `TR-*` ID or not, is in [REVIEW.md](../../REVIEW.md)).
 
 **Scenario recap.** A new question type must reach two clients with different release speeds: a web UI the team deploys any time and a tablet app that ships through an app store, with old versions staying in the field. Feature toggle or branch? Which contracts are strict, which permissive? How many versions may the endpoint support? What recipe did the agent's rewritten tests find? (Course model: `masterclassNealFord2026/make-the-grade-pages-30-31/answers.md`, outside this repo.)
 

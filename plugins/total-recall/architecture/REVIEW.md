@@ -1,7 +1,7 @@
 # Review record — Architecture as Code checklist
 
 **Repository:** `total-recall` · **Baseline:** `main` @ `307c288` (2026-11-28 follow-up — PLAN-ARCHITECTURE-AS-CODE-COMPLIANCE-FOLLOWUPS.md) · **Owner:** Adrian Balaban (maintainer)
-**Checklist:** `/home/adrianb/_/in-progress/cursuri/masterclassNealFord2026/ARCHITECTURE_AS_CODE_CHECKLIST.md`
+**Checklist:** `ARCHITECTURE_AS_CODE_CHECKLIST.md` from Neal Ford's masterclass *How to Teach Your Agents About Architecture* (Codecamp Iași, October 2026; course material, not published here)
 **Method:** static inspection plus the repository's own gates at the baseline commit. Refresh at every release and at major architecture changes.
 **Status legend:** Pass · Fail · Partial (a Fail with an action) · N/A (reason + reevaluation trigger, see the N/A register in applied/PLAN-ARCHITECTURE-AS-CODE-COMPLIANCE.md §2).
 **Dispositions & exemptions:** `architecture/GOVERNANCE.md`; deferred work lives in `backlog-and-plans/BACKLOG.md` (DEFERRED + Expiry). Actions reference the work packages (WP-0…WP-7) of `backlog-and-plans/applied/PLAN-ARCHITECTURE-AS-CODE-COMPLIANCE.md`.

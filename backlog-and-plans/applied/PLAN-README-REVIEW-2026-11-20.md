@@ -1,9 +1,10 @@
 # Plan: README review fixes (`README.md` + `README-ro.md`)
 
+- **Status:** APPLIED (confirmed by the maintainer on 2026-11-30)
 - **Date:** 2026-11-20
 - **Base:** `main` @ `1bcf15a`
 - **Plugin version:** 1.10.0
-- **Related:** [PLAN-README-PERSONA-OPTIMIZATION.md](PLAN-README-PERSONA-OPTIMIZATION.md), the repo's persona-review process (rounds 1–3b applied, round 4 not yet run)
+- **Related:** [PLAN-README-PERSONA-OPTIMIZATION.md](../PLAN-README-PERSONA-OPTIMIZATION.md), the repo's persona-review process (rounds 1–3b applied, round 4 not yet run)
 
 ## Sources
 

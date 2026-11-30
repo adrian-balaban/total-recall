@@ -1,6 +1,6 @@
 # K1 — Entity Trap vs the real structure (course pp. 21–24)
 
-Sketch: [adl/structure-kata.adl](adl/structure-kata.adl) · Fitness functions: [k1-structure.test.ts](../../plugins/total-recall/src/__tests__/katas/k1-structure.test.ts) · Sketch IDs `[K1-01]`, `[K1-02]` (not `TR-*`; promotion is decided at K12).
+Sketch: [structure-kata.adl](../../adl/structure-kata.adl) · Fitness functions: [k1-structure.test.ts](../../../src/__tests__/architecture/k1-structure.test.ts) · Sketch IDs `[K1-01]`, `[K1-02]` (the K12 decision for each, promoted to a `TR-*` ID or not, is in [REVIEW.md](../../REVIEW.md)).
 
 **Scenario recap.** An agent generates a system from requirements into an "entity" directory structure (one folder per noun) and every functional test passes. Does it implement the logical architecture? The course then shows a rule written with strings that match nothing: it passes while checking zero classes.
 
@@ -8,11 +8,11 @@ Sketch: [adl/structure-kata.adl](adl/structure-kata.adl) · Fitness functions: [
 
 | Course question | Answer for total-recall | Evidence |
 |---|---|---|
-| p.21: is the structure an Entity Trap? | No. The partition is by capability (helpers, state, paths, walk, index cache, persistence, search, vectors, registry, tools, server, spec), not by noun. The shared singletons are confined to `state.ts`. | `structure.adl` (`TR-S1..S15`); `TR-S9`, `TR-S15` ([state.test.ts](../../plugins/total-recall/src/__tests__/state.test.ts)) |
-| pp.21–22: write the domains ADL | The production `structure.adl` already is that ADL. Nothing to add. | [structure.adl](../../plugins/total-recall/architecture/adl/structure.adl) |
+| p.21: is the structure an Entity Trap? | No. The partition is by capability (helpers, state, paths, walk, index cache, persistence, search, vectors, registry, tools, server, spec), not by noun. The shared singletons are confined to `state.ts`. | `structure.adl` (`TR-S1..S15`); `TR-S9`, `TR-S15` ([state.test.ts](../../../src/__tests__/state.test.ts)) |
+| pp.21–22: write the domains ADL | The production `structure.adl` already is that ADL. Nothing to add. | [structure.adl](../../../architecture/adl/structure.adl) |
 | p.23: services + a shared library | Three standalone bundles (`frontmatter`, `privacy-filter`, `build-index-cache`) import only enumerated leaves. | `TR-S1`, `TR-S13`, `TR-S14` |
 | Task 2: why did the rule pass while checking nothing? | Vacuity. `IS DEPENDENT ON` is an existence claim; a per-class reading is the wrong rule and fails on correct code. We have the same risk in reverse (below). | `[K1-01]`, `[K1-02]` |
-| Task 3: an agent adds a `retake` directory | A file outside every file-set is caught by `TR-S12`. | `TR-S12` ([fitness.test.ts](../../plugins/total-recall/src/__tests__/architecture/fitness.test.ts)) |
+| Task 3: an agent adds a `retake` directory | A file outside every file-set is caught by `TR-S12`. | `TR-S12` ([fitness.test.ts](../../../src/__tests__/architecture/fitness.test.ts)) |
 | Task 4: where do the checks run? | The authoritative gate is `mutation.yml`; kata checks run in the non-gating `katas.yml`; `validate_architecture` is the local dogfood check. | `GOVERNANCE.md` §5 |
 
 ## What the sketch adds

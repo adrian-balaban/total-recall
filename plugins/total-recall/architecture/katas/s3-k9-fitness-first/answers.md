@@ -1,6 +1,6 @@
 # K9 — Fitness functions before architecture claims (course pp. 52–53, 64–65)
 
-Sketch: [adl/fitness-first-kata.adl](adl/fitness-first-kata.adl) · Fitness functions: [k9-fitness-first.test.ts](../../plugins/total-recall/src/__tests__/katas/k9-fitness-first.test.ts) · Sketch IDs `[K9-01]`..`[K9-03]` (not `TR-*`; promotion is decided at K12).
+Sketch: [fitness-first-kata.adl](../../adl/fitness-first-kata.adl) · Fitness functions: [k9-fitness-first.test.ts](../../../src/__tests__/architecture/k9-fitness-first.test.ts) · Sketch IDs `[K9-01]`..`[K9-03]` (the K12 decision for each, promoted to a `TR-*` ID or not, is in [REVIEW.md](../../REVIEW.md)).
 
 **Scenario recap.** A capability or an architecture claim is only as good as the fitness function that measures it. Define the fitness function first, then the capability; decide what the checks run against; and say plainly what is not measured. (Course model: `masterclassNealFord2026/make-the-grade-pages-52-53` and `-64-65`, outside this repo.)
 

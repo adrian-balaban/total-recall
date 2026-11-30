@@ -1,6 +1,6 @@
 # K11 — The human + agent team (course pp. 47–50, 69–74)
 
-Sketch: [adl/team-kata.adl](adl/team-kata.adl) · Fitness functions: [k11-team.test.ts](../../plugins/total-recall/src/__tests__/katas/k11-team.test.ts) · Sketch IDs `[K11-01]`..`[K11-03]` (not `TR-*`; promotion is decided at K12).
+Sketch: [team-kata.adl](../../adl/team-kata.adl) · Fitness functions: [k11-team.test.ts](../../../src/__tests__/architecture/k11-team.test.ts) · Sketch IDs `[K11-01]`..`[K11-03]` (the K12 decision for each, promoted to a `TR-*` ID or not, is in [REVIEW.md](../../REVIEW.md)).
 
 **Scenario recap.** Team topologies and governance for a group of humans and agents: who owns what, what an agent may and may not do, how decisions are recorded, and which checks cannot be made deterministic. (Course model: `masterclassNealFord2026/make-the-grade-pages-47-48`, `-49-50`, `-69-70`, `-71-72`, `-73-74`, outside this repo.)
 

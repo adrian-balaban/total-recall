@@ -1,13 +1,14 @@
 # Post-release smoke test — total-recall
 
 Manual checklist to run after `claude plugin update total-recall@my-claude-plugins` picks up a
-new version. CI (`mutation.yml`) already proves the code is correct in
-isolation; this catches packaging/runtime regressions that no unit test can
+new version. CI (`mutation.yml` and `architecture-checks.yml`) already proves the code is
+correct in isolation; this catches packaging/runtime regressions that no unit test can
 see — a missing `.mcp.json` server, a stale plugin cache, a broken native
 binding — because those only surface in a real installed plugin, in a real
 Claude Code session, talking to the real filesystem.
 
 Run this after every release, not just hardening ones.
+
 ---
 
 ## 0. Before updating
@@ -84,6 +85,7 @@ Run this after every release, not just hardening ones.
 - [ ] (host matrix) VS Code with Copilot and a Claude model, and Visual Studio: install per INSTALL.md, then `get_stats` and a store/recall round trip. **Not run: no client available.** Record the result here when someone does
 - [ ] (1.8.0) With more memories than `indexMaxEntries` (set it to 3 to try): the SessionStart index lists 3 memories, the first line shows the real total, the last line says how many are not listed, and `search_index` finds one of them
 - [ ] (1.8.0) After a PreCompact, `~/.total-recall/.extract.log` ends with `outcome=wrote` or `outcome=nothing`, not `cli-error` (the nested `claude -p` now runs with `--tools ""`)
+- [ ] (2.0.0) The installed plugin's `LICENSE` is the AGPL-3.0 text, and `.claude-plugin/plugin.json` and `package.json` say `"license": "AGPL-3.0-or-later"`; the npm page of `@adrian-balaban/total-recall` shows AGPL-3.0-or-later; the `v2.0.0` release notes say that earlier versions remain MIT
 - [ ] (npm) The npm page of `@adrian-balaban/total-recall` shows the current release version with a provenance badge (published by `release.yml` through Trusted Publishing); `npm pack --dry-run @adrian-balaban/total-recall` lists only the launcher, `package.json`, README and LICENSE
 - [ ] (npx) `npx -y @adrian-balaban/total-recall --help` prints the usage; on a clean sandboxed `HOME` (with `claude` installed) `npx -y @adrian-balaban/total-recall -y` adds the marketplace, installs the plugin, runs `install.sh`, and a new session shows the memory index
 - [ ] (local-install channel, `HOME=$(mktemp -d)`, a clean clone with no `node_modules`/`dist`) See [PLAN-LOCAL-INSTALL-FINAL.md § Step 9](backlog-and-plans/applied/PLAN-LOCAL-INSTALL-FINAL.md#step-9--end-to-end-smoke) for the full checklist. Short form:
