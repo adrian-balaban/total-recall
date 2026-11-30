@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Adrian Balaban
 // K6 — org-sync as a saga: failure modes (course pp. 44–45, saga: compensation per step).
-// Sketch: plugins/total-recall/architecture/katas/s2-k6-org-sync-saga/adl/saga-kata.adl. Fitness functions for [TR-W11], [K6-02];
+// Sketch: plugins/total-recall/architecture/adl/saga-kata.adl. Fitness functions for [TR-W11], [TR-W12];
 // each has a known-pass and a known-fail. Fixtures are synthetic strings.
 import { describe, it, expect } from 'vitest';
 import * as fs from 'fs';
@@ -64,7 +64,7 @@ describe('[TR-W11] every saga failure site has a declared compensation', () => {
   });
 });
 
-// ---- [K6-02] every failure mode is exercised by a test ---------------------------------------------
+// ---- [TR-W12] every failure mode is exercised by a test ---------------------------------------------
 function untested(testsText: string): string[] {
   return Object.entries(MATRIX).filter(([, m]) => !m.tested.test(testsText)).map(([k]) => k);
 }
@@ -74,23 +74,17 @@ function testsOf(base: string): string {
     .map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
 }
 
-describe('[K6-02] every saga failure mode is exercised by a test', () => {
-  it('[K6-02] known-pass: a test text that names every mode leaves nothing untested', () => {
+describe('[TR-W12] every saga failure mode is exercised by a test', () => {
+  it('[TR-W12] known-pass: a test text that names every mode leaves nothing untested', () => {
     const all = Object.values(MATRIX).map(m => m.tested.source.replace(/\\/g, '')).join(' ');
     expect(untested('Usage: orgRepo is not set Rejecting suspicious org key reserved-key Org key escapes vault file not found Cannot switch refuses to --delete both org and personal blocks (does not push) refuses to rewrite a corrupt org index forward-incompatible org index guardTreeWipe')).toEqual([]);
     expect(all.length).toBeGreaterThan(0);
   });
-  it('[K6-02] known-fail: an empty test text leaves every mode untested', () => {
+  it('[TR-W12] known-fail: an empty test text leaves every mode untested', () => {
     expect(untested('').length).toBe(Object.keys(MATRIX).length);
   });
-  it('[K6-02] on the real tests: the untested failure modes are the finding, pinned', () => {
-    const found = untested(testsOf(PLUGIN));
-    // Disposition (answers.md): add behavioural tests, or exempt with an expiry. When one is added, remove it here.
-    // 2026-11-30: six of the seven paths now have behavioural tests (sync-org-memory.e2e.test.ts).
-    // The NUL-byte guard stays untested: Node rejects a NUL in argv, so it cannot be reached
-    // through the CLI, and the guard is not a separately exported function (BACKLOG).
-    expect(found).toEqual([
-      'Rejecting suspicious org key:',
-    ]);
+  it('[TR-W12] on the real tests: every failure mode is exercised', () => {
+    // The NUL-byte guard is unreachable through the CLI (Node rejects a NUL in argv), so it is tested directly.
+    expect(untested(testsOf(PLUGIN))).toEqual([]);
   });
 });

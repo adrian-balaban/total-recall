@@ -21,7 +21,7 @@ DEFINE SYSTEM Total Recall K6 Sandbox AS trk6
 # A compensation nobody exercises is a claim, not a property. Existing TR-W5, TR-W6, TR-W9 and
 # TR-W10 cover push failure, corrupt index, wipe and drain. The audit finds the failure modes that
 # no test reaches (answers.md), pinned as a finding until each gets a test or an expiring exemption.
-ASSERT(Saga Tests: every declared failure mode is exercised by a test that names it) # [K6-02]
+# K6-02 promoted as TR-W12 on 2026-11-30; the assertion now lives in workflows.adl.
 
 # Not re-asserted, answered with existing evidence (answers.md): push failure keeps the job
 # (TR-W5), corrupt index and wipe abort without touching the vault (TR-W6), drain retries and

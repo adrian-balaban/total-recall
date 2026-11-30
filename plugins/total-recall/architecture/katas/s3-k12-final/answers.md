@@ -22,7 +22,7 @@ Dispositions use the plan's three outcomes: **(a)** promote into `architecture/a
 | K5-01 | each artifact is written only by its declared writers | pass | **(a)** promote; overlaps `TR-D14` (personal provenance vs org sync), fold the shared part | TR-D15 |
 | K5-02 | every `git push` site knows the privacy filter | pass | **(a)** promote (sharpens `TR-D3`) | TR-D16 |
 | K6-01 | every saga failure site has a declared compensation | pass | **(a)** promote | TR-W11 |
-| K6-02 | every failure mode is exercised by a test | **7 untested** | hold until the pinned list is empty (backlog entry) | — |
+| K6-02 | every failure mode is exercised by a test | **7 untested** → 0 on 2026-11-30 | held, then promoted once the pinned list was empty | TR-W12 |
 | K7-01 | every dynamic cross-quantum coupling is declared | **gap: hooks → server** | ~~Revise ADL~~ **done:** `marker-and-signal` edge declared; then **(a)** | TR-R9 |
 | K7-02 | every edge to an external is async | pass | **(a)** promote | TR-R10 |
 | K8-01 | every file in the stressor matrix exists | pass | **(a)** promote | TR-E2 |

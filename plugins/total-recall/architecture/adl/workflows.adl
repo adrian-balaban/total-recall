@@ -41,3 +41,4 @@ ASSERT(After the sync queue drains, every local org key exists on the remote exa
 # A crash between the two writes must lose index state, never memory content
 ASSERT(A memory's .md file is written before its index entry) # [TR-W3]
 ASSERT(Saga Failure Sites: every failure message in sync-org-memory.mjs has a declared compensation (block, keep, record or skip), and no declared row is stale) # [TR-W11]
+ASSERT(Saga Tests: every declared failure mode in sync-org-memory.mjs is exercised by a test that names it) # [TR-W12]

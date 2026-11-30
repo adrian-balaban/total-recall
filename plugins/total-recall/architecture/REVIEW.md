@@ -209,21 +209,21 @@ See applied/PLAN-ARCHITECTURE-AS-CODE-COMPLIANCE.md §5 for the item-by-item map
 | 4 | Data ownership and sensitive-data access enforced | Pass | `data-governance.adl` TR-D1 (org writes only to Org Vault), TR-D2, TR-D3 (privacy filter before push), TR-D15/D16 (writer inventory, privacy import) | Maintainer confirm |
 | 5 | Critical data survives downstream crashes; reconciliation proves it | Pass | `workflows.adl` TR-W1 (atomic index writes), TR-W2 (single shutdown), TR-W4 (counters survive rebuild), TR-W10 (queue drain reconciliation), TR-D17 (failed supersede archive is recorded) | Maintainer confirm |
 | 6 | Sync dependencies do not invalidate scale or availability targets | Partial | `system.adl` edge labels (`# edge: sync/async`) are enforced; the scale claim depends on item 1 | Close with item 1 |
-| 7 | Distributed workflows and contracts have ownership and failure handling | Pass | `workflows.adl` saga (TR-W11 failure sites), `contracts.adl` (TR-C11, TR-C12 installer names and org-index contract), K6-02 failure paths tested (6 of 7) | Document the untested NUL-byte path as a known limit (plan §8.5); no code path reaches it from the CLI |
+| 7 | Distributed workflows and contracts have ownership and failure handling | Pass | `workflows.adl` saga (TR-W11 failure sites), `contracts.adl` (TR-C11, TR-C12 installer names and org-index contract), TR-W12 (every failure path has a test; the NUL-byte guard is tested directly) | Maintainer confirm |
 | 8 | The hardest load-bearing fitness function runs automatically | Pass | `mutation.yml` benchmark-smoke (every push) and benchmark-full (weekly); `architecture-checks.yml` on every architecture change | Maintainer confirm |
 | 9 | Agent-generated changes stay within declared boundaries | Pass | `architecture-checks.yml` gates every change to `architecture/**` and `src/__tests__/architecture/**`; `release.yml` requires it green; `index_architecture`/`validate_architecture` expose the same rules to agents | Maintainer confirm |
 | 10 | Every failure has a disposition | Pass | `governance.adl` TR-G1 (no expired DEFERRED entry), TR-G2 (no stale it.fails); `REVIEW.md` K12 decision lists every held or rejected sketch | Maintainer confirm |
 
-Open items from this audit: item 1 and item 6 stay `Partial` until P4 closes (BACKLOG-tracked). Item 7 has one untested failure path (NUL byte), which is not reachable through the CLI.
+Open items from this audit: item 1 and item 6 stay `Partial` until P4 closes (BACKLOG-tracked).
 
 ## K12 decision (2026-11-30)
 
-Source: `architecture/katas/s3-k12-final/answers.md` §1, the 26 sketch assertions from K1–K11. Recorded here as the maintainer's decision. Promotion status (2026-11-30): 15 of the 16 `(a)` items are promoted: `TR-S18`, `TR-Q12`–`TR-Q16`, `TR-C11`, `TR-C12`, `TR-D15`, `TR-D16`, `TR-W11`, `TR-R9`, `TR-R10`, `TR-E2`, `TR-E3`. Each sketch line is marked as promoted and its kata test carries the new `TR-*` tag. The 16th, `K9-01` (`TR-P6`/`TR-P7`) is pending: it is gated on 3 green weekly benchmark runs (WP P4).
+Source: `architecture/katas/s3-k12-final/answers.md` §1, the 26 sketch assertions from K1–K11. Recorded here as the maintainer's decision. Promotion status (2026-11-30): 15 of the 16 `(a)` items are promoted: `TR-S18`, `TR-Q12`–`TR-Q16`, `TR-C11`, `TR-C12`, `TR-D15`, `TR-D16`, `TR-W11`, `TR-R9`, `TR-R10`, `TR-E2`, `TR-E3`; plus the held K6-02, K10-02, K10-03 as `TR-W12`, `TR-D18`, `TR-D17`. Each sketch line is marked as promoted and its kata test carries the new `TR-*` tag. The 16th, `K9-01` (`TR-P6`/`TR-P7`) is pending: it is gated on 3 green weekly benchmark runs (WP P4).
 
 | Disposition | Count | Sketches |
 |---|---|---|
-| (a) promote into `architecture/adl/` with a `TR-*` ID | 16 | K1-01, K2-01, K3-01 (contract declared), K3-02, K4-01, K4-02, K5-01, K5-02, K6-01, K7-01 (edge declared), K7-02, K8-01, K8-02 (S8/S9 added), K9-01, K11-01, K11-02 |
-| held until a backlog fix lands | 1 | K6-02 (K10-02 promoted as TR-D18, K10-03 as TR-D17, on 2026-11-30) |
+| (a) promote into `architecture/adl/` with a `TR-*` ID (K6-02 added on 2026-11-30, after its backlog fix) | 16 | K1-01, K2-01, K3-01 (contract declared), K3-02, K4-01, K4-02, K5-01, K5-02, K6-01, K7-01 (edge declared), K7-02, K8-01, K8-02 (S8/S9 added), K9-01, K11-01, K11-02 |
+| held until a backlog fix lands | 0 | none (K10-02 promoted as TR-D18, K10-03 as TR-D17, K6-02 as TR-W12, on 2026-11-30) |
 | interactive (human/LLM) or folded into another ADR | 2 | K2-02 (needs a per-function frozen list first), K10-01 (folds into the atomic-writes ADR) |
 | rejected or dropped | 5 | K1-02, K2-03, K9-02 (comment fixed, no assertion), K9-03, K11-03 |
 

@@ -40,6 +40,7 @@ Ordered by value ÷ effort. **Expiry** is the date after which the item counts a
 - [ ] Recalibrate `scripts/loadtest-budget.json` on the CI runner and drop the "provisional" status.
 - [ ] Tag the two ASSERTs in `capabilities.adl` as `[TR-P6]` (≥ 1000 writes/s flat to 20k) and `[TR-P7]` (recall p95 < 150 ms). Add the smoke-scale architecture test that carries both IDs.
 - [ ] Remove "TR-P6/P7 pending" from GOVERNANCE §2.
+- [ ] Kata K9-01 (moved here when `applied/PLAN-ARCHITECTURE-KATAS.md` closed on 2026-11-30): in `src/__tests__/architecture/k9-fitness-first.test.ts` rename `[K9-01]` to the new IDs; in `architecture/adl/fitness-first-kata.adl` replace the K9-01 line with `# K9-01 promoted as TR-P6/TR-P7 on <date>`; in `architecture/REVIEW.md` mark K9-01 promoted and set §12 re-audit items 1 and 6 to `Pass`.
 - [ ] `RELEASE-SMOKE-TEST.md` §10: replace the interim "run locally and record" item with a checkbox against the latest scheduled run.
 - **Expiry:** 2027-03-31 (decide after ≥ 12 scheduled runs).
 
