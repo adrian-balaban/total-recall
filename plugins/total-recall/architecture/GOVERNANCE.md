@@ -19,6 +19,17 @@ Every ADL assertion is a fitness function enforced by a test that carries its ID
 | `system.adl` (quanta, `TR-A*`) | maintainer | the `# quantum` declarations (`[TR-A1]`) + the hook/server coupling (`[TR-A2]`) | every push/PR | `adl-consistency.test.ts` + `adl-repo-rules.test.ts` | add the element to its one quantum, or declare a new quantum; fix the cross-quantum import |
 | `architecture-style.adl` (stressors) | maintainer | the stressor/residue format (`[TR-E1]`) | every push/PR | `stressor-residues.test.ts` | add the missing residue as a tagged assertion before merging |
 | `governance.adl` (`TR-G*`) | maintainer | BACKLOG `Expiry:` lines + git tags (`[TR-G2]`) | every push/PR | `backlog-expiry.test.ts` (BACKLOG.md + `git log`) | pick up or close the expired/stale item; an expiry only moves forward |
+| `structure-kata.adl` (kata sketch, `K1-*`) | maintainer | the sketch assertions | every push/PR + `architecture-checks.yml` | `k1-structure.test.ts` | apply its K12 disposition in REVIEW.md: promote with a `TR-*` ID, hold, or reject |
+| `code-quality-kata.adl` (kata sketch, `K2-*`) | maintainer | the sketch assertions | every push/PR + `architecture-checks.yml` | `k2-code-quality.test.ts` | apply its K12 disposition in REVIEW.md: promote with a `TR-*` ID, hold, or reject |
+| `contracts-kata.adl` (kata sketch, `K3-*`) | maintainer | the sketch assertions | every push/PR + `architecture-checks.yml` | `k3-contracts.test.ts` | apply its K12 disposition in REVIEW.md: promote with a `TR-*` ID, hold, or reject |
+| `repo-topology-kata.adl` (kata sketch, `K4-*`) | maintainer | the sketch assertions | every push/PR + `architecture-checks.yml` | `k4-repo-topology.test.ts` | apply its K12 disposition in REVIEW.md: promote with a `TR-*` ID, hold, or reject |
+| `write-matrix-kata.adl` (kata sketch, `K5-*`) | maintainer | the sketch assertions | every push/PR + `architecture-checks.yml` | `k5-write-matrix.test.ts` | apply its K12 disposition in REVIEW.md: promote with a `TR-*` ID, hold, or reject |
+| `saga-kata.adl` (kata sketch, `K6-*`) | maintainer | the sketch assertions | every push/PR + `architecture-checks.yml` | `k6-org-sync-saga.test.ts` | apply its K12 disposition in REVIEW.md: promote with a `TR-*` ID, hold, or reject |
+| `quanta-kata.adl` (kata sketch, `K7-*`) | maintainer | the sketch assertions | every push/PR + `architecture-checks.yml` | `k7-quanta-coupling.test.ts` | apply its K12 disposition in REVIEW.md: promote with a `TR-*` ID, hold, or reject |
+| `stressors-kata.adl` (kata sketch, `K8-*`) | maintainer | the sketch assertions | every push/PR + `architecture-checks.yml` | `k8-stressors.test.ts` | apply its K12 disposition in REVIEW.md: promote with a `TR-*` ID, hold, or reject |
+| `fitness-first-kata.adl` (kata sketch, `K9-*`) | maintainer | the sketch assertions | every push/PR + `architecture-checks.yml` | `k9-fitness-first.test.ts` | apply its K12 disposition in REVIEW.md: promote with a `TR-*` ID, hold, or reject |
+| `no-lost-memory-kata.adl` (kata sketch, `K10-*`) | maintainer | the sketch assertions | every push/PR + `architecture-checks.yml` | `k10-no-lost-memory.test.ts` | apply its K12 disposition in REVIEW.md: promote with a `TR-*` ID, hold, or reject |
+| `team-kata.adl` (kata sketch, `K11-*`) | maintainer | the sketch assertions | every push/PR + `architecture-checks.yml` | `k11-team.test.ts` | apply its K12 disposition in REVIEW.md: promote with a `TR-*` ID, hold, or reject |
 
 ## 2. Named ownership
 

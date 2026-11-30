@@ -3,19 +3,20 @@
 import { defineConfig, configDefaults } from 'vitest/config';
 
 // Dedicated config for the architecture-kata fitness functions
-// (src/__tests__/katas/**; see backlog-and-plans/PLAN-ARCHITECTURE-KATAS.md).
-// They are excluded from the default suite (vitest.config.ts) and from Stryker,
-// and run via `npm run test:architecture-checks` / .github/workflows/architecture-checks.yml instead.
+// (src/__tests__/architecture/k1-*.test.ts … k11-*.test.ts since 2026-11-30;
+// see backlog-and-plans/PLAN-ARCHITECTURE-KATAS.md). They also run in the default
+// suite; this config runs them on their own via `npm run test:architecture-checks`
+// and .github/workflows/architecture-checks.yml.
 export default defineConfig({
   test: {
     globals: true,
     environment: 'node',
     pool: 'forks',
     maxWorkers: 1,
-    include: ['src/__tests__/katas/**/*.test.ts'],
+    include: ['src/__tests__/architecture/k[0-9]*.test.ts'],
     exclude: [...configDefaults.exclude, '**/.stryker-tmp/**'],
-    // No kata has landed yet at the start of the programme; an empty folder is
-    // not a failure.
-    passWithNoTests: true,
+    // The kata tests exist; a pattern that matches nothing is a broken config,
+    // so it must fail instead of passing silently.
+    passWithNoTests: false,
   },
 });

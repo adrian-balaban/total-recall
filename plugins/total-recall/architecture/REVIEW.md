@@ -199,8 +199,24 @@ See applied/PLAN-ARCHITECTURE-AS-CODE-COMPLIANCE.md §5 for the item-by-item map
 
 **2026-11-28 follow-up (PLAN-ARCHITECTURE-AS-CODE-COMPLIANCE-FOLLOWUPS.md)** applied P1 (this pass), P2 (`[TR-G1]/[TR-G2]` governance gates + `governance.adl`), P3 (`[TR-A1]/[TR-A2]` quanta), P8 (`[TR-S16]/[TR-S17]` positive dependencies) and P9 (`[TR-D14]` personal provenance vs org sync), plus the P10 advisory fixture-pairing check. Still pending (time-boxed in BACKLOG): P4 `[TR-P6]/[TR-P7]` (gated on ≥3 green `benchmark-full` runs), P5 `[TR-P8]/[TR-P9]` (capability budgets), P6 `[TR-C10]` + contract churn + version fixtures, P7 (QUALITY.md v1.10.0 refresh).
 
+## K12 decision (2026-11-30)
+
+Source: `architecture/katas/s3-k12-final/answers.md` §1, the 26 sketch assertions from K1–K11. Recorded here as the maintainer's decision. The promotion itself is **not done yet**: no ASSERT has moved into `architecture/adl/`, no `TR-*` ID is allocated, and no kata test has been renamed or moved. Those steps happen in stages (`answers.md` §3).
+
+| Disposition | Count | Sketches |
+|---|---|---|
+| (a) promote into `architecture/adl/` with a `TR-*` ID | 16 | K1-01, K2-01, K3-01 (contract declared), K3-02, K4-01, K4-02, K5-01, K5-02, K6-01, K7-01 (edge declared), K7-02, K8-01, K8-02 (S8/S9 added), K9-01, K11-01, K11-02 |
+| held until a backlog fix lands | 3 | K6-02, K10-02, K10-03 |
+| interactive (human/LLM) or folded into another ADR | 2 | K2-02 (needs a per-function frozen list first), K10-01 (folds into the atomic-writes ADR) |
+| rejected or dropped | 5 | K1-02, K2-03, K9-02 (comment fixed, no assertion), K9-03, K11-03 |
+
+Pending IDs (not yet allocated: they are reserved and get allocated only at promotion; the table in `answers.md` §1 is the source): `TR-S18`, `TR-Q12`–`TR-Q16`, `TR-C11`, `TR-C12`, `TR-D15`, `TR-D16`, `TR-W11`, `TR-R9`, `TR-R10`, `TR-E2`, `TR-E3`, `TR-P6`, `TR-P7`. The follow-ups already took `TR-S16`, `TR-S17`, `TR-D14`.
+
+Kept after promotion: the sketches (files ending in -kata.adl, now in `architecture/adl/`) and the kata tests (files k1-* to k11-*.test.ts, now in `src/__tests__/architecture/`) stay as the record. Nothing is deleted when a sketch is promoted.
+
 ## Sign-off
 
 - Every item above has a status, evidence and action — initial fill done at `69116ef` (WP-0).
 - No open Fail without a disposition: Partial rows carry WP references or BACKLOG entries with expiry.
+- 2026-11-30: K12 decision recorded (section above) and sign-off renewed for it. The §12 minimum release gate was not re-audited in this pass.
 - Next review: at the next release, or at any change to the deployment model, vault scale, or maintainer count.

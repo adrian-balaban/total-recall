@@ -1,12 +1,10 @@
 # Architecture-kata fitness functions (backlog-and-plans/PLAN-ARCHITECTURE-KATAS.md).
 #
-# Deliberately separate from the `mutation` workflow: the katas are exercises on
-# top of the product, not part of its release gate. `release.yml` triggers only
-# on `mutation`, so a red kata run never blocks a release and a kata test never
-# slows Stryker or the coverage thresholds. The tests live in
-# plugins/total-recall/src/__tests__/katas/ and are excluded from the default
-# vitest suite (vitest.config.ts); this workflow runs them through
-# vitest.katas.config.ts.
+# Since 2026-11-30 the kata tests live in plugins/total-recall/src/__tests__/architecture/
+# (k1-*.test.ts … k11-*.test.ts) and their sketches in architecture/adl/*-kata.adl.
+# They are part of the default vitest suite, so the `mutation` gate runs them too.
+# This workflow still runs them on their own through vitest.katas.config.ts, as a
+# quick, separate signal for the kata fitness functions.
 #
 # Runs when anything a fitness function can observe changes: the kata folders,
 # the production source, the production ADL, or the workflow itself.
