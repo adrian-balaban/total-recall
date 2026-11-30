@@ -66,9 +66,9 @@ All changes go into a single PR, so the switch has one clear point in history.
 
 The MCP server stays local (stdio), so the AGPL network clause only matters if someone hosts it as a service. No code changes are needed.
 
-## Phase 2b – CLA follow-up (pending, to do later)
+## Phase 2b – CLA follow-up (DEFERRED — to complete later)
 
-Not done yet. Do these before the first external pull request is accepted.
+**Deferred on 2026-11-30 by the maintainer.** The CLA text (§1) and the CLA Assistant setup (§2) are left to complete later; they do not block merging the relicensing PR or releasing 2.0.0. They must be done before the first external pull request is accepted. Until then, `CONTRIBUTING.md` keeps its placeholder and no outside PR is merged.
 
 ### 1. CLA text
 
@@ -138,6 +138,7 @@ Source: [license-list.html#GPLCompatibleLicenses](https://www.gnu.org/licenses/l
 - [ ] Phase 1: all checks ticked (including sharp on macOS/Windows, the model licenses, `gmail.ro`)
 - [ ] Phase 2: the relicensing PR has passed review
 - [ ] Phase 2: the license check job runs in CI and passes
+- [ ] Phase 2b (deferred, complete later): CLA text in `CLA.md`, linked from `CONTRIBUTING.md`, and CLA Assistant set up as a required check — before the first external PR
 - [ ] Phase 3: `v1.10.0-mit-final` tag, 2.0.0 release published, release notes edited
 - [ ] GNU license-recommendations page re-read
 
