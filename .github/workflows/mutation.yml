@@ -130,6 +130,8 @@ jobs:
           LT_RESULT_JSON=/tmp/loadtest-smoke.json
           HOME=/tmp/tr-loadtest
           npx tsx scripts/loadtest.ts
+      - name: Startup benchmark (TR-P9, median over 5 runs against the startup budget)
+        run: npm run build && npx tsx scripts/startup-bench.ts
       - name: Upload the benchmark result
         if: always()
         uses: actions/upload-artifact@v4

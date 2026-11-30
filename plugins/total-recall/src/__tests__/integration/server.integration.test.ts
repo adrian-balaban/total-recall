@@ -90,7 +90,22 @@ afterAll(async () => {
   fs.rmSync(TEST_HOME, { recursive: true, force: true });
 }, 30_000);
 
+function overTools(count: number, max: number): string[] {
+  return count > max ? [`${count} tools registered, the ADL allows ${max}`] : [];
+}
+
 describe('total-recall over real stdio', () => {
+  it('[TR-C10] list_tools returns at most MAX_TOOLS tools', async () => {
+    const adl = fs.readFileSync(path.resolve(__dirname, '../../../architecture/adl/contracts.adl'), 'utf8');
+    const max = Number(adl.match(/DEFINE CONST MAX_TOOLS = (\d+)/)![1]);
+    const { tools } = await client.listTools();
+    expect(overTools(tools.length, max)).toEqual([]);
+  });
+
+  it('[TR-C10] known-fail: 25 tools against a limit of 24 is reported', () => {
+    expect(overTools(25, 24)).toEqual(['25 tools registered, the ADL allows 24']);
+  });
+
   it('exposes the 22 documented tools via list_tools (17 core + 5 spec-driven, the default config)', async () => {
     const { tools } = await client.listTools();
     expect(tools.map((t: any) => t.name).sort()).toEqual([

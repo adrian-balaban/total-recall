@@ -542,7 +542,7 @@ async function main() {
 // Export the H2 wipe-tripwire helpers for unit testing. Guard the top-level
 // main() run behind an "invoked as a script" check so importing this module in a
 // test does NOT kick off a real org sync (which would need HOME/config/git set up).
-export { countHeadMd, countDiskMd, guardTreeWipe, detectOrgBranch, hasNulByte };
+export { countHeadMd, countDiskMd, guardTreeWipe, detectOrgBranch, hasNulByte, unwrapOrgIndex };
 
 const invokedDirectly =
   process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);

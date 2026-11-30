@@ -36,3 +36,10 @@ ASSERT(The PostToolUse matcher stays a regex, never a bare exact-match list) # [
 ASSERT(PreCompact reads transcript_path from the stdin hook JSON) # [TR-C9]
 ASSERT(Installer Names: the bootstrap's marketplace name, the plugin name and the release ref are the ones marketplace.json declares) # [TR-C11]
 ASSERT(Contract Coverage: every shape the code shows crossing a release boundary has a DEFINE CONTRACT in contracts.adl) # [TR-C12]
+
+# 22 tools today (17 core + 5 spec-driven) and 2 headroom: a new tool family is a deliberate bump here.
+DEFINE CONST MAX_TOOLS = 24
+# Advisory: a contract file changed more often than this between releases is a warning (TR-C13), not a failure.
+DEFINE CONST MAX_CONTRACT_CHANGES_PER_RELEASE = 3
+ASSERT(The server registers at most MAX_TOOLS tools) # [TR-C10]
+ASSERT(Contract files change at most MAX_CONTRACT_CHANGES_PER_RELEASE times between releases (warning only)) # [TR-C13]

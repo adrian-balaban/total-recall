@@ -12,8 +12,8 @@ Every ADL assertion is a fitness function enforced by a test that carries its ID
 | `data-governance.adl` (`TR-D*`) | maintainer (org sync: same) | the assertions | every push/PR | unit + e2e sync tests | fix the code path; a deliberate policy change revises the ADL first |
 | `runtime-safety.adl` (`TR-R*`) | maintainer | the assertions + `package.json` build flags (`[TR-R7]`) | every push/PR | unit tests, bundle checks | fix the code/build; never widen the rule to get green |
 | `workflows.adl` (`TR-W*`) | maintainer (shutdown / org sync per GOVERNANCE §2) | the assertions | every push/PR | unit + integration + e2e tests | fix the workflow code; crash-matrix row updated in REVIEW §4 |
-| `contracts.adl` (`TR-C*`) | maintainer (contracts) | the assertions + the golden schema fixture | every push/PR (incl. `schema-parity` integration test) | integration suite | fix the schema/code; additive-only changes, never silent growth |
-| `capabilities.adl` (`TR-P*`) | maintainer (benchmark: same) | the assertions + `scripts/loadtest-budget.json` | every push/PR (smoke, `LT_N=250`) + weekly schedule (full 20k) | `loadtest.ts` JSON artifact | a miss with a calibrated budget is a real regression: fix or exempt with expiry; an uncalibrated miss recalibrates first |
+| `contracts.adl` (`TR-C*`) | maintainer (contracts) | the assertions + the golden schema fixture + `src/__tests__/fixtures/contracts/` (version fixtures) | every push/PR (incl. `schema-parity` integration test; TR-C13 warns only) | integration suite | fix the schema/code; additive-only changes, never silent growth |
+| `capabilities.adl` (`TR-P*`) | maintainer (benchmark: same) | the assertions + `scripts/loadtest-budget.json` (`full`, `smoke`, `startup`) | every push/PR (smoke, `LT_N=250`, and startup median) + weekly schedule (full 20k) | `loadtest.ts` and `startup-bench.ts` JSON artifacts | a miss with a calibrated budget is a real regression: fix or exempt with expiry; an uncalibrated miss recalibrates first |
 | `code-quality.adl` (`TR-Q*`) | maintainer | the assertions + `stryker.conf.json` + `vitest.config.ts` thresholds + `complexity-baseline.json` | every push/PR | CI runs (coverage, Stryker, source checks) | fix the code or shrink the baseline; the baseline only shrinks |
 | `system.adl` (landscape) | maintainer | endpoint consistency + edge labels | every push/PR | `adl-consistency.test.ts` | declare the new edge/element or fix the drift |
 | `system.adl` (quanta, `TR-A*`) | maintainer | the `# quantum` declarations (`[TR-A1]`) + the hook/server coupling (`[TR-A2]`) | every push/PR | `adl-consistency.test.ts` + `adl-repo-rules.test.ts` | add the element to its one quantum, or declare a new quantum; fix the cross-quantum import |
@@ -40,7 +40,7 @@ One stream-aligned maintainer owns the system end to end. Per-area owners (same 
 - **Contracts (`TR-C*`)** — the compatibility owner.
 - **Benchmark (`TR-P6`, `TR-P7`, budget file)** — the performance owner.
 
-**Agents** are contributors with a bounded scope, never approvers: they may not approve their own exemptions, may not remove or weaken tests to make the build pass (`[TR-Q2]`, `[TR-Q4]`, `[TR-Q5]` enforce the mechanical part), and a generated fitness function ships only with a known-passing and a known-failing fixture that demonstrate it can both pass and fail.
+**Agents** are contributors with a bounded scope, never approvers: they may not approve their own exemptions, may not remove or weaken tests to make the build pass (`[TR-Q2]`, `[TR-Q4]`, `[TR-Q5]` enforce the mechanical part), and a generated fitness function ships only with a known-passing and a known-failing fixture that demonstrate it can both pass and fail. `[TR-Q17]` warns when a new agent-authored function reaches complexity 5 (`MAX_CC_AGENT`); a commit whose body says it was generated with Claude Code must carry a `Co-Authored-By: Claude` trailer (`commit-trailer.yml`, `scripts/check-commit-trailers.mjs`).
 
 ## 3. Dispositions for a failed assertion
 
@@ -57,7 +57,7 @@ A newly introduced pre-code objective may temporarily live as `it.fails('[TR-…
 | Static + structural + contract + crash-safety gates (architecture tests) | every push/PR (`architecture-checks.yml`, required by `release.yml`) |
 | Smoke benchmark (budget-enforced) | every push/PR (`benchmark-smoke` job) |
 | Full 20k benchmark | weekly schedule + `workflow_dispatch`, before a release (RELEASE-SMOKE-TEST §10) |
-| Trend metrics (QUALITY.md refresh, DORA, NDQMS) | per release, or quarterly — whichever comes first (WP-5) |
+| Trend metrics (QUALITY.md refresh, DORA, NDQMS) | per release, or quarterly — whichever comes first (WP-5); `npm run metrics` writes `metrics/<version>.json`, and the release notes get the diff against the previous snapshot |
 | REVIEW.md pass | every release and at major architecture changes |
 
 ## 5. Governance boundary

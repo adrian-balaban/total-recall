@@ -12,6 +12,55 @@ import {
 } from './components.js';
 import { measureComplexity } from './complexity.js';
 
+const read = (root: string, rel: string) => fs.readFileSync(path.join(root, rel), 'utf8');
+
+function latestSemverTag(): string | null {
+  try {
+    const tags = execFileSync('git', ['tag', '--list', 'v*', '--sort=-v:refname'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
+      .split('\n').filter((t) => /^v\d+\.\d+\.\d+$/.test(t));
+    return tags[0] ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function contractChurnWarning(changes: number | null, max: number): string | null {
+  if (changes === null || changes <= max) return null;
+  return `contract files changed ${changes} times since the last release (limit ${max})`;
+}
+
+interface AgentFn { key: string; cc: number }
+
+function overAgentLimit(fns: AgentFn[], max: number): AgentFn[] {
+  return fns.filter((f) => f.cc >= max);
+}
+
+function gitIn(root: string, args: string[]): string {
+  return execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+}
+
+// Functions in src/ files touched by an agent-authored commit since `tag` whose name is not in that file at the tag.
+function agentNewFunctions(root: string, tag: string): AgentFn[] {
+  const shas = gitIn(root, ['log', '--format=%H', `${tag}..HEAD`]).split('\n').filter(Boolean)
+    .filter((sha) => /^Co-Authored-By: Claude/im.test(gitIn(root, ['log', '-1', '--format=%B', sha])));
+  const touched = new Set<string>();
+  for (const sha of shas) {
+    for (const f of gitIn(root, ['show', '--name-only', '--format=', '--relative', sha]).split('\n')) {
+      if (/^src\/(?!__tests__\/).*\.ts$/.test(f) && fs.existsSync(path.join(root, f))) touched.add(f);
+    }
+  }
+  const atTag = new Map<string, string>();
+  const sourceAtTag = (file: string): string => {
+    if (!atTag.has(file)) {
+      try { atTag.set(file, gitIn(root, ['show', `${tag}:./${file}`])); } catch { atTag.set(file, ''); }
+    }
+    return atTag.get(file)!;
+  };
+  return measureComplexity(root)
+    .filter((f) => touched.has(f.file) && !sourceAtTag(f.file).includes(f.name))
+    .map((f) => ({ key: f.key, cc: f.cc }));
+}
+
 // Architecture fitness functions (ArchUnitTS) enforcing architecture/adl/*.adl.
 // Each test name starts with the ID of the ADL assertion it checks ([TR-S1] …);
 // adl-coverage.test.ts fails when an assertion has no test. File sets come from
@@ -277,6 +326,46 @@ describe('architecture fitness functions', () => {
         console.error(`[TR-Q11] warning: helpers changed ${changes} times in the last 30 days (MAX_SHARED_CHANGES ${MAX_SHARED_CHANGES})`);
       }
       expect(changes === null || Number.isInteger(changes)).toBe(true);
+    });
+
+    // Advisory: contract files that churn between releases are a warning, never a gate.
+    it('[TR-C13] contract files change at most MAX_CONTRACT_CHANGES_PER_RELEASE times per release (warning only)', () => {
+      const max = Number(read(ROOT, 'architecture/adl/contracts.adl').match(/DEFINE CONST MAX_CONTRACT_CHANGES_PER_RELEASE = (\d+)/)![1]);
+      const since = latestSemverTag();
+      let changes: number | null = null;
+      if (since) {
+        try {
+          const out = execFileSync('git', ['log', '--oneline', `${since}..HEAD`, '--',
+            'src/__tests__/integration/__fixtures__', 'src/frontmatter.ts', 'hooks/scripts', 'scripts/sync-org-memory.mjs'],
+          { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+          changes = out.split('\n').filter(Boolean).length;
+        } catch { /* no git history in this checkout: nothing to measure */ }
+      }
+      const warning = contractChurnWarning(changes, max);
+      if (warning) console.warn(`[TR-C13] ${warning}`);
+      expect(changes === null || Number.isInteger(changes)).toBe(true);
+    });
+
+    it('[TR-C13] known-fail: five contract changes against a limit of three produce a warning', () => {
+      expect(contractChurnWarning(5, 3)).toBe('contract files changed 5 times since the last release (limit 3)');
+    });
+
+    // Advisory first: turning the warning into a failure is a later, separate decision (see the follow-ups plan, P10).
+    it('[TR-Q17] new agent-authored functions stay below MAX_CC_AGENT (warning only)', () => {
+      const max = Number(read(ROOT, 'architecture/adl/code-quality.adl').match(/DEFINE CONST MAX_CC_AGENT = (\d+)/)![1]);
+      const tag = latestSemverTag();
+      let list: AgentFn[] = [];
+      if (tag) {
+        try { list = agentNewFunctions(ROOT, tag); } catch { /* no git history in this checkout: nothing to measure */ }
+      }
+      for (const f of overAgentLimit(list, max)) {
+        console.warn(`[TR-Q17] warning: new agent-authored function ${f.key} has complexity ${f.cc} (MAX_CC_AGENT ${max})`);
+      }
+      expect(Array.isArray(list)).toBe(true);
+    });
+
+    it('[TR-Q17] known-fail: a new function at complexity 7 is reported and one at 2 is not', () => {
+      expect(overAgentLimit([{ key: 'src/a.ts::f', cc: 7 }, { key: 'src/b.ts::g', cc: 2 }], 5)).toEqual([{ key: 'src/a.ts::f', cc: 7 }]);
     });
   });
 });
