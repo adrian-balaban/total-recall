@@ -125,6 +125,7 @@ async function rebuildNativeBindings(): Promise<RebuildResult> {
 // a no-op under NODE_ENV=test so existing degrade tests stay silent (no spawn,
 // no recordError); self-heal tests inject a fake to exercise the retry/latch.
 let __rebuildImpl: () => Promise<RebuildResult> = async () => {
+  // Stryker disable next-line ConditionalExpression,EqualityOperator,StringLiteral: a mutant that removes this guard starts a real `npm rebuild better-sqlite3` in the node_modules every sandbox shares, which rewrites the native binary under the other worker (SIGSEGV) and leaves it broken on a dev machine.
   if (process.env.NODE_ENV === 'test') return { attempted: false, ok: false };
   return rebuildNativeBindings();
 };
