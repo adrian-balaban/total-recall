@@ -31,19 +31,19 @@ Total Recall can tie memories to a spec, and, when a project keeps its architect
    ```
 
 3. **Ask Claude**, in a session opened in that project:
-   - *"index the architecture of this repo"* → `index_architecture(path="/abs/path/to/repo")` stores one summary memory for the system. Re-running it updates that memory in place and writes nothing when the files have not changed. Use an absolute path (on Windows, `C:/Users/me/repo`): a relative one is resolved against the MCP server's working directory, which differs between assistants. The path is not limited to the current project: any directory the server can read is accepted. The scan reads at most 5,000 files and skips `node_modules`, `.git`, `dist`, `build` and `coverage`; add `target`, `out` or `vendor` to `specDriven.excludeDirs` if you have them.
-   - *"validate the architecture"* → `validate_architecture(path="/abs/path/to/repo")` lists any tagged assertion with no test and stores it as a `fitness-result` memory; a later pass marks it resolved. The result is `{ ok, systems: [{ system, ok, passed, failed, recorded }] }`; pass `record: false` for a dry run that stores nothing.
+   - _"index the architecture of this repo"_ → `index_architecture(path="/abs/path/to/repo")` stores one summary memory for the system. Re-running it updates that memory in place and writes nothing when the files have not changed. Use an absolute path (on Windows, `C:/Users/me/repo`): a relative one is resolved against the MCP server's working directory, which differs between assistants. The path is not limited to the current project: any directory the server can read is accepted. The scan reads at most 5,000 files and skips `node_modules`, `.git`, `dist`, `build` and `coverage`; add `target`, `out` or `vendor` to `specDriven.excludeDirs` if you have them.
+   - _"validate the architecture"_ → `validate_architecture(path="/abs/path/to/repo")` lists any tagged assertion with no test and stores it as a `fitness-result` memory; a later pass marks it resolved. The result is `{ ok, systems: [{ system, ok, passed, failed, recorded }] }`; pass `record: false` for a dry run that stores nothing.
    - **See a failure once:** remove `[ORD-S1]` from the test, validate again (the assertion appears under `failed`), then restore the tag.
-   - *"trace ORD-S1"* → `trace(id="ORD-S1")` shows the assertion, its tests, past failures and the decisions linked to it.
-   - Before you change a component: *"what do we know about the Domain component of ord?"* → `get_architecture_context(system="ord", element="adl:domain")`. The system is named by its `AS` id (`ord`) and is a namespace, not part of the element ID. Element IDs are `adl:<alias>`, or `adl:<domain>.<alias>` when the component sits inside a `DEFINE DOMAIN`.
+   - _"trace ORD-S1"_ → `trace(id="ORD-S1")` shows the assertion, its tests, past failures and the decisions linked to it.
+   - Before you change a component: _"what do we know about the Domain component of ord?"_ → `get_architecture_context(system="ord", element="adl:domain")`. The system is named by its `AS` id (`ord`) and is a namespace, not part of the element ID. Element IDs are `adl:<alias>`, or `adl:<domain>.<alias>` when the component sits inside a `DEFINE DOMAIN`.
 
-4. **Record decisions** as you go: *"store the decision to split Domain from Api, linked to ORD-S1"*. The `spec-driven-workflow` skill describes the whole loop (spec → requirement IDs → ADL → tagged tests → code → validation → captured decisions) and ships a [spec template](../plugins/total-recall/skills/spec-driven-workflow/templates/spec.md).
+4. **Record decisions** as you go: _"store the decision to split Domain from Api, linked to ORD-S1"_. The `spec-driven-workflow` skill describes the whole loop (spec → requirement IDs → ADL → tagged tests → code → validation → captured decisions) and ships a [spec template](../plugins/total-recall/skills/spec-driven-workflow/templates/spec.md).
 
 **What `validate_architecture` checks and what it doesn't.** It checks **coverage**: every tagged assertion has at least one test file line containing its ID. That match is purely textual, so a comment or a disabled test counts too. It does not run your tests or read their results; the rules are enforced by your own tests running in your CI. Untagged assertions are skipped, an ID found in tests with no matching assertion is not reported, and results (`fitness-result` memories) go to your personal vault, so teammates do not see each other's failures. There is no CLI and no exit code: for a CI gate, copy this repository's [adl-coverage.test.ts](../plugins/total-recall/src/__tests__/architecture/adl-coverage.test.ts) into your test suite.
 
 ## ADL in one paragraph
 
-ADL is the notation from Neal Ford's masterclass [How to Teach Your Agents About Architecture](https://codecamp.ro/masterclasses/how-to-teach-your-agents-about-architecture-iasi-2026/) (Codecamp Iași, October 2026). It is pseudocode with no formal grammar: `DEFINE` lines name the system, domains and components; `ASSERT(…)` lines state the rules the code must keep; `DEFINE COMMUNICATION <from> TO <to> AS <style>` describes the runtime connections. An ADL file is never executed: each assertion is checked by a test written for it (a fitness function). The `# [ID]` tag is a Total Recall convention, not part of ADL. The course material is not published here; every example is from this repository.
+ADL is the notation from Neal Ford's masterclass [How to Teach Your Agents About Architecture](https://codecamp.ro/masterclasses/how-to-teach-your-agents-about-architecture-iasi-2026/) (Codecamp Iași, Romania, October 2026). It is pseudocode with no formal grammar: `DEFINE` lines name the system, domains and components; `ASSERT(…)` lines state the rules the code must keep; `DEFINE COMMUNICATION <from> TO <to> AS <style>` describes the runtime connections. An ADL file is never executed: each assertion is checked by a test written for it (a fitness function). The `# [ID]` tag is a Total Recall convention, not part of ADL. The course material is not published here; every example is from this repository.
 
 **What the indexer reads.** Header directives (`DESCRIPTION`, `CATEGORY`, `NAMESPACE`, `TYPE`, `CAPABILITY`); `DEFINE <KIND> <Name> AS <id>`, nested by indentation (any kind: `SYSTEM`, `DOMAIN`, `COMPONENT`, `SERVICE`, `DATABASE`, …); value definitions such as `DEFINE CAPABILITY <Name> AS <text> FOR <element>` and `DEFINE CONTRACT <name> BETWEEN {A, B} AS …`; `DEFINE CONST`; `DEFINE COMMUNICATION`; `FOREACH … DO … END` blocks; and `ASSERT(…)` with an optional trailing `# [ID]`. A line it does not recognise is kept as text, never an error. An `ASSERT` without a tag is not checked.
 
@@ -51,18 +51,18 @@ ADL is the notation from Neal Ford's masterclass [How to Teach Your Agents About
 
 Total Recall describes itself in ten ADL files under [plugins/total-recall/architecture/adl/](../plugins/total-recall/architecture/adl/), each assertion enforced by a tagged test (ArchUnitTS for the dependency rules). The repository's own gate, `adl-coverage.test.ts`, is stricter than the shipped `validate_architecture`: it counts an ID only in a test name (an `it(…)` call), and it also fails when a test name carries an ID that no assertion defines.
 
-| File | What it governs |
-|---|---|
-| [structure.adl](../plugins/total-recall/architecture/adl/structure.adl) | Allowed dependencies between the modules (`[TR-S*]`) |
-| [data-governance.adl](../plugins/total-recall/architecture/adl/data-governance.adl) | Which vault a memory lands in, and what may leave the machine (`[TR-D*]`) |
-| [runtime-safety.adl](../plugins/total-recall/architecture/adl/runtime-safety.adl) | Optional native dependencies and the stdio transport (`[TR-R*]`) |
-| [workflows.adl](../plugins/total-recall/architecture/adl/workflows.adl) | Asynchronous workflows and what survives a crash (`[TR-W*]`) |
-| [contracts.adl](../plugins/total-recall/architecture/adl/contracts.adl) | Contracts at the boundaries: strict where one release controls both ends, tolerant where it does not (`[TR-C*]`) |
-| [capabilities.adl](../plugins/total-recall/architecture/adl/capabilities.adl) | Bounded work per tool call, and every tool call observed (`[TR-P*]`) |
-| [code-quality.adl](../plugins/total-recall/architecture/adl/code-quality.adl) | Complexity, file size, duplication, mutation gate (`[TR-Q*]`) |
-| [system.adl](../plugins/total-recall/architecture/adl/system.adl) | The runtime landscape: who talks to whom, and the architecture quanta (`[TR-A*]`) |
-| [architecture-style.adl](../plugins/total-recall/architecture/adl/architecture-style.adl) | The architecture style, the capabilities it favours, and the stressors it must survive (`[TR-E*]`) |
-| [governance.adl](../plugins/total-recall/architecture/adl/governance.adl) | Deferred work does not outlive its expiry date, and an `it.fails` rule does not outlive a release (`[TR-G*]`) |
+| File                                                                                      | What it governs                                                                                                  |
+| ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| [structure.adl](../plugins/total-recall/architecture/adl/structure.adl)                   | Allowed dependencies between the modules (`[TR-S*]`)                                                             |
+| [data-governance.adl](../plugins/total-recall/architecture/adl/data-governance.adl)       | Which vault a memory lands in, and what may leave the machine (`[TR-D*]`)                                        |
+| [runtime-safety.adl](../plugins/total-recall/architecture/adl/runtime-safety.adl)         | Optional native dependencies and the stdio transport (`[TR-R*]`)                                                 |
+| [workflows.adl](../plugins/total-recall/architecture/adl/workflows.adl)                   | Asynchronous workflows and what survives a crash (`[TR-W*]`)                                                     |
+| [contracts.adl](../plugins/total-recall/architecture/adl/contracts.adl)                   | Contracts at the boundaries: strict where one release controls both ends, tolerant where it does not (`[TR-C*]`) |
+| [capabilities.adl](../plugins/total-recall/architecture/adl/capabilities.adl)             | Bounded work per tool call, and every tool call observed (`[TR-P*]`)                                             |
+| [code-quality.adl](../plugins/total-recall/architecture/adl/code-quality.adl)             | Complexity, file size, duplication, mutation gate (`[TR-Q*]`)                                                    |
+| [system.adl](../plugins/total-recall/architecture/adl/system.adl)                         | The runtime landscape: who talks to whom, and the architecture quanta (`[TR-A*]`)                                |
+| [architecture-style.adl](../plugins/total-recall/architecture/adl/architecture-style.adl) | The architecture style, the capabilities it favours, and the stressors it must survive (`[TR-E*]`)               |
+| [governance.adl](../plugins/total-recall/architecture/adl/governance.adl)                 | Deferred work does not outlive its expiry date, and an `it.fails` rule does not outlive a release (`[TR-G*]`)    |
 
 The same folder also holds eleven `*-kata.adl` sketches from the architecture katas. They are kept as the record of how the rules above were found; each kept rule was promoted into one of the ten files with a `TR-*` ID.
 
@@ -86,7 +86,13 @@ On by default. Every key is optional. `"specDriven": {"enabled": false}` gives b
 {
   "specDriven": {
     "enabled": true,
-    "tools": ["index_architecture", "get_architecture_context", "trace", "get_architecture_history", "validate_architecture"],
+    "tools": [
+      "index_architecture",
+      "get_architecture_context",
+      "trace",
+      "get_architecture_history",
+      "validate_architecture"
+    ],
     "categories": ["specs", "architecture-changes"],
     "adlExtensions": [".adl"],
     "excludeDirs": ["node_modules", ".git", "dist", "build", "coverage"],
@@ -100,17 +106,17 @@ On by default. Every key is optional. `"specDriven": {"enabled": false}` gives b
 }
 ```
 
-| Key | Effect |
-| --- | --- |
-| `enabled` | `false` switches everything below off: 17 tools, no extra schema fields, no extra hook output |
-| `tools` | Only the listed architecture tools are registered (`[]` for none). Read at server start: restart after a change |
-| `categories` | Extra category folders created at start |
-| `adlExtensions`, `excludeDirs` | What a project scan picks up and skips |
-| `sessionSummary`, `sessionSummaryMaxChars` | The architecture summary added at SessionStart, and its size |
-| `captureChanges` | The prompt to record a change after an ADL edit |
-| `extractDecisions` | Ask PreCompact capture for decisions with element IDs |
-| `guardrails` | Org guardrails in `get_architecture_context` |
-| `orgBlockedTerms` | Client names and other terms an org spec memory must not contain |
+| Key                                        | Effect                                                                                                          |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| `enabled`                                  | `false` switches everything below off: 17 tools, no extra schema fields, no extra hook output                   |
+| `tools`                                    | Only the listed architecture tools are registered (`[]` for none). Read at server start: restart after a change |
+| `categories`                               | Extra category folders created at start                                                                         |
+| `adlExtensions`, `excludeDirs`             | What a project scan picks up and skips                                                                          |
+| `sessionSummary`, `sessionSummaryMaxChars` | The architecture summary added at SessionStart, and its size                                                    |
+| `captureChanges`                           | The prompt to record a change after an ADL edit                                                                 |
+| `extractDecisions`                         | Ask PreCompact capture for decisions with element IDs                                                           |
+| `guardrails`                               | Org guardrails in `get_architecture_context`                                                                    |
+| `orgBlockedTerms`                          | Client names and other terms an org spec memory must not contain                                                |
 
 On Gemini/Antigravity the tools and filters work, but the session summary and the change prompt are not shown, because Gemini drops hook context.
 
