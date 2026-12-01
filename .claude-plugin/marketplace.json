@@ -8,7 +8,7 @@
   "plugins": [
     {
       "name": "total-recall",
-      "description": "Persistent knowledge management for Claude Code, Gemini/Antigravity and VS Code (GitHub Copilot). Stores memories as markdown files, exposes 22 MCP tools (including ADL architecture tools for spec-driven work), and uses lifecycle hooks to inject the memory index automatically.",
+      "description": "Your AI assistant forgets everything at the end of each session — total-recall fixes that. Memories are plain Markdown files on your disk (grep them, version them with git, open them in Obsidian), with local semantic search, automatic capture and an optional shared team vault. MCP server + hooks for Claude Code and Gemini.",
       "author": {
         "name": "Adrian Balaban"
       },
