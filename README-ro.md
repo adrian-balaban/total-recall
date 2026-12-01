@@ -27,7 +27,7 @@ Cifre complete: [Metrici de calitate](docs/QUALITY.md) · [Limite](#limite) mai 
 
 ## Pornire rapidă
 
-**Ai nevoie de:** Node.js 18+, git, clientul `claude` pentru Claude Code, pe Linux, macOS sau Windows cu Git Bash (plus un `node.exe` de Windows în PATH; Node instalat doar în WSL nu contează). Rulează `install.sh` în Git Bash, nu în PowerShell. Lansatorul npx caută singur Git Bash, dar pe o mașină cu WSL poate alege bash-ul din WSL. Autorul nu a testat pe Windows.
+**Ai nevoie de:** Node.js 22+, git, clientul `claude` pentru Claude Code, pe Linux, macOS sau Windows cu Git Bash (plus un `node.exe` de Windows în PATH; Node instalat doar în WSL nu contează). Rulează `install.sh` în Git Bash, nu în PowerShell. Lansatorul npx caută singur Git Bash, dar pe o mașină cu WSL poate alege bash-ul din WSL. Autorul nu a testat pe Windows.
 
 ### Din sursă / fork
 

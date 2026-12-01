@@ -26,7 +26,7 @@ Dependabot pull requests are exempt from the CLA check, because they only bump v
   ```
 
   The root-level `npm test` runs only the npx launcher's tests, not the plugin's.
-- Node: install with Node 18 or newer (the `engines` field). Develop and test on Node 26, which CI uses (pinned in `.nvmrc` and `mise.toml`). Tests built against another Node version can fail with unrelated errors in the vector store.
+- Node: install with Node 22 or newer (the `engines` field). Develop and test on Node 26, which CI uses (pinned in `.nvmrc` and `mise.toml`). Tests built against another Node version can fail with unrelated errors in the vector store.
 - Do not add a dependency whose license is outside the allow-list in the `licenses` job of `.github/workflows/mutation.yml` (MIT, ISC, BSD-2/3-Clause, Apache-2.0, 0BSD, LGPL-3.0-or-later). The CI job fails otherwise.
 - Version: bump `plugins/total-recall/package.json` only. The build's version sync (`npm run sync:version`) updates the manifests. A fix shipped under the same version is invisible to `claude plugin update`.
 - For a large change, open an issue first so the approach can be agreed.
