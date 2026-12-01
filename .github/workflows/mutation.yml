@@ -123,7 +123,14 @@ jobs:
           cache-dependency-path: plugins/total-recall/package-lock.json
       - run: npm ci
       - name: Force the TF-IDF path (move the optional embedder aside, TR-R3)
-        run: mv node_modules/@huggingface/transformers node_modules/@huggingface/transformers.disabled-loadtest
+        # npm drops the optional embedder subtree silently when onnxruntime-node's install script
+        # fails (it downloads binaries), so the folder may already be absent: TF-IDF either way.
+        run: |
+          if [ -d node_modules/@huggingface/transformers ]; then
+            mv node_modules/@huggingface/transformers node_modules/@huggingface/transformers.disabled-loadtest
+          else
+            echo "::notice::@huggingface/transformers is not installed; the benchmark runs on TF-IDF as intended"
+          fi
       - name: Smoke benchmark against the budget (exit 3 on a target miss)
         run: >
           LT_N=250 LT_PROFILE=smoke LT_CLEANUP=1
@@ -156,7 +163,14 @@ jobs:
           cache-dependency-path: plugins/total-recall/package-lock.json
       - run: npm ci
       - name: Force the TF-IDF path (move the optional embedder aside, TR-R3)
-        run: mv node_modules/@huggingface/transformers node_modules/@huggingface/transformers.disabled-loadtest
+        # npm drops the optional embedder subtree silently when onnxruntime-node's install script
+        # fails (it downloads binaries), so the folder may already be absent: TF-IDF either way.
+        run: |
+          if [ -d node_modules/@huggingface/transformers ]; then
+            mv node_modules/@huggingface/transformers node_modules/@huggingface/transformers.disabled-loadtest
+          else
+            echo "::notice::@huggingface/transformers is not installed; the benchmark runs on TF-IDF as intended"
+          fi
       - name: Full 20k benchmark against the budget (exit 3 on a target miss)
         run: >
           LT_PROFILE=full LT_CLEANUP=1
