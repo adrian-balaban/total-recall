@@ -1,6 +1,6 @@
 # Review record — Architecture as Code checklist
 
-**Repository:** `total-recall` · **Baseline:** `main` @ `307c288` (2026-11-28 follow-up — PLAN-ARCHITECTURE-AS-CODE-COMPLIANCE-FOLLOWUPS.md) · **Owner:** Adrian Balaban (maintainer)
+**Repository:** `total-recall` · **Baseline:** `main` @ `0011bba` (2026-12-01, v2.0.1) · **Owner:** Adrian Balaban (maintainer)
 **Checklist:** `ARCHITECTURE_AS_CODE_CHECKLIST.md` from Neal Ford's masterclass _How to Teach Your Agents About Architecture_ (Codecamp Iași, Romania, October 2026; course material, not published here)
 **Method:** static inspection plus the repository's own gates at the baseline commit. Refresh at every release and at major architecture changes.
 **Status legend:** Pass · Fail · Partial (a Fail with an action) · N/A (reason + reevaluation trigger, see the N/A register in applied/PLAN-ARCHITECTURE-AS-CODE-COMPLIANCE.md §2).
@@ -18,18 +18,18 @@
 
 ## 1. Business drivers and architectural intent
 
-| Item                                                             | Status  | Evidence                                                                                                                                                                                              | Action                                |
-| ---------------------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
-| Workflows and domain boundaries documented                       | Pass    | `ARCHITECTURE.md` (C1–C4, write path, hooks), `system.adl`                                                                                                                                            | none                                  |
-| Functional requirements separated from capabilities              | Pass    | README (what you get) vs `capabilities.adl` / `architecture-style.adl`                                                                                                                                | none                                  |
-| Driving capabilities identified and prioritized                  | Pass    | table §0 above (WP-0)                                                                                                                                                                                 | none                                  |
-| Each driving capability has a measurable target                  | Partial | §0 table; retrieval quality unmeasured (BACKLOG, by design)                                                                                                                                           | WP-1 automates the two scale targets  |
-| Budget, deadline, team size, maturity, change frequency explicit | Pass    | README (solo maintainer, best-effort, AGPL-3.0-or-later); QUALITY.md DORA (11 releases/month)                                                                                                         | none                                  |
-| Style chosen through trade-offs, not by default                  | Pass    | `architecture-style.adl` (Modular Monolith, local-first); README design story                                                                                                                         | none                                  |
-| Cost/simplicity/consistency/scalability/fault-tolerance weighed  | Pass    | `architecture-style.adl` capability definitions; THREAT-MODEL.md                                                                                                                                      | none                                  |
-| Architecture reevaluated when the environment changes            | Pass    | GOVERNANCE.md reevaluation triggers (WP-4)                                                                                                                                                            | none                                  |
-| Current capability measurements compared with future needs       | Partial | QUALITY.md refreshed at v2.0.0 for coverage, mutation, complexity, start time and the 20k benchmark (`metrics/2.0.0.json`); component A/I/D, NDQMS, lead time and time to restore are not re-measured | BACKLOG (narrowed, expiry in BACKLOG) |
-| Complexity proportional; no speculative distribution             | Pass    | 2 runtime deps; one deployable; non-goals list (PLAN §3)                                                                                                                                              | none                                  |
+| Item                                                             | Status  | Evidence                                                                                                                                                                                                                     | Action                                |
+| ---------------------------------------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| Workflows and domain boundaries documented                       | Pass    | `ARCHITECTURE.md` (C1–C4, write path, hooks), `system.adl`                                                                                                                                                                   | none                                  |
+| Functional requirements separated from capabilities              | Pass    | README (what you get) vs `capabilities.adl` / `architecture-style.adl`                                                                                                                                                       | none                                  |
+| Driving capabilities identified and prioritized                  | Pass    | table §0 above (WP-0)                                                                                                                                                                                                        | none                                  |
+| Each driving capability has a measurable target                  | Partial | §0 table; retrieval quality unmeasured (BACKLOG, by design); re-checked 2026-12-01                                                                                                                                           | WP-1 automates the two scale targets  |
+| Budget, deadline, team size, maturity, change frequency explicit | Pass    | README (solo maintainer, best-effort, AGPL-3.0-or-later); QUALITY.md DORA (11 releases/month)                                                                                                                                | none                                  |
+| Style chosen through trade-offs, not by default                  | Pass    | `architecture-style.adl` (Modular Monolith, local-first); README design story                                                                                                                                                | none                                  |
+| Cost/simplicity/consistency/scalability/fault-tolerance weighed  | Pass    | `architecture-style.adl` capability definitions; THREAT-MODEL.md                                                                                                                                                             | none                                  |
+| Architecture reevaluated when the environment changes            | Pass    | GOVERNANCE.md reevaluation triggers (WP-4)                                                                                                                                                                                   | none                                  |
+| Current capability measurements compared with future needs       | Partial | QUALITY.md refreshed at v2.0.0 for coverage, mutation, complexity, start time and the 20k benchmark (`metrics/2.0.0.json`); component A/I/D, NDQMS, lead time and time to restore are not re-measured; re-checked 2026-12-01 | BACKLOG (narrowed, expiry in BACKLOG) |
+| Complexity proportional; no speculative distribution             | Pass    | 2 runtime deps; one deployable; non-goals list (PLAN §3)                                                                                                                                                                     | none                                  |
 
 ## 2. Logical and physical structure
 
@@ -66,23 +66,23 @@
 
 ## 4. Data architecture and durability
 
-| Item                                                                    | Status  | Evidence                                                                                | Action                                                |
-| ----------------------------------------------------------------------- | ------- | --------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| Data topology chosen through explicit trade-offs                        | Pass    | Markdown vaults + local SQLite vs DB server (README, PLAN non-goals)                    | none                                                  |
-| Every store has documented ownership and accessors                      | Pass    | `[TR-D1]`, `[TR-D2]`, `[TR-D4]`                                                         | none                                                  |
-| Credentials/config do not contradict access rules                       | Pass    | privacy filter fail-closed `[TR-D3]`; THREAT-MODEL T5/T13                               | none                                                  |
-| No cross-domain "just read" reaches                                     | Pass    | personal/org vault separation `[TR-D7]`                                                 | none                                                  |
-| Cross-domain needs met deliberately (APIs/events/replicas)              | Pass    | org sync saga (choreography, eventual)                                                  | none                                                  |
-| Freshness/consistency/duplication/availability/cost trade-offs recorded | Pass    | saga CONSISTENCY eventual; QUALITY.md NDQMS notes                                       | none                                                  |
-| Sensitive data isolated from unauthorized clients/agents                | Pass    | `[TR-D3]`, `[TR-D5]`, `[TR-D9]`, `[TR-D14]`, `[TR-C3]`; THREAT-MODEL T1/T2              | none                                                  |
-| Storage growth and peak-load budgets measurable                         | Partial | loadtest + `indexMaxEntries` cap; not automated                                         | WP-1 (done in this pass; tagging pending calibration) |
-| Schema-change frequency reviewed                                        | Partial | contract churn unmeasured                                                               | WP-7 (deferred, expiry in BACKLOG)                    |
-| Reconciliation proves critical records flow end to end                  | Pass    | `[TR-W10]` e2e: local org keys == remote tree, exactly once (WP-2)                      | none                                                  |
-| Consumers never acknowledge before persistence                          | Pass    | queue job removed only after successful sync (`[TR-W5]`); `.md` before index `[TR-W3]`  | none                                                  |
-| Failure scenarios cover crashes/duplicates/retries/outages              | Pass    | crash matrix §4 below (`[TR-W1–W8]` + `[TR-W9]`)                                        | none                                                  |
-| Idempotency / durable receipts protect critical workflows               | Pass    | idempotent re-sync; staged changes as the durable receipt; `--drain` recovery `[TR-W9]` | none                                                  |
-| Observability covers infra and domain metrics                           | Pass    | perf/error samples `[TR-P4]`; `.sync-errors.log` + SessionStart warning; `.extract.log` | none                                                  |
-| Production measurements periodically revalidate the topology            | Partial | loadtest manual → scheduled (WP-1); no periodic NDQMS re-estimate                       | WP-5 (deferred)                                       |
+| Item                                                                    | Status  | Evidence                                                                                 | Action                                                |
+| ----------------------------------------------------------------------- | ------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| Data topology chosen through explicit trade-offs                        | Pass    | Markdown vaults + local SQLite vs DB server (README, PLAN non-goals)                     | none                                                  |
+| Every store has documented ownership and accessors                      | Pass    | `[TR-D1]`, `[TR-D2]`, `[TR-D4]`                                                          | none                                                  |
+| Credentials/config do not contradict access rules                       | Pass    | privacy filter fail-closed `[TR-D3]`; THREAT-MODEL T5/T13                                | none                                                  |
+| No cross-domain "just read" reaches                                     | Pass    | personal/org vault separation `[TR-D7]`                                                  | none                                                  |
+| Cross-domain needs met deliberately (APIs/events/replicas)              | Pass    | org sync saga (choreography, eventual)                                                   | none                                                  |
+| Freshness/consistency/duplication/availability/cost trade-offs recorded | Pass    | saga CONSISTENCY eventual; QUALITY.md NDQMS notes                                        | none                                                  |
+| Sensitive data isolated from unauthorized clients/agents                | Pass    | `[TR-D3]`, `[TR-D5]`, `[TR-D9]`, `[TR-D14]`, `[TR-C3]`; THREAT-MODEL T1/T2               | none                                                  |
+| Storage growth and peak-load budgets measurable                         | Partial | loadtest + `indexMaxEntries` cap; not automated; re-checked 2026-12-01                   | WP-1 (done in this pass; tagging pending calibration) |
+| Schema-change frequency reviewed                                        | Partial | contract churn unmeasured; re-checked 2026-12-01                                         | WP-7 (deferred, expiry in BACKLOG)                    |
+| Reconciliation proves critical records flow end to end                  | Pass    | `[TR-W10]` e2e: local org keys == remote tree, exactly once (WP-2)                       | none                                                  |
+| Consumers never acknowledge before persistence                          | Pass    | queue job removed only after successful sync (`[TR-W5]`); `.md` before index `[TR-W3]`   | none                                                  |
+| Failure scenarios cover crashes/duplicates/retries/outages              | Pass    | crash matrix §4 below (`[TR-W1–W8]` + `[TR-W9]`)                                         | none                                                  |
+| Idempotency / durable receipts protect critical workflows               | Pass    | idempotent re-sync; staged changes as the durable receipt; `--drain` recovery `[TR-W9]`  | none                                                  |
+| Observability covers infra and domain metrics                           | Pass    | perf/error samples `[TR-P4]`; `.sync-errors.log` + SessionStart warning; `.extract.log`  | none                                                  |
+| Production measurements periodically revalidate the topology            | Partial | loadtest manual → scheduled (WP-1); no periodic NDQMS re-estimate; re-checked 2026-12-01 | WP-5 (deferred)                                       |
 
 ### §4 Crash/recovery matrix
 
@@ -115,16 +115,16 @@
 
 ## 6. Distributed workflows, sagas and contracts
 
-| Item                                                     | Status  | Evidence                                                                       | Action                      |
-| -------------------------------------------------------- | ------- | ------------------------------------------------------------------------------ | --------------------------- |
-| Workflows modeled as sagas with coordination/consistency | Pass    | shutdown (orchestrated) + org sync (choreography, eventual) in `workflows.adl` | none                        |
-| Workflows and contracts have explicit owners             | Pass    | GOVERNANCE.md register (WP-4)                                                  | none                        |
-| Failure/timeout/retry handled and tested                 | Pass    | crash matrix §4; `[TR-W5/W6/W9]`                                               | none                        |
-| Contracts strict where one release controls both ends    | Pass    | `[TR-C1]`, `[TR-C2]`; golden 17-tool schema                                    | none                        |
-| Tolerant (name/value) where cadences differ              | Pass    | hook envelope, memory file `[TR-C6]`                                           | none                        |
-| Backward compatibility across consumer versions          | Partial | `[TR-C6]` tolerance pinned; no cross-version fixture matrix                    | WP-7 (deferred)             |
-| Contract churn measured                                  | Partial | unmeasured                                                                     | WP-7 (deferred)             |
-| N-of-M consensus, DLQ, Workflow Event Processor          | N/A     | no multi-agent business workflow                                               | trigger in the N/A register |
+| Item                                                     | Status  | Evidence                                                                           | Action                      |
+| -------------------------------------------------------- | ------- | ---------------------------------------------------------------------------------- | --------------------------- |
+| Workflows modeled as sagas with coordination/consistency | Pass    | shutdown (orchestrated) + org sync (choreography, eventual) in `workflows.adl`     | none                        |
+| Workflows and contracts have explicit owners             | Pass    | GOVERNANCE.md register (WP-4)                                                      | none                        |
+| Failure/timeout/retry handled and tested                 | Pass    | crash matrix §4; `[TR-W5/W6/W9]`                                                   | none                        |
+| Contracts strict where one release controls both ends    | Pass    | `[TR-C1]`, `[TR-C2]`; golden 17-tool schema                                        | none                        |
+| Tolerant (name/value) where cadences differ              | Pass    | hook envelope, memory file `[TR-C6]`                                               | none                        |
+| Backward compatibility across consumer versions          | Partial | `[TR-C6]` tolerance pinned; no cross-version fixture matrix; re-checked 2026-12-01 | WP-7 (deferred)             |
+| Contract churn measured                                  | Partial | unmeasured; re-checked 2026-12-01                                                  | WP-7 (deferred)             |
+| N-of-M consensus, DLQ, Workflow Event Processor          | N/A     | no multi-agent business workflow                                                   | trigger in the N/A register |
 
 ## 7. Code quality, repositories and change management
 
@@ -135,7 +135,7 @@
 | Assertion hygiene (no empty tests, no tautologies) | Pass    | `[TR-Q4]`, `[TR-Q5]`                                                               | none            |
 | No blanket per-class thresholds                    | Pass    | ratchet + frozen baseline, not uniform caps                                        | none            |
 | Agent-written code held to a stricter limit        | Pass    | advisory complexity ≥ 5 gate for agent code (QUALITY.md); `[TR-Q2]` anti-weakening | none            |
-| Trend metrics tracked over time                    | Partial | QUALITY.md trend tables, partly manual/stale                                       | WP-5 (deferred) |
+| Trend metrics tracked over time                    | Partial | QUALITY.md trend tables, partly manual/stale; re-checked 2026-12-01                | WP-5 (deferred) |
 | Git health metrics advisory, not gating            | Pass    | `[TR-Q11]` warning-only shared-churn metric                                        | none            |
 
 ## 8. Evolvability and constant change
@@ -148,7 +148,7 @@
 | Residues prioritized (core area / coverage / probability)   | Pass    | prioritisation note in `architecture-style.adl` (WP-6)             | none            |
 | Residues preserved as ADL assertions, machine-checked       | Pass    | `[TR-E1]` stressor-residues.test.ts (WP-3)                         | none            |
 | Maintainability/testability/deployability measured          | Pass    | ML 72.7%, D 0.42, mutation 81% (QUALITY.md)                        | none            |
-| Capability trends tracked; single measurements insufficient | Partial | trend tables exist; refresh cadence manual                         | WP-5 (deferred) |
+| Capability trends tracked; single measurements insufficient | Partial | trend tables exist; refresh cadence manual; re-checked 2026-12-01  | WP-5 (deferred) |
 
 ## 9. Agentic AI and delegated judgment
 
@@ -184,14 +184,14 @@
 
 ## 11. Teams and enterprise alignment
 
-| Item                                                        | Status             | Evidence                                                                 | Action                                               |
-| ----------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------ | ---------------------------------------------------- |
-| Team boundaries align with architecture                     | Pass (lightweight) | one stream-aligned maintainer; documented in README                      | none                                                 |
-| Agents represented in membership and commit governance      | Pass               | `[TR-Q2]`, `[TR-Q4]`, `[TR-Q5]`; GOVERNANCE.md agent rules               | none                                                 |
-| Cross-cutting resources have explicit owners                | Pass               | GOVERNANCE.md owner map (shutdown, org sync, contracts, benchmark)       | none                                                 |
-| Co-changes/conflicts monitored with time-bounded assertions | Partial            | `[TR-Q11]` advisory monthly churn; agent-conflict tracking not automated | acceptable for one maintainer; revisit with a second |
-| Agent effectiveness assessed (disruption + delivery)        | Partial            | delivery outcomes in QUALITY.md DORA; disruption not tracked             | revisit with a second maintainer                     |
-| Enterprise governance / platform teams                      | N/A                | one maintainer; shared platform ownership matches org size               | trigger in the N/A register                          |
+| Item                                                        | Status             | Evidence                                                                                        | Action                                               |
+| ----------------------------------------------------------- | ------------------ | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| Team boundaries align with architecture                     | Pass (lightweight) | one stream-aligned maintainer; documented in README                                             | none                                                 |
+| Agents represented in membership and commit governance      | Pass               | `[TR-Q2]`, `[TR-Q4]`, `[TR-Q5]`; GOVERNANCE.md agent rules                                      | none                                                 |
+| Cross-cutting resources have explicit owners                | Pass               | GOVERNANCE.md owner map (shutdown, org sync, contracts, benchmark)                              | none                                                 |
+| Co-changes/conflicts monitored with time-bounded assertions | Partial            | `[TR-Q11]` advisory monthly churn; agent-conflict tracking not automated; re-checked 2026-12-01 | acceptable for one maintainer; revisit with a second |
+| Agent effectiveness assessed (disruption + delivery)        | Partial            | delivery outcomes in QUALITY.md DORA; disruption not tracked; re-checked 2026-12-01             | revisit with a second maintainer                     |
+| Enterprise governance / platform teams                      | N/A                | one maintainer; shared platform ownership matches org size                                      | trigger in the N/A register                          |
 
 ## 12. Minimum release gate
 
