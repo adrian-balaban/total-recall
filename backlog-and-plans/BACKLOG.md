@@ -5,6 +5,9 @@ now, with the reason and the trigger that would reopen each. Keeping these here
 (instead of as scattered TODO comments that rot) makes the active review set
 unambiguous and lets a future pass triage in one place.
 
+A **Source** marked *(removed)* names a review file that no longer exists in the
+repo; the entry itself is the only remaining record.
+
 Status legend: **DEFERRED** (real work, waiting for a trigger) · **DECIDED**
 (documented as by-design, no change intended). Finished items are removed. Source review files were removed when the `reviews/` folder was
 pruned (2026-07-29); this backlog is now the sole record.
@@ -19,6 +22,7 @@ default** where no line names one. An expired entry is a Fail at the next REVIEW
 ## ⏸️ DEFERRED — waiting for a trigger
 
 ### `install.sh` Step 5c → 7 ordering: Gemini copy predates vector deps
+
 - **Source:** [PLAN-LOCAL-INSTALL-FINAL.md §10](applied/PLAN-LOCAL-INSTALL-FINAL.md#10-follow-ups-found-in-review-to-move-to-backlog).
 - **What:** the Gemini extension (`agy plugin install`, Step 5c) copies the plugin directory
   **before** Step 7 installs the vector-search dependencies, so the Gemini copy never gets
@@ -28,6 +32,7 @@ default** where no line names one. An expired entry is a Fail at the next REVIEW
   user reports semantic search not working.
 
 ### Orphan cache directories after `uninstall`/`claude plugin update`
+
 - **Source:** [PLAN-LOCAL-INSTALL-FINAL.md §10](applied/PLAN-LOCAL-INSTALL-FINAL.md#10-follow-ups-found-in-review-to-move-to-backlog), F4/F5.
 - **What:** `claude plugin uninstall` empties the plugin's entry in `installed_plugins.json` but
   leaves the versioned directory under `~/.claude/plugins/cache/<marketplace>/total-recall/` on
@@ -39,7 +44,8 @@ default** where no line names one. An expired entry is a Fail at the next REVIEW
   Revisit if `claude plugin prune` ships, or write a documented manual cleanup.
 
 ### vault-scan dir-mtime cache (review item 9.1)
-- **Source:** `review-synthetized-25072026.txt` §9.1.
+
+- **Source:** `review-synthetized-25072026.txt` §9.1 *(removed)*.
 - **What:** `reconcileIndex` re-walks the vault on each reconcile even when only
   files changed. A per-directory mtime cache (skip a subtree whose dir mtime is
   unchanged) would cut the walk cost.
@@ -51,11 +57,13 @@ default** where no line names one. An expired entry is a Fail at the next REVIEW
   high mutation score (85.6% in the v1.7.1 run), so a regression there is visible.
 
 ### Mutation-coverage survivors: persistence / vectorStore / embeddings
-- **Source:** `stryker-mutation-audit-26072026.md`; current scores in
-  `reports/mutation/mutation.html` (gitignored).
-- **What:** mutation score is 81.0% (1,586 killed, 310 survived, 63 without coverage;
-  CI run for v1.7.1, 2026-11-06), above the 65% break gate. The lowest
-  modules are `paths.ts` (36.6%), `embeddings.ts` (52.2%), `atomic-write.ts`
+
+- **Source:** `stryker-mutation-audit-26072026.md` *(removed)*; current overall score in
+  `metrics/2.0.0.json`, per-module scores in `reports/mutation/mutation.html` (gitignored).
+- **What:** the overall mutation score is 86% at v2.0.0 (`metrics/2.0.0.json`, measured
+  2026-11-30), above the 65% break gate. The per-module figures below are older (CI run for
+  v1.7.1, 2026-11-06, when the overall score was 81.0%) and have not been re-measured:
+  `paths.ts` (36.6%), `embeddings.ts` (52.2%), `atomic-write.ts`
   (60.9%), `vectorStore.ts` (79.3%, 65 survivors — native
   better-sqlite3/sqlite-vec boundary), `persistence.ts` (82.6%).
 - **Update (1.8.0):** `paths.ts`, `embeddings.ts` and `atomic-write.ts` got dedicated tests (local Stryker run on those modules: 87%, 90%, 91%); `vectorStore.ts` and `persistence.ts` remain.
@@ -65,11 +73,12 @@ default** where no line names one. An expired entry is a Fail at the next REVIEW
   `persistence.ts` (52 survivors, pure logic) first.
 - **Shape when picked up:** one targeted test file per module, same pattern as
   `vault-scan-reconcile.test.ts`. Re-run `npm run mutation` and update the
-  audit file with the new per-module table.
+  per-module figures in this entry.
 
 ### Bounded concurrency for `embedAndUpsert` (tried in 1.3.3, backed out)
-- **What:** `store.ts`/`mutate.ts` call `embedAndUpsert` fire-and-forget, one embed
-  + one sqlite write per memory with no limit. A bulk import or a burst of stores
+
+- **What:** `store.ts`/`mutate.ts` call `embedAndUpsert` fire-and-forget, one embed plus
+  one sqlite write per memory with no limit. A bulk import or a burst of stores
   runs them all at once (the re-embed path already has `REEMBED_CONCURRENCY=8`).
 - **Tried:** a FIFO limiter (2 slots, slot released in `finally`, `flushEmbeddings`
   still waiting for queued jobs). Its unit tests passed, but with it in place the
@@ -84,6 +93,7 @@ default** where no line names one. An expired entry is a Fail at the next REVIEW
   3x before merging, since the abort is intermittent under plain vitest.
 
 ### Atomic writes for memory `.md` files
+
 - **What:** memory `.md` files are written with plain `writeFileSync` in
   `store.ts` and `mutate.ts`. Only the index files are written atomically
   (`persistence.ts` `atomicWrite()`), so any "all vault writes are atomic" rule
@@ -94,19 +104,9 @@ default** where no line names one. An expired entry is a Fail at the next REVIEW
 - **Shape when picked up:** record the decision as an ADR; if accepted, route the
   `.md` writes through `atomicWrite` and add the ADL assertion with its test.
 
-### Ollama + local embedding-model path (minimax family)
-- **What:** proposals for an Ollama-backed local embedder / local-first inference
-  path. Currently the embedder is a local in-process HuggingFace MiniLM; Ollama
-  is supported as a *client* (the vault works regardless of backend) but not as
-  an embedder.
-- **Trigger:** explicit need for a local, non-HuggingFace embedding source
-  (e.g. minimax-family models via Ollama).
-- **Shape when picked up:** pluggable embedder behind the existing `embed()`
-  seam in `src/embeddings.ts`; config-selected. Pin dim-mismatch guards
-  (vectorStore 3.1/3.2) against the new model's dim.
-
 ### Langfuse observability / tracing
-- **Source:** `review-implement-langfuse-25072026.txt`.
+
+- **Source:** `review-implement-langfuse-25072026.txt` *(removed)*.
 - **What:** Langfuse SDK instrumentation for tool-call tracing + eval experiments.
   Not a dependency today.
 - **Trigger:** prod observability / experiment-tracking need. This is a
@@ -114,10 +114,10 @@ default** where no line names one. An expired entry is a Fail at the next REVIEW
   so tracing infra is premature.
 - **Shape when picked up:** optional SDK import gated on a config flag so it
   stays zero-cost when off; instrument the `wrapHandler` boundary in
-  `src/tools/registry.ts` (one span per tool call). See the review file for the
-  full plan.
+  `src/tools/registry.ts` (one span per tool call).
 
 ### index.json has no lock (single-writer assumption)
+
 - **What:** `index.json` is written under a single-writer assumption. Concurrent
   Claude Code windows can clobber runtime-only fields (`accessCount`,
   `lastAccessed`).
@@ -126,23 +126,29 @@ default** where no line names one. An expired entry is a Fail at the next REVIEW
 - **Shape when picked up:** advisory lock or merge-on-read for the runtime-only
   fields, so a stale writer can't overwrite a fresher access record.
 
-### Embedding provider is a hardcoded if/else
-- **What:** `src/embeddings.ts` selects the provider via a hardcoded if/else,
-  blocking the addition of OpenAI/Voyage/Cohere/Ollama embedders without
-  touching core logic.
-- **Trigger:** a second embedding backend is needed (e.g. the Ollama/local path
-  above, or a hosted provider).
+### Pluggable embedding provider (Ollama / local / hosted)
+
+- **What:** `src/embeddings.ts` selects the provider via a hardcoded if/else, so
+  adding an OpenAI/Voyage/Cohere/Ollama embedder means touching core logic. The
+  embedder today is a local in-process HuggingFace MiniLM; Ollama is supported as
+  a *client* (the vault works regardless of backend) but not as an embedder.
+  Earlier proposals asked for an Ollama-backed, local-first embedder (for example
+  minimax-family models).
+- **Trigger:** a second embedding backend is needed: a local, non-HuggingFace
+  source such as Ollama, or a hosted provider.
 - **Shape when picked up:** extract an `EmbeddingProvider` interface + registry
-  map behind the existing `embed()` seam. Pin vectorStore 3.1/3.2 dim-mismatch
-  guards against the new provider's dim.
+  map behind the existing `embed()` seam; config-selected. Pin vectorStore 3.1/3.2
+  dim-mismatch guards against the new provider's dim.
 
 ### npx launcher: `--uninstall` and `--mcp`
-- **Source:** `PLAN-NPX-INSTALL-BOOTSTRAP.md` §10 and §11. The launcher itself (`npx @adrian-balaban/total-recall`) shipped; npm is only an install bootstrap, the plugin code still comes from the `release` branch.
+
+- **Source:** `PLAN-NPX-INSTALL-BOOTSTRAP.md` §10 and §11 *(removed after the launcher shipped, commit `7f12721`)*. The launcher itself (`npx @adrian-balaban/total-recall`) shipped; npm is only an install bootstrap, the plugin code still comes from the `release` branch.
 - **What:** no `--uninstall` (use `claude plugin uninstall total-recall@my-claude-plugins`) and no `--mcp` subcommand that registers the standalone server for Codex-style hosts.
 - **Trigger:** users asking for a one-command uninstall, or for Codex/Cursor installs that need more than the documented `mcpServers` snippet.
 - **Shape when picked up:** extra flags in `bin/cli.mjs` with the same injected-runner tests; `--mcp` must not make npm a second channel for plugin code.
 
 ### Org-sync freshness relies on marker-file polling
+
 - **What:** teammate memories can lag until the next poll/hook fires — there is
   no push path.
 - **Trigger:** team-shared org-vault usage where staleness is felt (banking
@@ -151,6 +157,7 @@ default** where no line names one. An expired entry is a Fail at the next REVIEW
   polling on network filesystems where inotify isn't reliable.
 
 ### state.ts global singletons couple tools/* to one process
+
 - **What:** `state.ts` global singletons couple the whole `tools/*` layer to one
   process, blocking any future multi-tenant/worker-pool design.
 - **Trigger:** scope grows beyond one process per user (multi-tenant SaaS, worker pool).
@@ -158,6 +165,7 @@ default** where no line names one. An expired entry is a Fail at the next REVIEW
   future scope change triages it deliberately instead of rediscovering it.
 
 ### Context graph / temporal relations over memories (Technology Radar Vol 34)
+
 - **Source:** Thoughtworks Technology Radar Vol 34 (2026) — *Context graph*
   (Assess technique) and *Graphiti* (Trial platform, Zep's open-source
   bi-temporal knowledge-graph engine).
@@ -180,9 +188,10 @@ default** where no line names one. An expired entry is a Fail at the next REVIEW
   design philosophy).
 
 ### LLM-driven source-grounded extraction for the PreCompact hook (Technology Radar Vol 34)
+
 - **Source:** Thoughtworks Technology Radar Vol 34 (2026) — *LangExtract* and
   *Docling* (both Trial, Languages & Frameworks); *Structured output from LLMs*
-  (Adopt technique). See the Radar org memory above.
+  (Adopt technique).
 - **What:** `hooks/scripts/extract-and-store-memories.sh` already asks the model
   for structured JSON lines (0–3 learnings) and `store-learning.mjs` writes them
   as `.md` files — this is already the *structured output* pattern. What's missing
@@ -199,11 +208,12 @@ default** where no line names one. An expired entry is a Fail at the next REVIEW
   plugin.
 
 ### Evaluation harness for MCP tool / recall quality (Technology Radar Vol 34)
+
 - **Source:** Thoughtworks Technology Radar Vol 34 (2026) — *DeepEval* (Trial,
   Languages & Frameworks), which now evaluates agentic/multi-turn workflows
   including **MCP-server interactions** (tool correctness, step efficiency, task
   completion). Pairs with the existing **Langfuse observability** DEFERRED entry
-  above. See the Radar org memory above.
+  above.
 - **What:** there is no automated eval of retrieval quality (does `recall_memory`
   return the right memory for a query?) or tool correctness. An earlier eval
   harness was removed as non-essential; this reopens the *idea* at a scoped,
@@ -221,6 +231,7 @@ default** where no line names one. An expired entry is a Fail at the next REVIEW
   generated corpus in CI. Generic `recall_memory` quality is still not evaluated.
 
 ### `config.orgVault` change without restart silently stops org sync
+
 - **What:** `src/paths.ts` resolves `ORG_VAULT` once at module load from
   `loadConfig()` (the exported const is fixed for the process lifetime);
   `src/tools/store.ts` writes org memories to that frozen value. The
@@ -235,6 +246,7 @@ default** where no line names one. An expired entry is a Fail at the next REVIEW
 - **Shape when picked up:** the restart requirement is documented in `docs/HOW-IT-WORKS.md`; the remaining robust fix is to resolve vault paths at use time in `store.ts`/`mutate.ts` instead of importing module-load constants.
 
 ### QUALITY.md figures the metrics snapshot does not compute (P7 step 4 of applied/PLAN-ARCHITECTURE-AS-CODE-COMPLIANCE-FOLLOWUPS.md)
+
 - **What:** `docs/QUALITY.md` was refreshed on 2026-12-01 from `metrics/2.0.0.json` (coverage, mutation score,
   complexity, start time, 20k benchmark, release counts). Still not re-measured: abstractness, instability and
   distance per component (v1.7.1), NDQMS (estimates), the duplication run, lead time and time to restore (v1.6.8),
@@ -246,6 +258,7 @@ default** where no line names one. An expired entry is a Fail at the next REVIEW
 - **Expiry:** 2027-03-31.
 
 ### Make `[TR-Q17]` fail instead of warn (P10 of applied/PLAN-ARCHITECTURE-AS-CODE-COMPLIANCE-FOLLOWUPS.md)
+
 - **What:** `[TR-Q17]` warns when a function first added in an agent-authored commit reaches
   `MAX_CC_AGENT` (5). Decide whether it becomes a failing check, and at what limit. While at it,
   confirm on a real pull request that `commit-trailer.yml` fails a trailer-less agent commit (verified
@@ -257,6 +270,7 @@ default** where no line names one. An expired entry is a Fail at the next REVIEW
 - **Expiry:** 2027-06-30.
 
 ### REVIEW.md pass at the post-follow-ups baseline (§4 of applied/PLAN-ARCHITECTURE-AS-CODE-COMPLIANCE-FOLLOWUPS.md)
+
 - **What:** walk `plugins/total-recall/architecture/REVIEW.md` at the current `main`: move the baseline,
   close or re-date the §1, §4, §5, §6, §7, §8 and §10 Partials now that `TR-P8`, `TR-P9`, `TR-C10`,
   `TR-C13` and `TR-Q17` exist, and check that no BACKLOG entry has expired.
@@ -265,6 +279,7 @@ default** where no line names one. An expired entry is a Fail at the next REVIEW
 - **Expiry:** 2027-03-31.
 
 ### Contributor License Agreement and CLA Assistant (Phase 2b of applied/PLAN-RELICENSING-AGPL.md)
+
 - **What:** the CLA text (`CLA.md`, Harmony or Apache ICLA plus an explicit relicensing
   clause, read by a lawyer), linked from `CONTRIBUTING.md`, and CLA Assistant installed as a
   required check on `main` with `dependabot[bot]` exempt. Steps in the plan's Phase 2b.
@@ -273,12 +288,41 @@ default** where no line names one. An expired entry is a Fail at the next REVIEW
 - **Shape when picked up:** one legal-reviewed document + GitHub app setup; no code.
 - **Expiry:** 2027-06-30.
 
+### Signed releases: commits, tags and build provenance ([PLAN-SIGNED-RELEASES.md](PLAN-SIGNED-RELEASES.md))
+
+- **What:** none of the plan's stages has started (checked 2026-12-01): `release.yml` has no
+  attestation step, "Require signed commits" is off on `main`, and maintainer commits are not
+  signed. README L20 still says "the plugin is **not signed**", which is accurate. The plan's §7
+  lists four maintainer decisions (signing key, the branch rule, a verification-only `dist/`
+  archive, whether Stage 3 is wanted), none answered.
+- **Trigger:** a consumer or a deployment target (for example the banking one) asks for
+  verifiable releases, or the maintainer answers §7.
+- **Shape when picked up:** Stage 1 is maintainer-only (about 10 minutes); Stage 2 is one PR to
+  `release.yml` plus doc changes (plan §4).
+- **Expiry:** 2027-06-30.
+
+### Host verification: Copilot / Visual Studio spike and client-level install tests
+
+- **Source:** step 1 of [applied/PLAN-FOR-COPILOT-VS-PLUGIN-WITH-CLAUDE-MODELS.md](applied/PLAN-FOR-COPILOT-VS-PLUGIN-WITH-CLAUDE-MODELS.md);
+  T1/T2 in [PLAN-README-PERSONA-OPTIMIZATION.md](PLAN-README-PERSONA-OPTIMIZATION.md) §8.
+- **What:** never run, because no client was available. (1) Install the plugin in VS Code
+  Copilot (agent-plugin route) and in Visual Studio with a Claude model; record which hook events
+  fire, the stdin fields, the MCP tool-name format, matcher handling and whether `sessionStart`
+  honours `additionalContext`. Step 3's per-host hook output envelope waits on these fixtures.
+  (2) Install on Cursor, Windsurf and one `mcpServers`-format client (Claude Desktop first):
+  `./install.sh -y`, add the server, restart, `get_stats`, store and recall a memory.
+- **Trigger:** one of those clients is at hand.
+- **Shape when picked up:** a host matrix in `INSTALL.md`, one smoke entry per host in
+  `RELEASE-SMOKE-TEST.md`, and the README **Tested** column flipped only for hosts that pass.
+- **Expiry:** 2027-06-30.
+
 ---
 
 ## ✅ DECIDED — documented as by-design, no change intended
 
 ### rerank silent degradation (no-embedder → score 0, original order)
-- **Source:** `review-synthetized-25072026.txt`; contract comment in
+
+- **Source:** `review-synthetized-25072026.txt` *(removed)*; contract comment in
   `src/tools/rerank.ts` (1.0.133).
 - **Decision:** "always answer" policy shared with `recall_memory` — a missing
   embedder returns the full candidate set at score 0 rather than dropping it or
@@ -286,7 +330,8 @@ default** where no line names one. An expired entry is a Fail at the next REVIEW
   nothing because the embedder is absent.
 
 ### auto-reconcile 10s poll (no fs.watch)
-- **Source:** `review-synthetized-25072026.txt`; contract comment in
+
+- **Source:** `review-synthetized-25072026.txt` *(removed)*; contract comment in
   `src/auto-reconcile.ts` (1.0.133).
 - **Decision:** fixed 10s poll instead of `fs.watch`. The reconcile marker is
   written by a *separate* hook process; `fs.watch` only delivers in-process

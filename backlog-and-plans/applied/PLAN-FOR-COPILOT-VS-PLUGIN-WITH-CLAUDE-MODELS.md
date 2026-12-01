@@ -1,6 +1,6 @@
 # 🧭 Final plan: Total Recall in VS Code and Visual Studio with Claude models
 
-Status: **steps 0, 2, 3, 5, 6 done; step 4 partly done (installer, Windows fix); step 1 not run (no Copilot or Visual Studio client available)**; updated 2026-11-06 · Date: 2026-10-30 · Baseline: `main` at `966d4c2` (v1.3.4)
+Status: **closed 2026-12-01 (moved to `applied/`).** Steps 0, 2, 3, 5, 6 done; step 4 partly done (installer, Windows fix); step 1 not run (no Copilot or Visual Studio client available). Step 1, and step 3's per-host envelope that depends on it, are tracked in `BACKLOG.md` → "Host verification: Copilot / Visual Studio spike and client-level install tests". · Date: 2026-10-30 · Baseline: `main` at `966d4c2` (v1.3.4); the plugin is at 2.0.0 at closing
 
 Merges three reviews:
 
@@ -56,7 +56,7 @@ Merges three reviews:
 
 ## 🛠️ Plan
 
-![Order of work](../docs/diagrams/copilot-plan.svg)
+![Order of work](../../docs/diagrams/copilot-plan.svg)
 
 Every step is one PR that keeps `npm test`, `test:integration` and `validate_architecture` green.
 
@@ -69,7 +69,7 @@ Every step is one PR that keeps `npm test`, `test:integration` and `validate_arc
 | 2 ✅ 1.4.1 (#15) | **PATH traps** | Add an MCP launcher that resolves node the way `_resolve-node.sh` does. Add `_resolve-claude.sh`, which probes `~/.vscode*/extensions/anthropic.claude-code-*`, and use it in `install.sh` and `extract-and-store-memories.sh`. | The server starts with `env -i HOME=$HOME`; PreCompact runs with only the bundled binary |
 | 3 ✅ 1.4.2 (#16), envelope per host waits for step 1 | **Host-tolerant hooks** (after 1.4.0) | Hook scripts accept Copilot payload variants (snake/camel case, `toolName`, VS Code MCP tool names) and match tool names inside the script (`[TR-C4]`, enforced in the script). Output uses the right envelope per host. Fixtures come from the spike. | New tests with Copilot-shaped stdin; org sync fires for Copilot tool names |
 | 4 🟡 1.6.0 (#18), Windows #44 | **Installers + docs** | `install.sh --vscode` (user `mcp.json`, `servers` schema, absolute paths) as the fallback when agent plugins are off. A Visual Studio `.mcp.json` snippet. An optional `adl.instructions.md`. | Idempotent-merge tests on a temp HOME, as in B |
-| 5 🔄 PR #17 (1.5.0) | **Server context** (after 1.4.0) | Richer `instructions` (retrieval order, capture rules). Resources: `total-recall://index` (with `[TR-D12]` framing and `orgInjection`) and `total-recall://sync-status`. Prompts: `memory-workflow` and `extract-session-learnings` (the stand-in for PreCompact). New `[TR-C7]`: resources and prompts never change `tools/list`. | `[TR-C7]` test; `tools/list` golden unchanged (`[TR-C1]`) |
+| 5 ✅ 1.5.0 (#17) | **Server context** (after 1.4.0) | Richer `instructions` (retrieval order, capture rules). Resources: `total-recall://index` (with `[TR-D12]` framing and `orgInjection`) and `total-recall://sync-status`. Prompts: `memory-workflow` and `extract-session-learnings` (the stand-in for PreCompact). New `[TR-C7]`: resources and prompts never change `tools/list`. | `[TR-C7]` test; `tools/list` golden unchanged (`[TR-C1]`) |
 | 6 ✅ 1.7.0 | **Explicit org-sync mode** | Config `orgSync: "hook" \| "server"`, default `hook`; the user sets `server` for Visual Studio (INSTALL.md says how; the installer does not write it). In `server` mode the server enqueues the job and drains it through `sync-org-memory.mjs` under the existing lock (`[TR-W5]`). The privacy filter is unchanged (`[TR-D3]`). Run the H1 snapshot on shutdown. Write the ADR first, then reword `[TR-R4]`. | Tests for both modes; no double push when both run |
 
 ## 📝 ADR draft for step 6: `orgSync: hook | server`
@@ -92,7 +92,7 @@ Status: **accepted 2026-11-06** (stored as a `decisions` memory tagged `no-prune
 
 ## 🚫 Rejected or deferred
 
-- **Windows-specific fixes** (`node.exe` handling, Windows hook paths): out of scope; the plan targets Linux and macOS.
+- **Windows-specific fixes** (`node.exe` handling, Windows hook paths): out of scope; the plan targets Linux and macOS. The one exception is `install.sh --vscode` on Windows (B1–B3), fixed separately in #44 and listed under step 4.
 - **Client sniffing (`lifecycleMode: auto`)**: replaced by explicit config (step 6).
 - **New `get_memory_index` tool**: replaced by a resource plus a prompt (step 5).
 - **`install.sh` editing VS Code `settings.json`**: deferred until the spike shows that agent plugins are not enough.

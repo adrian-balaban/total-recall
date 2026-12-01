@@ -1,0 +1,6 @@
+// markdownlint config (markdownlint-cli2). Defaults apply except as noted.
+{
+  "default": true,
+  // Line length: the docs use long table rows and unwrapped bullets throughout.
+  "MD013": false
+}
