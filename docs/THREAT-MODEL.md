@@ -2,7 +2,7 @@
 
 [← README](../README.md) · [SECURITY.md](../SECURITY.md) (how to report, and the user-facing summary)
 
-A first threat model for Total Recall 1.8.x, written from the code and the existing docs. It follows the Technology Radar's advice (Vol 35, Adopt: threat modeling) for tools that feed text to a language model: prompt injection and autonomous action are the main risks, so the model below starts from *what text reaches the model and what the model can then do*. It has not been reviewed by anyone outside the project and is not a penetration test. Every mitigation named here has a test or an ADL rule you can run; where there is none, it says so.
+A first threat model, written against Total Recall 1.8.x from the code and the existing docs. It was refreshed for 2.0.1 on 2026-12-01; see "Additions since 1.8.x" below. The fixes already made are listed in [VULNERABILITIES.md](../VULNERABILITIES.md). It follows the Technology Radar's advice (Vol 35, Adopt: threat modeling) for tools that feed text to a language model: prompt injection and autonomous action are the main risks, so the model below starts from *what text reaches the model and what the model can then do*. It has not been reviewed by anyone outside the project and is not a penetration test. Every mitigation named here has a test or an ADL rule you can run; where there is none, it says so.
 
 ## 1. What is protected
 
@@ -88,3 +88,11 @@ Each row gives the attacker's goal, how it can happen, what stops it today, and 
 ## 6. Keeping this current
 
 Review this page whenever a feature adds a new way for text to reach the model, a new process the server starts, or a new place data is sent. The security-relevant ADL rules (`data-governance.adl`, `runtime-safety.adl`, `contracts.adl`) are the machine-checked part; this page is the human-readable part and can drift.
+
+## Additions since 1.8.x
+
+- **Org index framing (T1).** Since 1.10.0, `defuseOrgTags` neutralises the framing delimiter inside teammate-written titles and tags, in both the SessionStart hook and the `total-recall://index` resource (V2 in VULNERABILITIES.md).
+- **npx launcher.** `npx @adrian-balaban/total-recall` runs `claude plugin install` and then the installed plugin's `install.sh`. Its npm provenance covers only the launcher; the plugin comes from the unsigned `release` branch (V6).
+- **Local-clone channel.** `./install.sh` from a clone builds and installs that clone, including uncommitted changes, with no CI gate in between (SECURITY.md, "Other data flows").
+- **Server-mode org sync.** With `orgSync: "server"` the MCP server starts `hooks/scripts/sync-org-memory.sh` with the user's git credentials; the same privacy filter and lock apply.
+- **Session-end capture.** The capture run also happens at session end; `TR_SESSION_END_EXTRACT=0` switches that part off, the PreCompact part cannot be switched off (V4).

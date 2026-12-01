@@ -219,6 +219,15 @@ Both vaults open as Obsidian vaults.
 - `[[wikilinks]]` are indexed as words; the link graph is not used.
 - Do not use Obsidian Sync on the org vault: only total-recall's git sync runs the privacy filter.
 
+### When a hand edit takes effect
+
+| Change made in Obsidian | When it takes effect |
+|---|---|
+| Edit the text, title or tags of an existing note | After a new session (Claude Code), or after a restart or `rebuild_index` (other assistants). |
+| Add a note in a category folder | Not documented separately. Run `rebuild_index`, then check the count with `get_stats`. |
+| Rename or move a note | The key changes, because it comes from the path. |
+| Delete a note | Not documented. Run `rebuild_index`, then check with `get_stats`. |
+
 ## 📡 Design context
 
 Several techniques from the [Thoughtworks Technology Radar Vol. 34](https://www.thoughtworks.com/radar) are used here: progressive context disclosure (only the index is injected), mutation testing (a Stryker gate in CI), plugin-marketplace distribution, structured output from the capture hook, and keeping system operations (git, indexing) in plain scripts rather than MCP tools. Future directions, each with the trigger that would start it, are in [BACKLOG.md](../backlog-and-plans/BACKLOG.md).

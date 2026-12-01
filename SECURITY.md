@@ -48,3 +48,15 @@ At PreCompact (and session end, where the host has it), a nested `claude -p` run
 - **`index_architecture` accepts any directory** the server can read, not only the current project. `get_architecture_context` returns org guardrails unframed (see [SPEC-DRIVEN.md](docs/SPEC-DRIVEN.md#org-guardrails)).
 
 See also the README's privacy section and the [threat model](docs/THREAT-MODEL.md), which lists each way text can reach the model and what stops it.
+
+## Erasing a memory
+
+The plugin's tools do not erase every copy. To erase one memory completely:
+
+1. **Delete it** with `delete_memory`. This removes the file, its index entries and (best effort) its vector, but not the earlier versions archived in `.superseded/`: delete those yourself.
+2. **Rewrite the personal vault's history.** The vault's local git repo keeps earlier versions. Back up the vault first. Then, from inside the vault (`cd ~/.total-recall/personal-vault`), remove the file from history, for example with `git filter-repo --force --path <relative path> --invert-paths` (install git-filter-repo separately; `--force` is needed because the vault is not a fresh clone), and expire the reflog and prune: `git reflog expire --expire=now --all && git gc --prune=now`.
+3. **Check the derived data.** Run `rebuild_index`. The vector removal in step 1 is best effort; if in doubt, delete `vectors.db`, which is derived from the `.md` files and rebuilt.
+4. **Team repo (only for `org` memories).** Delete the memory, rewrite the `knowledge` branch's history the same way, force-push, and ask every teammate to re-clone. Teammates' clones, the git host's caches, forks, pull-request references and backups are outside this plugin and must be handled separately.
+5. **Your own copies.** Backups, Obsidian Sync or cloud-folder copies of the vault also keep the memory and must be deleted.
+
+Steps 2 and 4 rewrite git history, so they affect everyone who shares the repo.

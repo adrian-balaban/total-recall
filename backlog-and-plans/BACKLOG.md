@@ -21,16 +21,6 @@ default** where no line names one. An expired entry is a Fail at the next REVIEW
 
 ## ⏸️ DEFERRED — waiting for a trigger
 
-### `install.sh` Step 5c → 7 ordering: Gemini copy predates vector deps
-
-- **Source:** [PLAN-LOCAL-INSTALL-FINAL.md §10](applied/PLAN-LOCAL-INSTALL-FINAL.md#10-follow-ups-found-in-review-to-move-to-backlog).
-- **What:** the Gemini extension (`agy plugin install`, Step 5c) copies the plugin directory
-  **before** Step 7 installs the vector-search dependencies, so the Gemini copy never gets
-  hybrid vector search — it stays on TF-IDF only. This predates the local-install channel and
-  affects every install path (marketplace, npx, `--local`) the same way.
-- **Trigger:** low priority; revisit when touching `install.sh`'s step ordering, or if a Gemini
-  user reports semantic search not working.
-
 ### Orphan cache directories after `uninstall`/`claude plugin update`
 
 - **Source:** [PLAN-LOCAL-INSTALL-FINAL.md §10](applied/PLAN-LOCAL-INSTALL-FINAL.md#10-follow-ups-found-in-review-to-move-to-backlog), F4/F5.
@@ -268,6 +258,7 @@ default** where no line names one. An expired entry is a Fail at the next REVIEW
 - **Shape when picked up:** change the test's `console.warn` into an assertion (or a shrinking baseline like
   `[TR-Q9]`); record the decision in GOVERNANCE §2.
 - **Expiry:** 2027-06-30.
+- **Decision (2026-12-01):** stays a warning (D4 in PLAN-2.0.x-AUDIT-AND-TEST-REFRESH.md); re-evaluate at expiry.
 
 ### REVIEW.md pass at the post-follow-ups baseline (§4 of applied/PLAN-ARCHITECTURE-AS-CODE-COMPLIANCE-FOLLOWUPS.md)
 
@@ -317,6 +308,41 @@ default** where no line names one. An expired entry is a Fail at the next REVIEW
 - **Expiry:** 2027-06-30.
 
 ---
+
+### Organisation off-switch for automatic capture (PreCompact)
+
+- **What:** the PreCompact capture cannot be disabled; the session-end part has an env-var switch (`TR_SESSION_END_EXTRACT=0`) with no documented config or fleet route. A data-protection officer cannot enforce "no transcript leaves the machine" (see the compliance review in PLAN-README-PERSONA-OPTIMIZATION.md §11).
+- **Trigger:** an organisation has to deploy the plugin where transcripts must not reach the model provider.
+- **Shape when picked up:** a `config.json` key (and an env override) read by both hooks, with the switch documented in INSTALL.md and README; tests on both hooks.
+- **Expiry:** 2027-06-30.
+
+### Read-only tool profile for agents
+
+- **What:** every tool is write-capable, and there is no read-only profile, so an agent cannot get `recall_memory` without `store_memory(force)` and `delete_memories`. The only allow-list is the `specDriven.tools` setting, which covers the architecture tools alone.
+- **Trigger:** the plugin is put under an agent that should only read memory.
+- **Shape when picked up:** a config profile (for example `"toolProfile": "read-only"`) that registers only the read tools; `tools/list` golden updated under [TR-C1].
+- **Expiry:** 2027-06-30.
+
+### Supported version pin for fleets
+
+- **What:** the install path reads the moving `release` branch, so no supported way exists to hold a version, although release tags exist. The pin is documented as absent (INSTALL.md).
+- **Trigger:** a fleet or a regulated team has to install a fixed version.
+- **Shape when picked up:** an installer option that takes a tag and checks out the matching `release` tree (or the tag's tree); documented with a test.
+- **Expiry:** 2027-06-30.
+
+### Cucumber and CI tagging route for ADL coverage
+
+- **What:** `.feature` files and step-definition files are not scanned, so Cucumber users have no route for ADL tags. The only CI recipe is to copy a repo-internal TypeScript test (`src/__tests__/architecture/adl-coverage.test.ts`), which does not help a Java or Python team.
+- **Trigger:** a team outside TypeScript asks to gate a pipeline on ADL coverage.
+- **Shape when picked up:** a small CLI (exit code, optional JUnit XML) that runs the same indexer, plus scanned-extension documentation.
+- **Expiry:** 2027-06-30.
+
+### Confirmation before an `org` push
+
+- **What:** the model chooses the `org` tag, and a tagged memory is pushed without asking. This is the main exfiltration path when a prompt injection steers the assistant.
+- **Trigger:** a team reports an unwanted push, or the threat model is re-run for an org deployment.
+- **Shape when picked up:** an opt-in `orgPushConfirm` setting that makes the tool return a confirmation request before the sync runs; tests for both modes.
+- **Expiry:** 2027-06-30.
 
 ## ✅ DECIDED — documented as by-design, no change intended
 

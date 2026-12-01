@@ -595,3 +595,142 @@ G9–G14 and T6–T9 add about +170 prose words to each README, on top of §10.5
 7. Adopt T6–T9 (capture and deletion facts). They are the main new trust facts and cost about 80 words.
 8. Move Team setup steps to INSTALL.md to pay for 7 (or accept about 2,250 words).
 9. File B1–B8 as issues. B1–B3 block Windows users, so fix them before any Windows claim is made.
+
+## §11 Round 4 (2026-12-01, on `main` at `35cb8e5`)
+
+Run as specified in §0 with the amendments in `applied/PLAN-README-REVIEW-2026-11-20.md` (Phase 3): 15 personas in parallel, one read-only subagent each; the spec-driven A/B/C vote removed and replaced by a verdict on the shipped At a glance line; E1–E8 marked fixed. Edits: this section only. Nothing committed.
+
+### §11.1 Method and reliability
+
+- Brief: `/tmp/…/scratchpad/round4-brief.md` (required reading of 12 docs, FILES OPENED list, findings table).
+- **Reports that did not meet the brief** (partial reads of required files): persona 1 (AI developer, read only part of VULNERABILITIES and BACKLOG), persona 7 (security, grepped four required files), persona 9 (newcomer, read part of HOW-IT-WORKS, VULNERABILITIES and RELEASE-SMOKE-TEST), persona 15 (Romanian reader, read only the two READMEs). Their findings are used only where another report or a source check corroborates them.
+- **Brief violations**: persona 12 used the plugin's `CLAUDE.md` (outside the doc set) for its Node 26 claim; the claim is checked in §11.3.
+- Coordinator checks: §11.3 lists what was verified against the repo. Everything else in §11.4–§11.7 is **unverified** unless marked.
+
+### §11.2 Spec-driven line (At a glance, EN and RO L24)
+
+| Verdict | Personas |
+|---|---|
+| Works as is | 7 (security), 10 (Windows), 11 (platform), 12 (contributor) |
+| Works with a change | 1, 2, 3, 4, 5, 9, 13, 14, 15 |
+| Does not help this persona | 8 (compliance) |
+| No verdict given | 6 (data engineer) |
+
+Common change requests: say who it is for in plain words (9, 13), say the cost in tokens (1, 2, 5, 11), name the caveat that tests are not run and that a commented-out test still counts (3, 14), and say `index_architecture` can read any directory (7). Persona 13 suggests moving the audience tag to the front; persona 14 gives a shorter wording with the caveat in it. **Decision for the maintainer:** choose the wording; the EN and RO lines must match.
+
+### §11.3 Coordinator verification (claims checked against the repo)
+
+| Claim | Source | Result |
+|---|---|---|
+| Privacy filter detects cards, IBANs, phones, emails and labelled secrets | `src/privacy-filter.ts` (CC_CANDIDATE_RE, IBAN_CANDIDATE_RE, PHONE_RE, EMAIL_RE, LABELED_GENERIC_RE) | **Confirmed** |
+| Privacy filter does not detect names, addresses or national IDs (CNP) | `grep` for name/address/national patterns in `privacy-filter.ts`: none | **Confirmed** (compliance F4) |
+| Node 26 is required for development | `.github/workflows/mutation.yml` uses `node-version: '26'` | **Confirmed for CI** |
+| A root `.nvmrc` pins Node | root `.nvmrc` contains `26`; `mise.toml` is present too | **Confirmed** (corrected: the first coordinator check misread its own output) |
+| Exactly 22 tools documented | `docs/TOOLS.md` has 22 tool rows | **Confirmed** |
+| `TR_SESSION_END_EXTRACT` is read only by a hook script, with no config route | used in `hooks/scripts/session-end.sh`; absent from `hooks.json`, `install.sh` and `src/` | **Confirmed** (no documented way to set it) |
+| No CLA check gates merges | no CLA workflow in `.github/workflows`; `CONTRIBUTING.md` says the CLA is being set up | **Confirmed** |
+| `adl-coverage.test.ts` is a repo file teams can copy | `src/__tests__/architecture/adl-coverage.test.ts` | **Confirmed** (corrected: the first search covered only the top level) |
+| Gemini gets no semantic search (BACKLOG) | `install.sh` installs the Gemini extension before the vector deps (step ordering); BACKLOG says so | **Plausible**: docs contradict it; not run end to end |
+| PreCompact cannot be disabled | `hooks.json` and the docs; no switch found | **Confirmed** (already KNOWN, V4) |
+| The org `index.json` is committed and not rebuilt (architect A1) | HOW-IT-WORKS L31; README L134 | **Confirmed** by the docs; the invariant "every index is derived" is therefore too absolute |
+| Stale version labels (THREAT-MODEL "1.8.x", VULNERABILITIES "1.9.x") | docs/THREAT-MODEL.md L5; VULNERABILITIES.md L6 | **Confirmed** (raised by 6 personas) |
+| Smoke test not recorded for 1.10.0 or 2.0.0 | RELEASE-SMOKE-TEST L107–118 | **Confirmed** (fixed in 51de1cf) |
+
+### §11.4 Consolidated findings, high severity (corroborated by two or more personas unless noted)
+
+| # | Finding | Raised by | Status |
+|---|---|---|---|
+| H1 | The README does not say the npx and marketplace paths install unsigned code from the `release` branch; the npm provenance badge covers only the launcher | 7, 5, 11 | Plausible; KNOWN V6, not in the install steps |
+| H2 | No pin for a version or a commit; `release` is force-pushed, so a SHA pin is unreliable | 5, 7, 11 | KNOWN (INSTALL L232); the fleet/ops reviewers want a supported pin |
+| H3 | Automatic capture cannot be turned off for PreCompact; the session-end switch is an env var with no config route | 1, 7, 8, 2, 11 | Confirmed (see §11.3) |
+| H4 | No erasure runbook; deleted memories stay in git history and `.superseded/` | 8, 3 | Plausible; the team-repo history rewrite is in SECURITY L42 but not a runbook |
+| H5 | Team access model unclear: which branch to protect, and whether members need push rights | 3 | Plausible; SECURITY L28 vs INSTALL L177 wording |
+| H6 | No supported way to correct or retire a colleague's memory | 3 | Plausible (tools refuse other authors' org memories; no documented path) |
+| H7 | The privacy filter is overstated: names, addresses and national IDs are not detected | 8, 7 | **Confirmed** (§11.3) |
+| H8 | Gemini is marked Tested and semantic search is described as default, but Gemini gets text search only | 2 | Plausible (§11.3); needs a doc fix |
+| H9 | The instruction file for Gemini, Copilot and Cursor is never named; the CLAUDE.md block is Claude-specific | 2, 1 | Plausible (not checked) |
+| H10 | Tool contract undocumented (no argument or return tables) | 1 | **Confirmed** (TOOLS.md has one line per tool) |
+| H11 | No way to run the plugin under a custom agent; every tool is write-capable, so an agent cannot get read-only access | 1 | Plausible; a design gap, not a doc fix |
+| H12 | Fleet install: `-y` exits 0 even without MCP registration; `--strict` is documented only in INSTALL.md | 11 | Plausible (INSTALL L221–222) |
+| H13 | Offline and air-gapped install is one sentence; the model cache layout is undocumented | 11 | Plausible; needs a recipe |
+| H14 | The quick-start order puts "From source" first and the npx path reads like an aside | 9, 13, 2 | Plausible |
+| H15 | Cucumber has no tagging route; the only CI advice is a repo-internal TypeScript file | 14 | Partly confirmed (the Cucumber limit is in SPEC-DRIVEN L25); the CI file claim unverified |
+| H16 | The spec-driven tagging rules are one dense paragraph; `@Tag` and Playwright `tag:` do not match and are not called out | 14 | Plausible (SPEC-DRIVEN L25) |
+| H17 | "Every index is derived" is contradicted by the committed org `index.json` | 4 | **Confirmed** (§11.3) |
+| H18 | Edit timing is undocumented: when a hand edit becomes visible, and what a rename costs | 13 | Plausible (HOW-IT-WORKS L214–216) |
+
+### §11.5 Medium and low findings (one persona unless noted; not verified individually)
+
+- **Windows (10):** the shell is never named for most steps; "untested on Windows" appears only in INSTALL and README L153; the Build Tools caveat for `better-sqlite3` is missing from the README; the MCP JSON example uses a Unix path. VS Code's default PowerShell terminal is not mentioned.
+- **Contributor (12):** CONTRIBUTING lacks the branch model, the PR gate, the commit trailer rule and a test sequence. Only the **Node 26** point is confirmed (§11.3).
+- **Newcomer (9):** `~/.claude/CLAUDE.md` has no command to edit it; `~` on Linux and macOS is not defined; there is no expected output for the install; "harness" and `.remember/` are unexplained.
+- **Team lead (3):** the full teammate command is missing from the README; `orgInjection` is per machine, so a lead cannot enforce it; a blocked push is only warned about at the next session start; the rollout checklist has no "brief the team" step.
+- **Compliance (8):** no data-protection section (purpose, categories, recipients, retention, transfers); the author gets no data is stated only loosely; the `author` field records OS usernames in git history.
+- **Security (7):** the local-clone channel includes uncommitted files; the default profile's native vector stack is outside the `npm audit` gate; the model download has no pinned revision; the auto-tag push is an exfiltration route under prompt injection.
+- **Architect (4):** the invariants table omits the non-atomic `.md` writes and the single-writer index; `ARCHITECTURE.md` is mostly images; the supersession story has two mechanisms.
+- **Data engineer (6):** the JSON export is lossy and goes through model context; the crash-truncation risk for `.md` files is absent from the README Limits.
+- **Obsidian (13):** the ignored folder names (`projects`, `templates`, `.obsidian`) are not warned about in the README; block-list YAML for `tags` may be dropped (unverified).
+- **Platform (11):** the model cache layout and the Complete profile's `npm install` are undocumented for offline use; no upgrade-and-verify recipe.
+- **QA (14):** the 86% mutation score covers 19 modules, which the README does not say; the test counts and the mutation score are from different runs.
+- **AI developer (1):** `index_architecture` reads any readable directory; no read-only profile exists.
+
+### §11.6 Stale or inconsistent facts
+
+- THREAT-MODEL.md ("1.8.x") and VULNERABILITIES.md ("1.9.x") do not match 2.0.0 (raised by 1, 2, 3, 7, 13).
+- The org `index.json` exception is not in the invariants table (raised by 4).
+- BACKLOG per-module mutation figures are v1.7.1 and differ from QUALITY.md's weakest-module list (raised by 14).
+
+### §11.7 Proposed changes (for approval; nothing applied)
+
+1. **Doc fixes, low risk:** the version labels (§11.6); the 19-module qualifier on the mutation score; the Node requirement split into "install" and "develop" in CONTRIBUTING; a Gemini line in the support table; the `~/.claude/CLAUDE.md` command; the Windows shell notes; the privacy-filter wording in README L12.
+2. **Doc additions, medium effort:** a data-protection facts table; an erasure runbook; an edit-timing table; a fleet and offline section; a contributor section (branches, gate, commit trailer, test sequence); a tool-argument reference.
+3. **Product work, not README wording:** an organisation off-switch for PreCompact capture; a read-only tool profile; a supported version pin; a Cucumber and CI tagging route; a confirmation step before an `org` push.
+4. **Decisions for the maintainer:** the spec-driven wording (§11.2); whether to ship the product changes in §11.7.3 or list them in the backlog; the EN/RO wording of each change.
+
+### §11.8 Prose word count
+
+Not measured in this round. The §4 method (prose only, code blocks excluded) has not been run on the current text, so no before and after figure is given.
+
+### §11.9 Applied (2026-12-01, uncommitted)
+
+Maintainer approved "apply all, without commit". §11.7 items 1 and 2 are applied; item 3 is recorded as backlog entries; item 4 is decided as stated below.
+
+- **Spec-driven line (EN and RO L24):** the consensus wording from §11.2, with the token cost (about 1,400–1,600 per session), the text-match caveat (a disabled test still counts), and the ADL definition in plain words.
+- **Privacy (EN and RO L12, L165, L169):** the filter's real coverage (cards, IBANs, formatted phones, personal emails), what it misses (names, addresses, national ID numbers), and the disk encryption advice.
+- **Support and maturity (EN and RO L19–20):** the CLA wait for outside pull requests, no SLA and no promised release schedule, only the latest release gets fixes, the mutation score's 19-module scope.
+- **Quick start (EN and RO L30, L47, L53, L149):** `claude` CLI listed, Git Bash for the shell steps, Windows noted as untested, `--strict` for fleets, the Linux and macOS `~` command, Gemini marked text-search only.
+- **Data protection facts (EN and RO, new table before Team setup):** personal data in scope, location, recipients, retention, encryption, transfers. The maintainer receives nothing.
+- **Erasing a memory (SECURITY.md, new section; linked from README and RO):** the five-step runbook. The tools do not document whether `delete_memory` removes `.superseded/` copies, so the runbook says to check.
+- **Edit timing (HOW-IT-WORKS, Obsidian section, new table):** only what the docs state. New, deleted and moved files are marked "not documented" with a `rebuild_index` and `get_stats` check.
+- **Fleet and offline (INSTALL.md):** an offline recipe (untested); release tags exist but the install path has no pin.
+- **Contributor (CONTRIBUTING.md):** the test sequence in CI order, Node 26 for development (`.nvmrc`, `mise.toml`), the branch model, the checks each workflow runs, and the commit trailer as advisory (the check does not block).
+- **Versions:** THREAT-MODEL and VULNERABILITIES now say what was audited and what the fix status covers.
+- **Tool reference (docs/TOOLS.md):** an argument table for all 22 tools (98 arguments), generated from the server's `tools/list` schemas, with the regeneration steps.
+- **Backlog (product work, §11.7.3):** five DEFERRED entries with triggers and an expiry of 2027-06-30: the PreCompact off-switch, a read-only tool profile, a version pin for fleets, a Cucumber and CI route for ADL tags, and confirmation before an `org` push. No code was changed.
+
+**Not done, and why:**
+
+- **Word budget:** prose rose by about 318 words in README.md and 334 in README-ro.md (method of §11.8: prose only, code excluded; before 2,757 / 2,779). The plan says cuts must pay for additions, and I made none. Choosing those cuts (for example, moving the Team setup steps to INSTALL.md, §10.6 item 8) is a maintainer decision.
+- **"Issue first" line (CONTRIBUTING):** this is my addition from the contributor review. It sets an expectation, so confirm it.
+- **Not run end to end** (§11.3): the Gemini and CLA claims. The `adl-coverage.test.ts` file exists (`src/__tests__/architecture/`), but the docs do not yet explain how to copy it.
+
+**Other checks:** all links in the ten changed docs resolve. The changed docs lint clean, apart from issues that were already in the committed files (HOW-IT-WORKS MD040 ×3, INSTALL MD040 ×2 and MD012 ×1). The plugin was rebuilt to generate the tool reference; `dist/` is gitignored.
+
+### §11.10 Review corrections (2026-12-01, uncommitted)
+
+A review of §11.9 against this plan's rules found errors in the applied changes. All are fixed:
+
+1. CONTRIBUTING said there is no `.nvmrc`; a root `.nvmrc` (`26`) and `mise.toml` exist. §11.3 corrected to Confirmed.
+2. The CONTRIBUTING test sequence put `build` last while claiming CI order; CI builds before the tests (some tests import `dist/`). Reordered, and the duplicate `npm test` dropped.
+3. BACKLOG said `adl-coverage.test.ts` was not found; it is at `src/__tests__/architecture/`. §11.3 corrected to Confirmed.
+4. SECURITY's runbook said it was unknown whether `delete_memory` removes `.superseded/` copies. The code shows it does not (`mutate.ts`, `bulk.ts`); it does remove the vector, best effort (`mutate.ts:216`). Steps 1 and 3 reworded.
+5. The `git filter-repo` command would fail outside the repo and on a non-fresh clone. Now run from inside the vault with `--force`.
+6. The data-protection table said downloads send no personal data; a download request sends the IP address. Reworded.
+7. The same table left out the Gemini case (capture sends the transcript to Claude). Added.
+8. README L12 said "personal email addresses"; the filter flags every address outside `allowedEmailDomains`. Reworded.
+9. The Gemini row stated "text search only" without scope. The code shows it for a first install (Step 5c at `install.sh` L571 copies the plugin before Step 7 at L711 installs the vector dependencies). Scoped to "a first install".
+10. "Run the shell steps in Git Bash" was too broad; the npx launcher runs from PowerShell. Narrowed to `install.sh`. Revised again: `bin/cli.mjs` L110 uses any `bash` on PATH before looking for Git Bash, so on a machine with WSL it may pick WSL's bash; the line now says so.
+
+11. Item 9 was revised after reading the code (maintainer request). The Gemini server runs from the copy `agy plugin install` makes; the copy was taken at Step 5c, before Step 7 installs the vector dependencies, and a re-run never refreshes an existing copy. So the limit was not "a first install" but every install made by the script in an interactive run. **Code fixed (uncommitted):** `install.sh` now runs the Gemini step as Step 7b, after the vector step; the stale "12 tools" message now says 22. README/RO L149 now say "semantic search may be missing" and point to INSTALL.md, which explains the old-copy limit and the unverified point (whether `agy` copies `node_modules/`). The BACKLOG entry for the ordering is removed.
+
+Word budget: accepted as is on 2026-12-01 (decision D1 in PLAN-2.0.x-AUDIT-AND-TEST-REFRESH.md).
