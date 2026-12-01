@@ -29,13 +29,13 @@ S=$(mktemp -d)   # scratch directory
 
 The steps read this table. To change a decision, edit the **Value** column before Phase 0.
 
-| ID | Decision | Value (default) |
-|---|---|---|
-| D1 | README word budget (+~350 prose words from round 4) | `accept` (no cuts). Any other value: STOP at 0.2. |
-| D2 | Version for the pending changes | `2.0.1` (same as `V`) |
-| D3 | Node floor | `test`: run the 1.2 matrix and set the floor to the result |
-| D4 | `[TR-Q17]` | `warn` (stays a warning) |
-| D5 | Security re-audit | `in-house` (Phase 5 checks) |
+| ID  | Decision                                            | Value (default)                                            |
+| --- | --------------------------------------------------- | ---------------------------------------------------------- |
+| D1  | README word budget (+~350 prose words from round 4) | `accept` (no cuts). Any other value: STOP at 0.2.          |
+| D2  | Version for the pending changes                     | `2.0.1` (same as `V`)                                      |
+| D3  | Node floor                                          | `test`: run the 1.2 matrix and set the floor to the result |
+| D4  | `[TR-Q17]`                                          | `warn` (stays a warning)                                   |
+| D5  | Security re-audit                                   | `in-house` (Phase 5 checks)                                |
 
 ## Phase 0 — Land the pending work and release `V`
 
@@ -152,20 +152,27 @@ gh api "repos/$GH_REPO/contents/plugins/total-recall/package.json?ref=release" -
 ```ts
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Adrian Balaban
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { describe, expect, it } from 'vitest';
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
 
 const installSh = readFileSync(
-  path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'install.sh'),
-  'utf8',
+  path.join(
+    path.dirname(fileURLToPath(import.meta.url)),
+    "..",
+    "..",
+    "install.sh",
+  ),
+  "utf8",
 );
 
-describe('install.sh step order', () => {
-  it('installs the Gemini extension after the vector dependencies', () => {
+describe("install.sh step order", () => {
+  it("installs the Gemini extension after the vector dependencies", () => {
     const vector = installSh.indexOf('step "Step 7 — Vector search"');
-    const gemini = installSh.indexOf('step "Step 7b — Gemini CLI extension (optional)"');
+    const gemini = installSh.indexOf(
+      'step "Step 7b — Gemini CLI extension (optional)"',
+    );
     expect(vector).toBeGreaterThan(-1);
     expect(gemini).toBeGreaterThan(vector);
   });
@@ -194,7 +201,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node: ['22', '24', '26']
+        node: ["22", "24", "26"]
     defaults:
       run:
         working-directory: plugins/total-recall
@@ -234,13 +241,13 @@ gh run view $NRID --repo $GH_REPO --json jobs -q '.jobs[] | "\(.name) \(.conclus
 
 **1.6 [AGENT] Apply the floor** (skip if `FLOOR` is 18, which cannot happen with this matrix). Edit exactly these strings, then commit through a pull request as in 0.5–0.8 (branch `docs/node-floor`, message `docs: state Node <FLOOR>+ as the tested minimum`):
 
-| File | Old | New |
-|---|---|---|
-| `package.json` | `"node": ">=18"` | `"node": ">=<FLOOR>"` |
-| `plugins/total-recall/package.json` | `"node": ">=18.0.0"` | `"node": ">=<FLOOR>.0.0"` |
-| `README.md` | `Node.js 18+` | `Node.js <FLOOR>+` |
-| `README-ro.md` | `Node.js 18+` | `Node.js <FLOOR>+` |
-| `CONTRIBUTING.md` | `install with Node 18 or newer` | `install with Node <FLOOR> or newer` |
+| File                                | Old                             | New                                  |
+| ----------------------------------- | ------------------------------- | ------------------------------------ |
+| `package.json`                      | `"node": ">=18"`                | `"node": ">=<FLOOR>"`                |
+| `plugins/total-recall/package.json` | `"node": ">=18.0.0"`            | `"node": ">=<FLOOR>.0.0"`            |
+| `README.md`                         | `Node.js 18+`                   | `Node.js <FLOOR>+`                   |
+| `README-ro.md`                      | `Node.js 18+`                   | `Node.js <FLOOR>+`                   |
+| `CONTRIBUTING.md`                   | `install with Node 18 or newer` | `install with Node <FLOOR> or newer` |
 
 **Expect:** each old string occurs exactly once. **On fail:** STOP.
 
@@ -331,15 +338,15 @@ M=$(find $S/m -name "$V.json" | head -1); jq -r .version "$M"
 
 **4.3 [AGENT] Refresh `docs/QUALITY.md`.** Read the values with `jq` from `metrics/2.0.1.json` and make exactly these edits:
 
-| Location | New value |
-|---|---|
-| Line starting `Measured on **v2.0.0** at commit` | version `v2.0.1`, commit `.commit`, date `.date` |
-| Row `\| Coverage (statements · branches · functions · lines)` | `.coverage.statements`, `.branches`, `.functions`, `.lines`, each rounded to one decimal, with `%` |
-| Row starting `\| Mutation score` | `.mutationScore` with `%` |
-| Row `\| MCP server start time` | `.startupMs` ms |
-| Row `\| Store rate and recall p95 at 20,000 memories` | `.loadtest.store_writes_per_sec` rounded, thousands separator, `/ s`; `.loadtest.recall_p95_ms` rounded, `ms` |
+| Location                                                               | New value                                                                                                                                                                    |
+| ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Line starting `Measured on **v2.0.0** at commit`                       | version `v2.0.1`, commit `.commit`, date `.date`                                                                                                                             |
+| Row `\| Coverage (statements · branches · functions · lines)`          | `.coverage.statements`, `.branches`, `.functions`, `.lines`, each rounded to one decimal, with `%`                                                                           |
+| Row starting `\| Mutation score`                                       | `.mutationScore` with `%`                                                                                                                                                    |
+| Row `\| MCP server start time`                                         | `.startupMs` ms                                                                                                                                                              |
+| Row `\| Store rate and recall p95 at 20,000 memories`                  | `.loadtest.store_writes_per_sec` rounded, thousands separator, `/ s`; `.loadtest.recall_p95_ms` rounded, `ms`                                                                |
 | Row `\| Deployment frequency` and the line starting `Counted over the` | `.dora.releases` tags, `v2.0.1`; releases per month = releases ÷ (days from `v1.1.18` to `v2.0.1` ÷ 30.44), one decimal. Get the dates with `git log -1 --format=%cs <tag>`. |
-| Every other `v2.0.0` in the file | `v2.0.1` |
+| Every other `v2.0.0` in the file                                       | `v2.0.1`                                                                                                                                                                     |
 
 The paragraph starting `**Benchmark, v2.0.0.**`: replace the store count, seconds (= `.loadtest.memories` ÷ `.loadtest.store_writes_per_sec`, one decimal), rate and p95 with the new values. If `$S/m/**/loadtest.json` has no p50 field, delete the `(p50 … ms)` text.
 **Expect:** no `v2.0.0` remains (`grep -c 'v2\.0\.0' docs/QUALITY.md` → `0`). **On fail:** STOP.
@@ -457,13 +464,19 @@ Start only when a scoring change needs a regression guard. Scope as in the BACKL
 
 ## Run log
 
-| Date | Step | Result | Note |
-|---|---|---|---|
-| 2026-12-01 | 0.1–0.6 | pass | PR #96 opened from `docs/2.0.1-round4-and-audit-plan`; 1095 tests passed |
-| 2026-12-01 | 1.1 | pass | `install-order.test.ts`, 1 passed |
-| 2026-12-01 | 1.2, 1.3 | done | `node-compat.yml` added; D4 recorded in BACKLOG; folded into PR #96 instead of a separate PR |
-| 2026-12-01 | 2.1 | blocked | `git-filter-repo` not installed |
-| 2026-12-01 | 3.4 | pass | no DEFERRED expiry before today |
-| 2026-12-01 | 5.1–5.6 | pass | V1: 5 ms holds; V2 holds; V3 holds (null); V4 holds; V6 holds; V7 holds (false) |
-| 2026-12-01 | 5.7, 5.8 | done | VULNERABILITIES.md and THREAT-MODEL.md updated; folded into PR #96 |
-| | 1.5, 1.6, 1.7, 2.2, 2.3, 3.1–3.3, 3.5, 4.1–4.5, 6 | pending | need the released 2.0.1, a person, or hardware |
+| Date       | Step         | Result  | Note                                                                                                  |
+| ---------- | ------------ | ------- | ----------------------------------------------------------------------------------------------------- |
+| 2026-12-01 | 0.1–0.6      | pass    | PR #96 opened from `docs/2.0.1-round4-and-audit-plan`; 1095 tests passed                              |
+| 2026-12-01 | 1.1          | pass    | `install-order.test.ts`, 1 passed                                                                     |
+| 2026-12-01 | 1.2, 1.3     | done    | `node-compat.yml` added; D4 recorded in BACKLOG; folded into PR #96 instead of a separate PR          |
+| 2026-12-01 | 2.1          | pass    | erasure dry run printed 0 (`git-filter-repo` installed)                                               |
+| 2026-12-01 | 3.4          | pass    | no DEFERRED expiry before today                                                                       |
+| 2026-12-01 | 5.1–5.6      | pass    | V1: 5 ms holds; V2 holds; V3 holds (null); V4 holds; V6 holds; V7 holds (false)                       |
+| 2026-12-01 | 5.7, 5.8     | done    | VULNERABILITIES.md and THREAT-MODEL.md updated; folded into PR #96                                    |
+| 2026-12-01 | 1.5          | pass    | node-compat run 46676930121: Node 22, 24, 26 all success; FLOOR = 22                                  |
+| 2026-12-01 | 1.6          | PR open | PR #98 `docs/node-floor`                                                                              |
+| 2026-12-01 | 1.7          | pass    | probe PR #99: trailer check failed as expected; PR closed, branch deleted                             |
+| 2026-12-01 | 3.1–3.3, 3.5 | done    | gates green at `0011bba`; no Partial row met rules 1–3, all re-checked; PR `docs/review-2.0.1`        |
+| 2026-12-01 | 2.2, 2.3     | pass    | maintainer ran sections 0–10 on 2.0.1: all ok; recorded in RELEASE-SMOKE-TEST.md (PR #101)            |
+| 2026-12-01 | 4.1–4.5      | done    | metrics run 46715602199 (`0011bba`); `metrics/2.0.1.json`, QUALITY.md, BACKLOG mutation list; PR #102 |
+|            | 6            | pending | needs hardware (host matrix and Windows)                                                              |
