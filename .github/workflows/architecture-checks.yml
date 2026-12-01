@@ -56,7 +56,21 @@ jobs:
           node-version: '26'
           cache: 'npm'
           cache-dependency-path: plugins/total-recall/package-lock.json
-      - run: npm ci
+      # npm ci skips a failed optional dependency without an error (seen on main
+      # after #96: ~36 packages skipped, @huggingface/transformers missing, the job
+      # failed, a re-run passed). Retry once, then fail naming the missing package.
+      - name: Install dependencies (retry once on a skipped optional dep)
+        run: |
+          for attempt in 1 2; do
+            npm ci
+            ok=1
+            for d in @huggingface/transformers better-sqlite3 sqlite-vec; do
+              test -d "node_modules/$d" || { echo "::warning::optional dependency $d missing after npm ci (attempt $attempt)"; ok=0; }
+            done
+            [ "$ok" = 1 ] && exit 0
+            rm -rf node_modules
+          done
+          echo "::error::optional dependencies still missing after retry"; exit 1
       - run: npm run typecheck
       # Fixtures are synthetic and live under os.tmpdir() (assert-tmp-path.ts);
       # nothing here reads a real vault.
