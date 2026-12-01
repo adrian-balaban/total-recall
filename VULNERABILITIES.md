@@ -3,7 +3,7 @@
 [← README](README.md) · [🇷🇴 Română](README-ro.md) · [SECURITY.md](SECURITY.md) (how to report) · [Threat model](docs/THREAT-MODEL.md)
 
 Concrete, reproducible weaknesses found by reading and exercising the code of
-total-recall 1.9.x. Fix status reflects 1.10.0; version 2.0.0 itself was not re-audited. This page is the **findings** list: each entry has a trigger, a
+total-recall 1.9.x. Re-verified on 2.0.1 (2026-12-01) with the checks in PLAN-2.0.x-AUDIT-AND-TEST-REFRESH.md Phase 5. This page is the **findings** list: each entry has a trigger, a
 measured or demonstrated effect, and the state of the fix. The [threat model](docs/THREAT-MODEL.md)
 is the systematic companion — it enumerates every path text can take to the model;
 this page records what was actually shown to break.

@@ -459,4 +459,11 @@ Start only when a scoring change needs a regression guard. Scope as in the BACKL
 
 | Date | Step | Result | Note |
 |---|---|---|---|
-| | | | |
+| 2026-12-01 | 0.1–0.6 | pass | PR #96 opened from `docs/2.0.1-round4-and-audit-plan`; 1095 tests passed |
+| 2026-12-01 | 1.1 | pass | `install-order.test.ts`, 1 passed |
+| 2026-12-01 | 1.2, 1.3 | done | `node-compat.yml` added; D4 recorded in BACKLOG; folded into PR #96 instead of a separate PR |
+| 2026-12-01 | 2.1 | blocked | `git-filter-repo` not installed |
+| 2026-12-01 | 3.4 | pass | no DEFERRED expiry before today |
+| 2026-12-01 | 5.1–5.6 | pass | V1: 5 ms holds; V2 holds; V3 holds (null); V4 holds; V6 holds; V7 holds (false) |
+| 2026-12-01 | 5.7, 5.8 | done | VULNERABILITIES.md and THREAT-MODEL.md updated; folded into PR #96 |
+| | 1.5, 1.6, 1.7, 2.2, 2.3, 3.1–3.3, 3.5, 4.1–4.5, 6 | pending | need the released 2.0.1, a person, or hardware |

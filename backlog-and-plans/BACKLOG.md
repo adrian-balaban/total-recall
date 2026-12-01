@@ -258,6 +258,7 @@ default** where no line names one. An expired entry is a Fail at the next REVIEW
 - **Shape when picked up:** change the test's `console.warn` into an assertion (or a shrinking baseline like
   `[TR-Q9]`); record the decision in GOVERNANCE §2.
 - **Expiry:** 2027-06-30.
+- **Decision (2026-12-01):** stays a warning (D4 in PLAN-2.0.x-AUDIT-AND-TEST-REFRESH.md); re-evaluate at expiry.
 
 ### REVIEW.md pass at the post-follow-ups baseline (§4 of applied/PLAN-ARCHITECTURE-AS-CODE-COMPLIANCE-FOLLOWUPS.md)
 
