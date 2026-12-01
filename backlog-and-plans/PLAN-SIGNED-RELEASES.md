@@ -67,6 +67,7 @@ permissions:
 Placed after "Build plugin" and before "Publish built tree". This signs a statement binding the `dist/` file digests to the commit `$SHA` and the workflow run. Verification: `gh attestation verify <file> --repo adrian-balaban/total-recall`.
 
 **Open design question (maintainer decides):** consumers install from a git branch, not a downloaded file, so they have no file to pass to `gh attestation verify` unless the same `dist/` is also attached to the GitHub Release as an archive. The repo's stated rule is "no zip artifact — one channel". Options:
+
 - attach a `dist-vX.Y.Z.tar.gz` to the Release **for verification only** (the marketplace remains the install channel), and say so in INSTALL.md; or
 - keep the attestation as a record only, verifiable by someone who rebuilds from the tag and compares digests.
 

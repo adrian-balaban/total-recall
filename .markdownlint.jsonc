@@ -2,5 +2,9 @@
 {
   "default": true,
   // Line length: the docs use long table rows and unwrapped bullets throughout.
-  "MD013": false
+  "MD013": false,
+  // Table pipe alignment: tables are not padded to aligned columns.
+  "MD060": false,
+  // Bold text used as a heading: a bold lead line is a deliberate style in the plans.
+  "MD036": false
 }
