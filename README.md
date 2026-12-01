@@ -27,7 +27,7 @@ Full numbers: [Quality metrics](docs/QUALITY.md) · [Limits](#limits) below.
 
 ## Quick start
 
-**You need:** Node.js 18+, git, the `claude` CLI for Claude Code, and Linux, macOS or Windows with Git Bash (plus a Windows `node.exe` on PATH; Node installed only inside WSL does not count). Run `install.sh` in Git Bash, not PowerShell. The npx launcher looks for Git Bash itself, but on a machine with WSL it may pick WSL's bash instead. The maintainer has not tested on Windows.
+**You need:** Node.js 22+, git, the `claude` CLI for Claude Code, and Linux, macOS or Windows with Git Bash (plus a Windows `node.exe` on PATH; Node installed only inside WSL does not count). Run `install.sh` in Git Bash, not PowerShell. The npx launcher looks for Git Bash itself, but on a machine with WSL it may pick WSL's bash instead. The maintainer has not tested on Windows.
 
 ### From source / fork
 

@@ -6,7 +6,7 @@
   "license": "AGPL-3.0-or-later",
   "bin": { "total-recall": "bin/cli.mjs" },
   "files": ["bin"],
-  "engines": { "node": ">=18" },
+  "engines": { "node": ">=22" },
   "repository": { "type": "git", "url": "git+https://github.com/adrian-balaban/total-recall.git" },
   "scripts": {
     "build": "npm --prefix plugins/total-recall run build",
