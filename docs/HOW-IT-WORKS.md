@@ -230,4 +230,23 @@ Both vaults open as Obsidian vaults.
 
 ## 📡 Design context
 
-Several techniques from the [Thoughtworks Technology Radar Vol. 34](https://www.thoughtworks.com/radar) are used here: progressive context disclosure (only the index is injected), mutation testing (a Stryker gate in CI), plugin-marketplace distribution, structured output from the capture hook, and keeping system operations (git, indexing) in plain scripts rather than MCP tools. Future directions, each with the trigger that would start it, are in [BACKLOG.md](../backlog-and-plans/BACKLOG.md).
+total-recall is an **agent-maintained knowledge base**, a technique the [Thoughtworks Technology Radar Vol. 35](https://www.thoughtworks.com/radar) places in Trial: shared knowledge kept as linked plain-text files (often an Obsidian vault), versioned with git and maintained by a coding agent, with the option to share one across a team. The blip's warning applies here too: generated knowledge drifts from reality unless people keep it accurate, so memories stay readable and editable by hand, and `prune_memories` surfaces the stale ones.
+
+Other Radar items (Vol. 34 and 35) the design follows:
+
+| Radar item                         | Ring              | Where it shows                                                                                                                                   |
+| ---------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Progressive context disclosure     | Adopt (Vol. 35)   | Only the index is injected at session start; bodies are fetched on demand.                                                                       |
+| Mutation testing                   | Adopt (Vol. 35)   | A Stryker gate in CI ([Quality metrics](QUALITY.md)).                                                                                            |
+| Threat modeling                    | Adopt (Vol. 35)   | [THREAT-MODEL.md](THREAT-MODEL.md).                                                                                                              |
+| Context engineering                | Adopt (Vol. 34)   | The capped index plus on-demand retrieval decide what each session loads.                                                                        |
+| Structured output from LLMs        | Adopt (Vol. 34)   | The capture hook asks `claude -p` for structured output.                                                                                         |
+| DORA metrics                       | Adopt (Vol. 34)   | Deployment frequency, lead time and time to restore in [QUALITY.md](QUALITY.md).                                                                 |
+| Agent plugin marketplace           | Trial (Vol. 35)   | Distributed through a Claude Code plugin marketplace.                                                                                            |
+| Feedback sensors for coding agents | Trial (Vol. 34)   | Deterministic gates (mutation, architecture checks, `validate_architecture`) give agents a pass or fail.                                         |
+| Feedback flywheel                  | Trial (Vol. 35)   | Partly: lessons are captured before compaction and at session end, and the team vault shares them; the human retrospective step is not built in. |
+| MCP by default                     | Caution (Vol. 34) | Avoided: system operations (git, indexing) stay in plain scripts, not MCP tools.                                                                 |
+| Agent instruction bloat            | Caution (Vol. 35) | Avoided: progressive disclosure and the `indexMaxEntries` cap.                                                                                   |
+| Naive context compression          | Caution (Vol. 35) | Avoided: lessons are extracted before compaction instead of being lost to it.                                                                    |
+
+Radar items not implemented yet (context graph, LangExtract, DeepEval) are in [BACKLOG.md](../backlog-and-plans/BACKLOG.md), each with the trigger that would start it.
