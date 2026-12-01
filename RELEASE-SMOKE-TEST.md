@@ -106,9 +106,12 @@ Run this after every release, not just hardening ones.
 
 ### Last full run: 1.9.1 (2026-11-12)
 
+**Not yet recorded for 1.10.0 or 2.0.0.** Both released after this run; no result for them has been written here, including the 2.0.0 checks in section 9. Record the next full run below and replace this note.
+
 Passed: sections 2–5 and the SessionEnd commit; org sync (hook push, `orgSync: "server"` single push, force-delete reaching the remote); redaction and `export_memories` → `import_memories`; 1.4.0, 1.5.0 (resources and 22 tools), 1.6.0, 1.6.1, 1.8.0 `indexMaxEntries`, the npm provenance and pack contents, `npx --help`, an npx marketplace install, and the local channel (install, unchanged re-run, rebuild after a `src/` edit, both channel conflicts, no-`claude` install, uninstall).
 
 Open from that run:
+
 - PreCompact ended `outcome=dropped` on a near-empty fake transcript (`claude_rc=0`, so the `--tools ""` fix works). Re-check with a real `/compact`; the pass condition is `wrote` or `nothing`.
 - Cross-language rerank separated the match (0.57) from an unrelated memory only at 0.31, above the "<0.25" example.
 - `get_memories_by_keys` still returned a memory whose file had been deleted from disk (served from cache); `update_memory` correctly raised ENOENT.

@@ -6,5 +6,7 @@
   // Table pipe alignment: tables are not padded to aligned columns.
   "MD060": false,
   // Bold text used as a heading: a bold lead line is a deliberate style in the plans.
-  "MD036": false
+  "MD036": false,
+  // Inline HTML: allow only the collapsible block the READMEs use.
+  "MD033": { "allowed_elements": ["details", "summary"] }
 }

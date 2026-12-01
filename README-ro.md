@@ -4,7 +4,7 @@
 
 **Asistentul tău AI uită totul la finalul fiecărei sesiuni. Acest plugin rezolvă problema.**
 
-Memorie persistentă și căutabilă pentru asistenții AI de programare. **Testat:** Claude Code și Google Antigravity & Gemini. **Implementat, dar încă netestat:** orice alt client compatibil cu Model Context Protocol (MCP), precum GitHub Copilot agent mode. Memoriile sunt fișiere Markdown simple pe discul tău, pe care le poți citi, edita, căuta cu grep și versiona cu git, sau le poți deschide ca vault [Obsidian](docs/HOW-IT-WORKS.md#-obsidian) (în engleză).
+Memorie persistentă și căutabilă pentru asistenții AI de programare. **Compatibil și testat:** Claude Code și Google Antigravity & Gemini. **Implementat, dar încă netestat:** orice alt client compatibil cu Model Context Protocol (MCP), precum GitHub Copilot agent mode. Memoriile sunt fișiere Markdown simple pe discul tău, pe care le poți citi, edita, căuta cu grep și versiona cu git, sau le poți deschide ca vault [Obsidian](docs/HOW-IT-WORKS.md#-obsidian) (în engleză).
 
 [🇬🇧 English](README.md) · 🇷🇴 Română
 
@@ -39,7 +39,7 @@ Cifre complete: [Metrici de calitate](docs/QUALITY.md) · [Limite](#limite) mai 
 
 1. Scrie comenzile astea în chatul Claude Code (sau rulează `claude plugin …` într-un terminal). Folosește ID-ul complet, fiindcă alte pluginuri au același nume:
 
-   ```
+   ```text
    /plugin marketplace add adrian-balaban/total-recall
    /plugin install total-recall@my-claude-plugins
    ```
@@ -155,7 +155,7 @@ Toate cele 22 de unelte funcționează în toți clienții. „Prin fișierul de
 ## Cum e construit
 
 - Fișierele Markdown simple sunt sursa de adevăr; toate indexurile sunt derivate din ele și se reconstruiesc.
-- Un server MCP stdio (TypeScript) plus hook-uri de ciclu de viață; pornește în aproximativ 0,1 s (mediană 99 ms, [Calitate](docs/QUALITY.md), în engleză).
+- Un server MCP stdio (TypeScript) plus hook-uri de ciclu de viață; pornește în aproximativ 0,15 s (mediană 140 ms pe un runner GitHub, [Calitate](docs/QUALITY.md), în engleză).
 - Căutarea e TF-IDF cu o curbă a uitării, opțional combinată cu vectori locali. Căutarea nu face niciun apel la un LLM.
 - Filtrul de confidențialitate blochează în caz de dubiu, înainte de orice push.
 - Diagrame C4 și invarianți: [Arhitectura](plugins/total-recall/ARCHITECTURE.md).
@@ -165,7 +165,7 @@ Toate cele 22 de unelte funcționează în toți clienții. „Prin fișierul de
 - **Fișierele rămân locale.** Vault-ul personal nu e trimis nicăieri; repo-ul git local blochează orice push. Fișierele nu sunt criptate.
 - **Captura automată citește ce a citit sesiunea** (pagini web, rezultatele uneltelor) și salvează lecțiile fără revizuire. Ele apar în sesiunile următoare, în toate proiectele, așa că verifică-le din când în când cu _„listează memoriile recente”_.
 - **Modelul vede ce citește:** indexul, memoriile regăsite și, în Claude Code, ultimul 1 MiB din istoricul sesiunii (transcript, trimis la `claude -p` pentru captura automată; vezi [Dintr-o privire](#dintr-o-privire) ce se poate opri).
-- **Alte conexiuni la rețea:** modelul semantic se descarcă o dată de pe Hugging Face; vault-ul de echipă folosește git. Fără telemetrie.
+- **Alte conexiuni la rețea:** modelul semantic se descarcă o dată de pe Hugging Face (păstrat în `~/.total-recall/models/`); vault-ul de echipă folosește git. Fără telemetrie.
 - **Se partajează doar memoriile etichetate `org`**, și doar după ce trec filtrul. Asistentul alege eticheta, iar o memorie etichetată e trimisă fără să te întrebe. Filtrul blochează în caz de dubiu: dacă nu poate verifica o memorie, nu trimite nimic. Filtrul recunoaște tipare, nu sens: nume de servere interne, nume de clienți sau informații de business trec de el, deci nu le eticheta `org`.
 - **Memoriile colegilor ajung la modelul tău.** Intrările lor din index sunt marcate ca date de referință, nu ca instrucțiuni; memoriile complete pe care le regăsești nu sunt, iar `orgInjection` nu le acoperă. Asta reduce riscul de prompt injection, dar nu îl elimină: dă drept de push doar oamenilor în care ai încredere sau setează `orgInjection` la `titles` ori `off`. Vezi [SECURITY.md](SECURITY.md) și [vulnerabilitățile cunoscute](VULNERABILITIES.md) (în engleză).
 - **Poți renunța fără pierderi.** Memoriile rămân ca fișiere `.md` pe care le păstrezi, iar `export_memories` îți dă și JSON, cu mai puține câmpuri. Dezinstalare în Claude Code: `claude plugin uninstall total-recall@my-claude-plugins` (memoriile rămân în `~/.total-recall/`). Șterge și blocul `## Memory` din `~/.claude/CLAUDE.md`; șterge `~/.total-recall/` ca să elimini toate datele.

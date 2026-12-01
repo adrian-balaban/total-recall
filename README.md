@@ -39,7 +39,7 @@ Full numbers: [Quality metrics](docs/QUALITY.md) · [Limits](#limits) below.
 
 1. Type these in the Claude Code chat (or run `claude plugin …` in a terminal). Use the full ID, because other plugins share the name:
 
-   ```
+   ```text
    /plugin marketplace add adrian-balaban/total-recall
    /plugin install total-recall@my-claude-plugins
    ```
@@ -155,7 +155,7 @@ All 22 tools work everywhere. "Through the instruction file" means you add the `
 ## How it's built
 
 - Flat Markdown files are the source of truth; every index is derived and rebuilt from them.
-- A stdio MCP server (TypeScript) plus lifecycle hooks; it starts in about 0.1 s (median 99 ms, [Quality](docs/QUALITY.md)).
+- A stdio MCP server (TypeScript) plus lifecycle hooks; it starts in about 0.15 s (median 140 ms on a GitHub runner, [Quality](docs/QUALITY.md)).
 - Search is TF-IDF with a forgetting curve, optionally fused with local vectors. No LLM call is in the search path.
 - The privacy filter fails closed before anything is pushed.
 - C4 diagrams and invariants: [Architecture](plugins/total-recall/ARCHITECTURE.md).
