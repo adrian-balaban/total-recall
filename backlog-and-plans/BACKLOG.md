@@ -49,13 +49,9 @@ default** where no line names one. An expired entry is a Fail at the next REVIEW
 ### Mutation-coverage survivors: persistence / vectorStore / embeddings
 
 - **Source:** `stryker-mutation-audit-26072026.md` *(removed)*; current overall score in
-  `metrics/2.0.0.json`, per-module scores in `reports/mutation/mutation.html` (gitignored).
-- **What:** the overall mutation score is 86% at v2.0.0 (`metrics/2.0.0.json`, measured
-  2026-11-30), above the 65% break gate. The per-module figures below are older (CI run for
-  v1.7.1, 2026-11-06, when the overall score was 81.0%) and have not been re-measured:
-  `paths.ts` (36.6%), `embeddings.ts` (52.2%), `atomic-write.ts`
-  (60.9%), `vectorStore.ts` (79.3%, 65 survivors — native
-  better-sqlite3/sqlite-vec boundary), `persistence.ts` (82.6%).
+  `metrics/2.0.1.json`, per-module scores in `reports/mutation/mutation.html` (gitignored).
+- **What:** the overall mutation score is 86% at v2.0.1 (`metrics/2.0.1.json`, measured
+  2026-12-01), above the 65% break gate. Lowest modules at v2.0.1 (metrics run 46715602199): `errors.ts` (66.7%, 1 survivors), `index-cache.ts` (77.4%, 29 survivors), `vectorStore.ts` (80.7%, 63 survivors), `tfidf.ts` (81.1%, 14 survivors), `persistence.ts` (83.3%, 54 survivors).
 - **Update (1.8.0):** `paths.ts`, `embeddings.ts` and `atomic-write.ts` got dedicated tests (local Stryker run on those modules: 87%, 90%, 91%); `vectorStore.ts` and `persistence.ts` remain.
 - **Trigger:** next deliberate mutation-hardening pass. The native-boundary
   NoCoverage in vectorStore/embeddings is partly structural (mocked in tests,
