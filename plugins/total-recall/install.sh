@@ -9,10 +9,10 @@
 #   3. Register the MCP server
 #   4. Build the initial index
 #   5b. Statusline         (optional, --statusline)
-#   5c. Gemini extension   (optional, --gemini)
 #   5d. VS Code MCP entry  (optional, --vscode)
 #   6. Org vault            (optional)
 #   7. Vector search        (default on; provider auto-detected)
+#   7b. Gemini extension   (optional, --gemini; after 7 so the copy has the vector deps)
 #   8. Verify
 #
 # Every step checks current state before acting, so the script is SAFE TO
@@ -108,7 +108,12 @@
 #      ~/.claude/total-recall-statusline.sh and wires `statusLine` into
 #      ~/.claude/settings.json (shows the plugin version in the bottom bar).
 #      Skipped if a statusLine is already configured.
-#   5c. Gemini CLI extension (optional, --gemini) — runs
+#   6. Org vault (optional) — prompts or --org-repo/--allowed-email-domain;
+#      writes config.json, runs pull-org-vault.sh.
+#   7. Vector search (default on) — --vector/--no-vector or the profile choice;
+#      installs sqlite-vec + better-sqlite3 + @huggingface/transformers (local
+#      HuggingFace MiniLM embedder), then npm run build.
+#   7b. Gemini CLI extension (optional, --gemini) — runs after 7, then
 #      `agy plugin install <plugin-root>`, which copies the plugin
 #      dir into ~/.gemini/extensions/total-recall/ and registers the MCP
 #      server (from gemini-extension.json) and the hooks (from
@@ -117,11 +122,6 @@
 #      (PostToolUse→AfterTool, PreCompact→PreCompress) and a full
 #      mcp_total-recall_* matcher; the script bodies are the same as
 #      the Claude Code hook scripts.
-#   6. Org vault (optional) — prompts or --org-repo/--allowed-email-domain;
-#      writes config.json, runs pull-org-vault.sh.
-#   7. Vector search (default on) — --vector/--no-vector or the profile choice;
-#      installs sqlite-vec + better-sqlite3 + @huggingface/transformers (local
-#      HuggingFace MiniLM embedder), then npm run build.
 #   8. Verify + a summary of what was set up vs. skipped.
 #
 # It adds a prerequisite check (Node ≥18, gh auth), flags for non-interactive
@@ -276,7 +276,7 @@ else
 fi
 # `agy` is optional — only required if --gemini is passed. Warn-but-don't-fail
 # so non-Gemini users don't see a hard error.
-command -v agy >/dev/null 2>&1 || warn "'agy' CLI not found on PATH — required only for --gemini (Step 5c)."
+command -v agy >/dev/null 2>&1 || warn "'agy' CLI not found on PATH — required only for --gemini (Step 7b)."
 
 # --------------------------------------------------------------------------
 # Step 1 — Detect plugin path
@@ -566,58 +566,6 @@ NODE
 fi
 
 # --------------------------------------------------------------------------
-# Step 5c — Gemini CLI extension (optional, --gemini)
-# --------------------------------------------------------------------------
-step "Step 5c — Gemini CLI extension (optional)"
-if [ "$GEMINI" -ne 1 ]; then
-  ok "Gemini extension skipped. (Pass --gemini to install as a Gemini CLI extension.)"
-elif ! command -v agy >/dev/null 2>&1; then
-  warn "'agy' CLI not found on PATH — cannot install as an extension."
-  warn "Install agy CLI first, then re-run with --gemini."
-  note "Gemini extension skipped (agy CLI not on PATH)."
-elif [ ! -f "$PLUGIN_ROOT/gemini-extension.json" ]; then
-  warn "gemini-extension.json not found at $PLUGIN_ROOT/gemini-extension.json — skipping."
-  note "Gemini extension skipped (manifest missing)."
-elif [ ! -f "$PLUGIN_ROOT/hooks/hooks.gemini.json" ]; then
-  warn "hooks/hooks.gemini.json not found at $PLUGIN_ROOT/hooks/hooks.gemini.json — skipping."
-  note "Gemini extension skipped (hooks/hooks.gemini.json missing)."
-else
-  # The actual extension install command is INTERACTIVE: it prompts
-  # "Do you trust the files in this folder?" even with --consent, and there
-  # is no documented flag to bypass that prompt (the top-level `--skip-trust`
-  # is a session flag, not an install subcommand flag). We can't pipe "y"
-  # blindly — the prompt has a security policy reason. Instead, do the
-  # automatable checks (idempotency) and print the exact command for the
-  # user to run, with `--consent` so the SECOND prompt is auto-accepted.
-  # Re-running the script is a no-op once the user has installed it.
-  GEMINI_EXT_DIR="$HOME/.gemini/extensions/total-recall"
-  if [ -d "$GEMINI_EXT_DIR" ] && [ -f "$GEMINI_EXT_DIR/gemini-extension.json" ]; then
-    ok "Gemini extension already installed at $GEMINI_EXT_DIR"
-    note "Gemini extension already installed."
-  else
-    info "Run the following command to install (it will ask you to trust the folder once):"
-    info "  agy plugin install $PLUGIN_ROOT"
-    # Try anyway, in case a future agy CLI version adds a non-interactive
-    # flag. If it succeeds, great; if it hangs on the trust prompt, the user
-    # will see the message above and can run the command themselves.
-    if [ "$ASSUME_YES" -ne 1 ] && [ -t 0 ]; then
-      # Interactive: try with consent; if it hangs the user can Ctrl-C and
-      # the script will fall through to the manual command.
-      if ( cd "$PLUGIN_ROOT" && agy plugin install "$PLUGIN_ROOT" 2>&1 ); then
-        ok "Installed Gemini extension from $PLUGIN_ROOT"
-        note "Gemini extension installed (run 'agy' to start a session with 12 tools + hooks)."
-      else
-        warn "Install did not complete — run manually: agy plugin install $PLUGIN_ROOT"
-        note "Gemini extension install did not complete (run manually)."
-      fi
-    else
-      # Non-interactive: skip the attempt entirely. The user has the command.
-      note "Gemini extension not yet installed — run: agy plugin install $PLUGIN_ROOT"
-    fi
-  fi
-fi
-
-# --------------------------------------------------------------------------
 # Step 5d — VS Code MCP entry (optional, --vscode)
 # --------------------------------------------------------------------------
 step "Step 5d — VS Code MCP entry (optional)"
@@ -771,6 +719,59 @@ if [ "$VECTOR" = "yes" ]; then
 else
   ok "Vector search skipped. Plugin uses TF-IDF + Ebbinghaus decay only."
   note "Vector search skipped."
+fi
+
+# --------------------------------------------------------------------------
+# Step 7b — Gemini CLI extension (optional, --gemini)
+# Runs after Step 7 so the copy agy makes includes the vector dependencies.
+# --------------------------------------------------------------------------
+step "Step 7b — Gemini CLI extension (optional)"
+if [ "$GEMINI" -ne 1 ]; then
+  ok "Gemini extension skipped. (Pass --gemini to install as a Gemini CLI extension.)"
+elif ! command -v agy >/dev/null 2>&1; then
+  warn "'agy' CLI not found on PATH — cannot install as an extension."
+  warn "Install agy CLI first, then re-run with --gemini."
+  note "Gemini extension skipped (agy CLI not on PATH)."
+elif [ ! -f "$PLUGIN_ROOT/gemini-extension.json" ]; then
+  warn "gemini-extension.json not found at $PLUGIN_ROOT/gemini-extension.json — skipping."
+  note "Gemini extension skipped (manifest missing)."
+elif [ ! -f "$PLUGIN_ROOT/hooks/hooks.gemini.json" ]; then
+  warn "hooks/hooks.gemini.json not found at $PLUGIN_ROOT/hooks/hooks.gemini.json — skipping."
+  note "Gemini extension skipped (hooks/hooks.gemini.json missing)."
+else
+  # The actual extension install command is INTERACTIVE: it prompts
+  # "Do you trust the files in this folder?" even with --consent, and there
+  # is no documented flag to bypass that prompt (the top-level `--skip-trust`
+  # is a session flag, not an install subcommand flag). We can't pipe "y"
+  # blindly — the prompt has a security policy reason. Instead, do the
+  # automatable checks (idempotency) and print the exact command for the
+  # user to run, with `--consent` so the SECOND prompt is auto-accepted.
+  # Re-running the script is a no-op once the user has installed it.
+  GEMINI_EXT_DIR="$HOME/.gemini/extensions/total-recall"
+  if [ -d "$GEMINI_EXT_DIR" ] && [ -f "$GEMINI_EXT_DIR/gemini-extension.json" ]; then
+    ok "Gemini extension already installed at $GEMINI_EXT_DIR"
+    note "Gemini extension already installed."
+  else
+    info "Run the following command to install (it will ask you to trust the folder once):"
+    info "  agy plugin install $PLUGIN_ROOT"
+    # Try anyway, in case a future agy CLI version adds a non-interactive
+    # flag. If it succeeds, great; if it hangs on the trust prompt, the user
+    # will see the message above and can run the command themselves.
+    if [ "$ASSUME_YES" -ne 1 ] && [ -t 0 ]; then
+      # Interactive: try with consent; if it hangs the user can Ctrl-C and
+      # the script will fall through to the manual command.
+      if ( cd "$PLUGIN_ROOT" && agy plugin install "$PLUGIN_ROOT" 2>&1 ); then
+        ok "Installed Gemini extension from $PLUGIN_ROOT"
+        note "Gemini extension installed (run 'agy' to start a session with 22 tools + hooks)."
+      else
+        warn "Install did not complete — run manually: agy plugin install $PLUGIN_ROOT"
+        note "Gemini extension install did not complete (run manually)."
+      fi
+    else
+      # Non-interactive: skip the attempt entirely. The user has the command.
+      note "Gemini extension not yet installed — run: agy plugin install $PLUGIN_ROOT"
+    fi
+  fi
 fi
 
 # --------------------------------------------------------------------------

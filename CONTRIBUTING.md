@@ -14,11 +14,45 @@ Dependabot pull requests are exempt from the CLA check, because they only bump v
 
 ## Before you open a pull request
 
-- Run the checks in `plugins/total-recall`: `npm run typecheck`, `npm run build`, `npm run test:coverage`, `npm run test:integration`.
+- Run this sequence in `plugins/total-recall`, in the order CI uses (install with `npm ci`, not `npm install`; build before testing, because some tests import `dist/`):
+
+  ```bash
+  npm ci
+  npm run typecheck
+  npm run build
+  npm run test:coverage
+  npm run test:integration
+  npm run test:architecture-checks
+  ```
+
+  The root-level `npm test` runs only the npx launcher's tests, not the plugin's.
+- Node: install with Node 18 or newer (the `engines` field). Develop and test on Node 26, which CI uses (pinned in `.nvmrc` and `mise.toml`). Tests built against another Node version can fail with unrelated errors in the vector store.
 - Do not add a dependency whose license is outside the allow-list in the `licenses` job of `.github/workflows/mutation.yml` (MIT, ISC, BSD-2/3-Clause, Apache-2.0, 0BSD, LGPL-3.0-or-later). The CI job fails otherwise.
+- Version: bump `plugins/total-recall/package.json` only. The build's version sync (`npm run sync:version`) updates the manifests. A fix shipped under the same version is invisible to `claude plugin update`.
+- For a large change, open an issue first so the approach can be agreed.
 - New `.ts` files start with the SPDX header used by the rest of the code:
 
   ```ts
   // SPDX-License-Identifier: AGPL-3.0-or-later
   // Copyright (C) 2026 Adrian Balaban
   ```
+
+## Branches and releases
+
+- Open pull requests against `main`.
+- The `release` branch is built by CI and force-pushed. Do not open a pull request against it, and do not commit `dist/`.
+- Releases are cut from `main` after its checks pass; see the workflows in `.github/workflows/`.
+
+## Checks that run on a pull request
+
+- **`mutation.yml`** (push and pull requests to `main`): `npm audit` (critical, runtime dependencies), typecheck, the unit suite with coverage thresholds, the integration tests, the Stryker mutation gate (score of at least 65%), and the licence allow-list.
+- **`architecture-checks.yml`**: the architecture checks. The release is gated on them too.
+- **`commit-trailer.yml`** (pull requests to `main`): advisory. A commit that says it was generated with Claude Code should carry a `Co-Authored-By: Claude` trailer. The check does not block the merge.
+
+## Commits
+
+Use the Conventional Commits style used in the history: a type and scope, for example `fix(deps): …` or `docs(plans): …`.
+
+## Security reports
+
+Report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md). Do not open a public issue for them.

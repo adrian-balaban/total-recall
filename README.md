@@ -4,30 +4,30 @@
 
 **Your AI assistant forgets everything at the end of each session. This plugin fixes that.**
 
-Persistent, searchable memory for AI coding assistants. **Supported and tested:** Claude Code and Google Antigravity/Gemini. **Implemented, not yet tested:** any other client that speaks the Model Context Protocol (MCP), such as GitHub Copilot agent mode. Memories are plain Markdown files on your disk that you can read, edit, grep and version with git, or open as an [Obsidian](docs/HOW-IT-WORKS.md#-obsidian) vault.
+Persistent, searchable memory for AI coding assistants. **Supported and tested:** Claude Code and Google Antigravity/Gemini. **Implemented, not yet tested:** any other client that speaks the Model Context Protocol (MCP), such as GitHub Copilot agent mode. Memories are plain Markdown files on your disk that you can read, edit, grep and version with git, or open as an [Obsidian](docs/HOW-IT-WORKS.md#-obsidian) vault. Edits made by hand show up after a new session in Claude Code, or after a restart or `rebuild_index` in other assistants.
 
 🇬🇧 English · [🇷🇴 Romanian](README-ro.md)
 
 - **What you get:** your assistant can save what you tell it ("remember that…"), find it again in any later session, and update or forget it. In Claude Code it also sees an index of its memories at the start of every session and saves 0–3 lessons on its own before the context is compacted and when the session ends.
-- **Where it lives:** `~/.total-recall/`, one `.md` file per memory, one vault for all your projects. No external server or account to manage. Memories you tag `org` can go to a shared Git repo (optional), after a privacy filter that blocks secrets and common personal identifiers (patterns only: see [Privacy](#privacy-what-leaves-your-machine)).
+- **Where it lives:** `~/.total-recall/`, one `.md` file per memory, one vault for all your projects. No external server or account to manage. Memories you tag `org` can go to a shared Git repo (optional), after a privacy filter that blocks secrets, card and IBAN numbers, formatted phone numbers and email addresses outside your allowed domains. It matches patterns only: names, addresses and national ID numbers are not caught (see [Privacy](#privacy-what-leaves-your-machine)).
 - **Cost:** free and open source (AGPL-3.0-or-later from 2.0.0; earlier versions MIT). The plugin is ~1–2 MB; the default profile downloads a local multilingual model on first use (449 MB; 87 MB for the English-only one; `--no-vector` skips it).
 
 ![Session loop](docs/diagrams/session-loop-en.svg)
 
 ## At a glance
 
-- **License:** AGPL-3.0-or-later, free (versions up to 1.10.0 are MIT). **Maintainer:** one person, [Adrian Balaban](https://github.com/adrian-balaban), best-effort — issues and PRs welcome, but there's no SLA.
-- **Maturity:** tagged releases since August 2026. Latest measured baseline (v2.0.0): 1,095 unit tests (plus 162 architecture checks and 26 integration tests), 97% coverage, 86% mutation score. Releases build on GitHub Actions from `main` after the test gate and are published to the `release` branch; the plugin is **not signed** (only the npx launcher has npm provenance).
+- **License:** AGPL-3.0-or-later, free (versions up to 1.10.0 are MIT). **Maintainer:** one person, [Adrian Balaban](https://github.com/adrian-balaban), best-effort — issues welcome; outside pull requests wait for the CLA ([CONTRIBUTING](CONTRIBUTING.md)). There is no SLA and no release schedule is promised; only the latest release gets fixes ([SECURITY](SECURITY.md)).
+- **Maturity:** tagged releases since August 2026. Latest measured baseline (v2.0.0): 1,095 unit tests (plus 162 architecture checks and 26 integration tests), 97% coverage, 86% mutation score across 19 modules. Releases build on GitHub Actions from `main` after the test gate and are published to the `release` branch; the plugin is **not signed** (only the npx launcher has npm provenance).
 - **Files stay local** by default. The model provider sees what the assistant reads, and Claude Code sends the last 1 MiB of the transcript to `claude -p` for automatic capture (the session-end part can be switched off with `TR_SESSION_END_EXTRACT=0`; the part before compaction cannot yet). The only other outbound traffic is package and model downloads at setup (Complete profile) and, if you opt in, your own team's git repo.
 - **Team vault risk:** anyone with push access to the team repo can edit any memory, and nothing is reviewed before it goes live ([details](#team-setup-org-vault)). Team sync is automatic in Claude Code and Gemini/Antigravity; on other assistants set `"orgSync": "server"` so the server pushes, and pull teammates' memories by hand.
 - **The index is capped by default:** `indexMaxEntries` defaults to 300 (about 10k tokens); `0` removes the cap. Memories cost 30–40 tokens each (uncapped examples: about 4.3k at 114, 32–40k at 1,000 and 162–200k at 5,000), and entries beyond the cap stay findable through search.
-- **Spec-driven tools (on by default; aimed at architects and dev/test leads):** link decisions to requirement IDs and check that every tagged rule in your ADL files has a test carrying its ID (coverage only; your tests are not run). Five of the 22 tools. Not using ADL files? Ignore them, or set `"specDriven": {"enabled": false}` in `~/.total-recall/config.json`. [Spec-driven work](docs/SPEC-DRIVEN.md).
+- **Spec-driven tools (on by default; aimed at architects and dev/test leads):** link decisions to requirement IDs, and report any tagged rule in your ADL files (ADL = plain-text architecture rules) whose `[ID]` appears in no test file. This is a text match: your tests are not run, and a disabled test still counts. Five of the 22 tools, about 1,400–1,600 tokens of definitions per session. Not using ADL files? Ignore them, or set `"specDriven": {"enabled": false}` in `~/.total-recall/config.json`. [Spec-driven work](docs/SPEC-DRIVEN.md).
 
 Full numbers: [Quality metrics](docs/QUALITY.md) · [Limits](#limits) below.
 
 ## Quick start
 
-**You need:** Node.js 18+, git, and Linux, macOS or Windows with Git Bash (plus a Windows `node.exe` on PATH; Node installed only inside WSL does not count).
+**You need:** Node.js 18+, git, the `claude` CLI for Claude Code, and Linux, macOS or Windows with Git Bash (plus a Windows `node.exe` on PATH; Node installed only inside WSL does not count). Run `install.sh` in Git Bash, not PowerShell. The npx launcher looks for Git Bash itself, but on a machine with WSL it may pick WSL's bash instead. The maintainer has not tested on Windows.
 
 ### From source / fork
 
@@ -44,13 +44,13 @@ Full numbers: [Quality metrics](docs/QUALITY.md) · [Limits](#limits) below.
    /plugin install total-recall@my-claude-plugins
    ```
 
-2. In a terminal (on Windows: Git Bash), run the setup script once. It creates the vaults, registers the MCP server and builds the index, and asks for the profile (**complete**, the default, adds local semantic search; **minimal**, or `--no-vector`, is text search only) and whether to add a team vault (default no). `-y` accepts both defaults; put it after the closing quote. The command finds the latest cached plugin version:
+2. In a terminal (on Windows: Git Bash), run the setup script once. It creates the vaults, registers the MCP server and builds the index, and asks for the profile (**complete**, the default, adds local semantic search; **minimal**, or `--no-vector`, is text search only) and whether to add a team vault (default no). `-y` accepts both defaults; put it after the closing quote. For unattended installs add `--strict` (see [Fleet and unattended installs](plugins/total-recall/INSTALL.md#-fleet-and-unattended-installs)). The command finds the latest cached plugin version:
 
    ```bash
    bash "$(ls -d ~/.claude/plugins/cache/my-claude-plugins/total-recall/*/ | sort -V | tail -1)install.sh"
    ```
 
-3. Tell Claude to use total-recall instead of its built-in `MEMORY.md` files. Add this to `~/.claude/CLAUDE.md` (create the file if it doesn't exist; on Windows `~` is `C:\Users\<you>`):
+3. Tell Claude to use total-recall instead of its built-in `MEMORY.md` files. Add this to `~/.claude/CLAUDE.md` (create the file if it doesn't exist. On Linux and macOS, `~` is your home folder, so `mkdir -p ~/.claude && nano ~/.claude/CLAUDE.md` creates and opens it, with any editor. On Windows `~` is `C:\Users\<you>`):
 
    ```markdown
    ## Memory
@@ -146,7 +146,7 @@ English only? A smaller model (87 MB vs. 449 MB) is one config line: [How it wor
 | Assistant                                                      | Tools | Index at session start                                     | Automatic capture                                                      | Team sync                                      | Tested |
 | -------------------------------------------------------------- | ----- | ---------------------------------------------------------- | ---------------------------------------------------------------------- | ---------------------------------------------- | ------ |
 | **Claude Code**                                                | ✅    | ✅                                                         | ✅                                                                     | ✅ automatic                                   | ✅     |
-| **Gemini/Antigravity** (`--gemini`, needs the `agy` CLI)       | ✅    | ⚠️ through the instruction file (Gemini drops hook output) | ⚠️ only if the `claude` CLI is installed (capture then runs on Claude) | ✅ automatic                                   | ✅     |
+| **Gemini/Antigravity** (`--gemini`, needs the `agy` CLI; semantic search may be missing, see [INSTALL.md](plugins/total-recall/INSTALL.md#geminiantigravity))       | ✅    | ⚠️ through the instruction file (Gemini drops hook output) | ⚠️ only if the `claude` CLI is installed (capture then runs on Claude) | ✅ automatic                                   | ✅     |
 | **VS Code, Copilot** (`--vscode`)                              | ✅    | ⚠️ through the instruction file                            | ❌ use the `extract-session-learnings` prompt                          | ⚠️ push with `orgSync: "server"`, pull by hand | ❌     |
 | **Codex, Cursor, Windsurf, Claude Desktop, other MCP clients** | ✅    | ⚠️ through the instruction file                            | ❌ use the `extract-session-learnings` prompt                          | ⚠️ push with `orgSync: "server"`, pull by hand | ❌     |
 
@@ -162,13 +162,24 @@ All 22 tools work everywhere. "Through the instruction file" means you add the `
 
 ## Privacy: what leaves your machine
 
-- **The files stay local.** The personal vault is never pushed anywhere; its local git repo blocks pushes. The files are not encrypted.
+- **The files stay local.** The personal vault is never pushed anywhere; its local git repo blocks pushes. The files are not encrypted: use full-disk encryption and restrict file permissions on the machine.
 - **Automatic capture reads what the session read** (web pages, tool output) and saves its lessons without review. They appear in later sessions in every project, so check them now and then with _"list my recent memories"_.
 - **The model sees what it reads:** the index, recalled memories and, in Claude Code, the last 1 MiB of the transcript (sent to `claude -p` for automatic capture; see [At a glance](#at-a-glance) for what can be switched off).
 - **Other network calls:** the semantic model downloads from Hugging Face once (kept in `~/.total-recall/models/`); the team vault uses git. No telemetry.
-- **Only `org`-tagged memories are shared**, and only after the privacy filter passes. The assistant chooses the tag, and a tagged memory is pushed without asking. The filter fails closed: if it cannot check a memory, nothing is pushed. It catches patterns, not meaning: internal host names, client names and business facts get through, so don't tag those `org`.
+- **Only `org`-tagged memories are shared**, and only after the privacy filter passes. The assistant chooses the tag, and a tagged memory is pushed without asking. The filter fails closed: if it cannot check a memory, nothing is pushed. It catches patterns, not meaning: internal host names, client names, business facts, names, addresses and national ID numbers get through, so don't tag those `org`.
 - **Teammates' memories reach your model.** Their entries in the index are marked as reference data, not instructions; full memories you recall are not, and `orgInjection` does not cover them. That lowers the prompt-injection risk but does not remove it: give push access only to people you trust, or set `orgInjection` to `titles` or `off`. See [SECURITY.md](SECURITY.md) and [known vulnerabilities](VULNERABILITIES.md).
-- **Stopping is painless.** Your memories stay as `.md` files you keep (`export_memories` also gives you JSON, with fewer fields). To uninstall in Claude Code: `claude plugin uninstall total-recall@my-claude-plugins` (memories stay in `~/.total-recall/`). Also remove the `## Memory` block from `~/.claude/CLAUDE.md`; delete `~/.total-recall/` to remove all data.
+- **Stopping is painless.** Your memories stay as `.md` files you keep (`export_memories` also gives you JSON, with fewer fields). To uninstall in Claude Code: `claude plugin uninstall total-recall@my-claude-plugins` (memories stay in `~/.total-recall/`). Also remove the `## Memory` block from `~/.claude/CLAUDE.md`; delete `~/.total-recall/` to remove all data. To erase one memory completely, follow [Erasing a memory](SECURITY.md#erasing-a-memory).
+
+### Data protection facts
+
+| Question | Answer |
+|---|---|
+| Is personal data in scope? | Yes. A memory can hold names and client details, so you decide what you save. |
+| Where it lives | On your disk in `~/.total-recall/`. The team git repo holds only `org` memories. |
+| Who receives data | Your model provider: what the assistant reads, and in Claude Code the last 1 MiB of the transcript for automatic capture. On Gemini/Antigravity, automatic capture also sends the transcript to Claude through `claude -p` when the `claude` CLI is installed. The team git host for `org` memories. Hugging Face and package hosts receive download requests (your IP address and user agent), not memory content. The maintainer receives nothing: there is no telemetry and no server. |
+| Retention | Nothing expires automatically. A deleted memory stays in git history and `.superseded/` until erased ([runbook](SECURITY.md#erasing-a-memory)). Retention of the local logs is not documented. |
+| Encryption | None by the plugin. Use full-disk encryption. |
+| Transfers | Set by your model provider, git host and Hugging Face. The plugin sends nothing else. Check their terms. |
 
 ## Team setup (org vault)
 

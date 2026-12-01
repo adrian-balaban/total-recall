@@ -4,30 +4,30 @@
 
 **Asistentul tău AI uită totul la finalul fiecărei sesiuni. Acest plugin rezolvă problema.**
 
-Memorie persistentă și căutabilă pentru asistenții AI de programare. **Compatibil și testat:** Claude Code și Google Antigravity & Gemini. **Implementat, dar încă netestat:** orice alt client compatibil cu Model Context Protocol (MCP), precum GitHub Copilot agent mode. Memoriile sunt fișiere Markdown simple pe discul tău, pe care le poți citi, edita, căuta cu grep și versiona cu git, sau le poți deschide ca vault [Obsidian](docs/HOW-IT-WORKS.md#-obsidian) (în engleză).
+Memorie persistentă și căutabilă pentru asistenții AI de programare. **Compatibil și testat:** Claude Code și Google Antigravity & Gemini. **Implementat, dar încă netestat:** orice alt client compatibil cu Model Context Protocol (MCP), precum GitHub Copilot agent mode. Memoriile sunt fișiere Markdown simple pe discul tău, pe care le poți citi, edita, căuta cu grep și versiona cu git, sau le poți deschide ca vault [Obsidian](docs/HOW-IT-WORKS.md#-obsidian) (în engleză). Modificările făcute manual apar după o sesiune nouă în Claude Code, sau după o repornire ori `rebuild_index` la ceilalți asistenți.
 
 [🇬🇧 English](README.md) · 🇷🇴 Română
 
 - **Ce primești:** asistentul poate salva ce îi spui („ține minte că…”), regăsi informația în orice sesiune ulterioară și o poate actualiza sau șterge. În Claude Code vede în plus, la începutul fiecărei sesiuni, un index al memoriilor și salvează singur 0–3 lecții înainte de compactarea contextului și la încheierea sesiunii.
-- **Unde se păstrează:** în `~/.total-recall/`, câte un fișier `.md` pentru fiecare memorie, un singur vault pentru toate proiectele. Nu ai nevoie de un server separat sau de un cont. Memoriile etichetate `org` pot ajunge (opțional) într-un repo Git comun, după un filtru de confidențialitate care blochează secrete și identificatori personali uzuali (doar tipare: vezi [Confidențialitate](#confidențialitate-ce-pleacă-de-pe-mașina-ta)).
+- **Unde se păstrează:** în `~/.total-recall/`, câte un fișier `.md` pentru fiecare memorie, un singur vault pentru toate proiectele. Nu ai nevoie de un server separat sau de un cont. Memoriile etichetate `org` pot ajunge (opțional) într-un repo Git comun, după un filtru de confidențialitate care blochează secrete, numere de card și IBAN, numere de telefon formatate și adrese de email din afara domeniilor permise. Filtrul lucrează doar pe tipare: nume, adrese și numere de identificare naționale nu sunt prinse (vezi [Confidențialitate](#confidențialitate-ce-pleacă-de-pe-mașina-ta)).
 - **Cost:** free și open source (AGPL-3.0-or-later din 2.0.0; versiunile anterioare sunt MIT). Pluginul are ~1–2 MB; profilul implicit descarcă la prima utilizare un model local multilingv (449 MB; 87 MB pentru cel doar în engleză; `--no-vector` îl omite).
 
 ![Bucla sesiunii](docs/diagrams/session-loop-ro.svg)
 
 ## Dintr-o privire
 
-- **Licență:** AGPL-3.0-or-later, free (versiunile până la 1.10.0 inclusiv sunt MIT). **Întreținător:** o singură persoană, [Adrian Balaban](https://github.com/adrian-balaban), după posibilități — issue-urile și pull request-urile sunt binevenite, dar nu există SLA.
-- **Maturitate:** release-uri cu tag din august 2026. Ultima bază de măsură (v2.0.0): 1.095 de teste unitare (plus 162 de verificări de arhitectură și 26 de teste de integrare), acoperire 97%, scor de mutație 86%. Release-urile se construiesc pe GitHub Actions din `main`, după verificările de calitate, și se publică în branch-ul `release`; pluginul **nu este semnat** (doar launcherul npx are provenance npm).
+- **Licență:** AGPL-3.0-or-later, free (versiunile până la 1.10.0 inclusiv sunt MIT). **Întreținător:** o singură persoană, [Adrian Balaban](https://github.com/adrian-balaban), după posibilități — issue-urile sunt binevenite; pull request-urile externe așteaptă CLA ([CONTRIBUTING](CONTRIBUTING.md)). Nu există SLA, nu se promite un calendar de release-uri, iar doar ultima versiune primește corecturi ([SECURITY](SECURITY.md)).
+- **Maturitate:** release-uri cu tag din august 2026. Ultima bază de măsură (v2.0.0): 1.095 de teste unitare (plus 162 de verificări de arhitectură și 26 de teste de integrare), acoperire 97%, scor de mutație 86% pe 19 module. Release-urile se construiesc pe GitHub Actions din `main`, după verificările de calitate, și se publică în branch-ul `release`; pluginul **nu este semnat** (doar launcherul npx are provenance npm).
 - **Fișierele rămân locale** implicit. Furnizorul modelului vede ce citește asistentul, iar Claude Code trimite ultimul 1 MiB din istoricul sesiunii (transcript) la `claude -p` pentru captura automată (partea de la încheierea sesiunii se oprește cu `TR_SESSION_END_EXTRACT=0`; cea dinainte de compactare deocamdată nu). Singurul alt trafic spre exterior sunt descărcările de pachete și de model la instalare (profilul Complete) și, dacă optezi pentru asta, repo-ul git al propriei echipe.
 - **Riscul vault-ului de echipă:** oricine are drept de push pe repo-ul echipei poate edita orice memorie, iar nimic nu e revizuit înainte să devină activ pentru toată echipa ([detalii](#configurare-pentru-echipă-vault-org)). Sincronizarea echipei e automată în Claude Code și Gemini/Antigravity; la ceilalți asistenți setează `"orgSync": "server"` ca serverul să facă push, iar memoriile colegilor le aduci manual.
 - **Indexul are plafon implicit:** `indexMaxEntries` are valoarea implicită 300 (circa 10k tokeni); `0` elimină plafonul. O memorie costă 30–40 de tokeni (exemple fără plafon: circa 4,3k la 114 memorii, 32–40k la 1.000 și 162–200k la 5.000), iar intrările dincolo de plafon rămân accesibile prin căutare.
-- **Unelte spec-driven (active implicit; gândite pentru arhitecți și lideri de dezvoltare/testare):** leagă deciziile de ID-urile cerințelor și verifică dacă fiecare regulă cu ID din fișierele ADL are un test care conține acel ID (doar acoperirea; testele nu sunt rulate). Cinci din cele 22 de unelte. Nu folosești fișiere ADL? Ignoră-le sau setează `"specDriven": {"enabled": false}` în `~/.total-recall/config.json`. [Lucru spec-driven și ADL](docs/SPEC-DRIVEN.md) (în engleză).
+- **Unelte spec-driven (active implicit; gândite pentru arhitecți și lideri de dezvoltare/testare):** leagă deciziile de ID-urile cerințelor și semnalează orice regulă etichetată din fișierele ADL (reguli de arhitectură în text simplu) al cărei `[ID]` nu apare în niciun fișier de test. Este o potrivire de text: testele nu sunt rulate, iar un test dezactivat tot contează. Cinci din cele 22 de unelte, circa 1.400–1.600 de tokeni de definiții pe sesiune. Nu folosești fișiere ADL? Ignoră-le sau setează `"specDriven": {"enabled": false}` în `~/.total-recall/config.json`. [Lucru spec-driven și ADL](docs/SPEC-DRIVEN.md) (în engleză).
 
 Cifre complete: [Metrici de calitate](docs/QUALITY.md) · [Limite](#limite) mai jos.
 
 ## Pornire rapidă
 
-**Ai nevoie de:** Node.js 18+, git, pe Linux, macOS sau Windows cu Git Bash (plus un `node.exe` de Windows în PATH; Node instalat doar în WSL nu contează).
+**Ai nevoie de:** Node.js 18+, git, clientul `claude` pentru Claude Code, pe Linux, macOS sau Windows cu Git Bash (plus un `node.exe` de Windows în PATH; Node instalat doar în WSL nu contează). Rulează `install.sh` în Git Bash, nu în PowerShell. Lansatorul npx caută singur Git Bash, dar pe o mașină cu WSL poate alege bash-ul din WSL. Autorul nu a testat pe Windows.
 
 ### Din sursă / fork
 
@@ -44,13 +44,13 @@ Cifre complete: [Metrici de calitate](docs/QUALITY.md) · [Limite](#limite) mai 
    /plugin install total-recall@my-claude-plugins
    ```
 
-2. Într-un terminal (pe Windows: Git Bash), rulează o singură dată scriptul de instalare. Creează vault-urile, înregistrează serverul MCP și construiește indexul, și întreabă profilul (**Complete**, implicit, adaugă căutare semantică locală; **Minimal**, sau `--no-vector`, doar căutare de text) și dacă adaugi un vault de echipă (implicit nu). `-y` acceptă ambele valori implicite; pune-l după ghilimeaua de închidere. Comanda găsește cea mai recentă versiune din cache:
+2. Într-un terminal (pe Windows: Git Bash), rulează o singură dată scriptul de instalare. Creează vault-urile, înregistrează serverul MCP și construiește indexul, și întreabă profilul (**Complete**, implicit, adaugă căutare semantică locală; **Minimal**, sau `--no-vector`, doar căutare de text) și dacă adaugi un vault de echipă (implicit nu). `-y` acceptă ambele valori implicite; pune-l după ghilimeaua de închidere. Pentru instalări nesupravegheate adaugă `--strict` (vezi [Flotă și instalări nesupravegheate](plugins/total-recall/INSTALL.md#-fleet-and-unattended-installs), în engleză). Comanda găsește cea mai recentă versiune din cache:
 
    ```bash
    bash "$(ls -d ~/.claude/plugins/cache/my-claude-plugins/total-recall/*/ | sort -V | tail -1)install.sh"
    ```
 
-3. Spune-i lui Claude să folosească total-recall în locul fișierelor `MEMORY.md` integrate. Adaugă asta în `~/.claude/CLAUDE.md` (creează fișierul dacă nu există; pe Windows `~` este `C:\Users\<tu>`):
+3. Spune-i lui Claude să folosească total-recall în locul fișierelor `MEMORY.md` integrate. Adaugă asta în `~/.claude/CLAUDE.md` (creează fișierul dacă nu există; pe Linux și macOS `~` este folderul tău home, deci `mkdir -p ~/.claude && nano ~/.claude/CLAUDE.md` îl creează și îl deschide, cu orice editor; pe Windows `~` este `C:\Users\<tu>`):
 
    ```markdown
    ## Memory
@@ -146,7 +146,7 @@ Lucrezi doar în engleză? Un model mai mic (87 MB față de 449 MB) se setează
 | Asistent                                                      | Unelte | Index la pornirea sesiunii                                           | Captură automată                                                           | Sincronizare echipă                         | Testat |
 | ------------------------------------------------------------- | ------ | -------------------------------------------------------------------- | -------------------------------------------------------------------------- | ------------------------------------------- | ------ |
 | **Claude Code**                                               | ✅     | ✅                                                                   | ✅                                                                         | ✅ automată                                 | ✅     |
-| **Gemini/Antigravity** (`--gemini`, necesită CLI-ul `agy`)    | ✅     | ⚠️ prin fișierul de instrucțiuni (Gemini ignoră ieșirea hook-urilor) | ⚠️ doar dacă e instalat CLI-ul `claude` (captura rulează atunci pe Claude) | ✅ automată                                 | ✅     |
+| **Gemini/Antigravity** (`--gemini`, necesită CLI-ul `agy`; căutarea semantică poate lipsi, vezi [INSTALL.md](plugins/total-recall/INSTALL.md#geminiantigravity), în engleză)    | ✅     | ⚠️ prin fișierul de instrucțiuni (Gemini ignoră ieșirea hook-urilor) | ⚠️ doar dacă e instalat CLI-ul `claude` (captura rulează atunci pe Claude) | ✅ automată                                 | ✅     |
 | **VS Code, Copilot** (`--vscode`)                             | ✅     | ⚠️ prin fișierul de instrucțiuni                                     | ❌ folosește promptul `extract-session-learnings`                          | ⚠️ push cu `orgSync: "server"`, pull manual | ❌     |
 | **Codex, Cursor, Windsurf, Claude Desktop, alți clienți MCP** | ✅     | ⚠️ prin fișierul de instrucțiuni                                     | ❌ folosește promptul `extract-session-learnings`                          | ⚠️ push cu `orgSync: "server"`, pull manual | ❌     |
 
@@ -162,13 +162,24 @@ Toate cele 22 de unelte funcționează în toți clienții. „Prin fișierul de
 
 ## Confidențialitate: ce pleacă de pe mașina ta
 
-- **Fișierele rămân locale.** Vault-ul personal nu e trimis nicăieri; repo-ul git local blochează orice push. Fișierele nu sunt criptate.
+- **Fișierele rămân locale.** Vault-ul personal nu e trimis nicăieri; repo-ul git local blochează orice push. Fișierele nu sunt criptate: folosește criptarea discului și restricționează permisiunile fișierelor de pe mașină.
 - **Captura automată citește ce a citit sesiunea** (pagini web, rezultatele uneltelor) și salvează lecțiile fără revizuire. Ele apar în sesiunile următoare, în toate proiectele, așa că verifică-le din când în când cu _„listează memoriile recente”_.
 - **Modelul vede ce citește:** indexul, memoriile regăsite și, în Claude Code, ultimul 1 MiB din istoricul sesiunii (transcript, trimis la `claude -p` pentru captura automată; vezi [Dintr-o privire](#dintr-o-privire) ce se poate opri).
 - **Alte conexiuni la rețea:** modelul semantic se descarcă o dată de pe Hugging Face (păstrat în `~/.total-recall/models/`); vault-ul de echipă folosește git. Fără telemetrie.
-- **Se partajează doar memoriile etichetate `org`**, și doar după ce trec filtrul. Asistentul alege eticheta, iar o memorie etichetată e trimisă fără să te întrebe. Filtrul blochează în caz de dubiu: dacă nu poate verifica o memorie, nu trimite nimic. Filtrul recunoaște tipare, nu sens: nume de servere interne, nume de clienți sau informații de business trec de el, deci nu le eticheta `org`.
+- **Se partajează doar memoriile etichetate `org`**, și doar după ce trec filtrul. Asistentul alege eticheta, iar o memorie etichetată e trimisă fără să te întrebe. Filtrul blochează în caz de dubiu: dacă nu poate verifica o memorie, nu trimite nimic. Filtrul recunoaște tipare, nu sens: nume de servere interne, nume de clienți, informații de business, nume de persoane, adrese și numere de identificare naționale trec de el, deci nu le eticheta `org`.
 - **Memoriile colegilor ajung la modelul tău.** Intrările lor din index sunt marcate ca date de referință, nu ca instrucțiuni; memoriile complete pe care le regăsești nu sunt, iar `orgInjection` nu le acoperă. Asta reduce riscul de prompt injection, dar nu îl elimină: dă drept de push doar oamenilor în care ai încredere sau setează `orgInjection` la `titles` ori `off`. Vezi [SECURITY.md](SECURITY.md) și [vulnerabilitățile cunoscute](VULNERABILITIES.md) (în engleză).
-- **Poți renunța fără pierderi.** Memoriile rămân ca fișiere `.md` pe care le păstrezi, iar `export_memories` îți dă și JSON, cu mai puține câmpuri. Dezinstalare în Claude Code: `claude plugin uninstall total-recall@my-claude-plugins` (memoriile rămân în `~/.total-recall/`). Șterge și blocul `## Memory` din `~/.claude/CLAUDE.md`; șterge `~/.total-recall/` ca să elimini toate datele.
+- **Poți renunța fără pierderi.** Memoriile rămân ca fișiere `.md` pe care le păstrezi, iar `export_memories` îți dă și JSON, cu mai puține câmpuri. Dezinstalare în Claude Code: `claude plugin uninstall total-recall@my-claude-plugins` (memoriile rămân în `~/.total-recall/`). Șterge și blocul `## Memory` din `~/.claude/CLAUDE.md`; șterge `~/.total-recall/` ca să elimini toate datele. Pentru a șterge complet o memorie, urmează [Ștergerea unei memorii](SECURITY.md#erasing-a-memory) (în engleză).
+
+### Facte despre protecția datelor
+
+| Întrebare | Răspuns |
+|---|---|
+| Sunt în cauză date personale? | Da. O memorie poate conține nume și detalii despre clienți, deci tu decizi ce salvezi. |
+| Unde se află | Pe discul tău, în `~/.total-recall/`. Repo-ul git al echipei conține doar memoriile `org`. |
+| Cine primește date | Furnizorul modelului: ce citește asistentul și, în Claude Code, ultimul 1 MiB din transcript pentru captura automată. Pe Gemini/Antigravity, captura automată trimite transcriptul și la Claude prin `claude -p`, când CLI-ul `claude` e instalat. Gazda git a echipei pentru memoriile `org`. Hugging Face și gazdele de pachete primesc cererile de descărcare (adresa IP și user agent-ul), nu conținutul memoriilor. Autorul nu primește nimic: nu există telemetrie și nici server. |
+| Retenție | Nimic nu expiră automat. O memorie ștearsă rămâne în istoricul git și în `.superseded/` până e ștearsă complet ([procedura](SECURITY.md#erasing-a-memory), în engleză). Retenția jurnalelor locale nu e documentată. |
+| Criptare | Nu o asigură pluginul. Folosește criptarea discului. |
+| Transferuri | Stabilite de furnizorul modelului, de gazda git și de Hugging Face. Pluginul nu trimite nimic în plus. Verifică termenii lor. |
 
 ## Configurare pentru echipă (vault org)
 

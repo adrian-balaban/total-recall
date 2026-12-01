@@ -81,6 +81,11 @@ Without the `claude` CLI, `install.sh` skips MCP registration with a warning and
 ./install.sh --gemini    # MCP + hooks/hooks.gemini.json (requires the `agy` CLI)
 ```
 
+`agy plugin install` copies the plugin into `~/.gemini/extensions/total-recall/`, and the Gemini server runs from that copy. The script installs the extension after the vector dependencies (Step 7b), so the copy can include them. Two limits:
+
+- An extension installed by an older `install.sh` (before Step 7b) was copied without the vector dependencies and uses text search only. Re-running the script does not refresh an existing copy: remove `~/.gemini/extensions/total-recall/` and run `./install.sh --gemini` again.
+- Whether `agy plugin install` copies `node_modules/` has not been verified. Check with `get_stats` in a Gemini session; if semantic search is off, the copy has no vector dependencies.
+
 ### VS Code (Copilot agent mode) manual `mcp.json`
 
 Only needed when VS Code agent plugins are off (with them on, the plugin's own `.mcp.json` and hooks should load; not yet verified end to end).
@@ -156,9 +161,10 @@ Deleting the staging directory before removing a host registration leaves that h
 2. Create vault directories under `~/.total-recall/` (and one-time local-only `git init` of the personal vault for durability snapshots, with `vectors.db*` git-ignored as derived data; SessionEnd only commits to a repo that already exists, so re-run `./install.sh` if your vault has no `.git`)
 3. Register the MCP server (`claude mcp add-json`, user scope) — skipped (and any stale user-scope duplicate removed) when total-recall is already plugin-managed
 4. Build the initial index
-5. Hooks — auto-load from `hooks/hooks.json` (no wiring step); optional statusline (`--statusline`), Gemini/Antigravity (`--gemini`), VS Code MCP entry (`--vscode`)
+5. Hooks — auto-load from `hooks/hooks.json` (no wiring step); optional statusline (`--statusline`), VS Code MCP entry (`--vscode`)
 6. Org vault (optional — `--org-repo URL`, `--allowed-email-domain D`)
 7. Vector search (per the chosen profile)
+   - 7b. Gemini/Antigravity extension (`--gemini`), after the vector step so the copy can include the vector dependencies
 8. Verify + summary
 
 Run `./install.sh --help` for every flag (`-y` for non-interactive defaults).
@@ -227,9 +233,9 @@ For many machines, run `install.sh -y` as the target user (it writes to that use
 
   Without `--strict`, check afterwards with `claude mcp get plugin:total-recall:total-recall` (marketplace install) or `claude mcp get total-recall` (script install).
 - **Re-runs and existing config:** safe. An existing `~/.total-recall/config.json` is merged, not replaced.
-- **Network:** the Minimal profile (`--no-vector`) needs none after the plugin itself is fetched. The Complete profile runs `npm install` for the vector packages and downloads the embedding model (449 MB) from Hugging Face on the first semantic search; the model is cached in `~/.total-recall/models/`, which you can copy to a machine without internet access.
+- **Network:** the Minimal profile (`--no-vector`) needs none after the plugin itself is fetched. The Complete profile runs `npm install` for the vector packages and downloads the embedding model (449 MB) from Hugging Face on the first semantic search; the model is cached in `~/.total-recall/models/`, which you can copy to a machine without internet access. Offline recipe (not run end to end): mirror this repository and install with `--no-vector` for text search only, or copy `~/.total-recall/models/` from a connected machine that runs the same Node version (the native `better-sqlite3` build depends on it). With no model in the cache, semantic search does not work offline; text search does.
 - **Gemini/Antigravity:** `-y --gemini` skips `agy plugin install` and prints the command to run.
-- **Versions:** there is no version pin. `claude plugin update` moves to the newest release; to hold a version, do not update.
+- **Versions:** there is no version pin. `claude plugin update` moves to the newest release; to hold a version, do not update. Release tags (`vX.Y.Z`) exist in the repository, but the install path reads the moving `release` branch, so no supported pin exists. A fleet that needs a fixed version should mirror the `release` tree internally and install from the mirror (not tested).
 - **Not tested at scale:** these notes come from reading the scripts, not from a fleet rollout.
 
 ## 🔐 Privacy model — what is blocked, what is only warned
