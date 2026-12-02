@@ -232,7 +232,7 @@ direct pushes by design).
 Commits, tags and the `dist/` bundle are not signed. The marketplace installs from the
 `release` branch, so what you trust is this repository plus the GitHub Actions build
 that produces it — there is no cryptographic link proving a given bundle came from a
-given reviewed commit. `npm audit --audit-level=critical --omit=dev` is in the gate and
+given reviewed commit. `npm audit --audit-level=high --omit=dev` (and `--audit-level=critical` over all dependencies) is in the gate and
 currently reports **0 vulnerabilities** across the two required runtime dependencies
 (`@modelcontextprotocol/sdk`, `zod`).
 

@@ -45,7 +45,7 @@ Dependabot pull requests are exempt from the CLA check, because they only bump v
 
 ## Checks that run on a pull request
 
-- **`mutation.yml`** (push and pull requests to `main`): `npm audit` (critical, runtime dependencies), typecheck, the unit suite with coverage thresholds, the integration tests, the Stryker mutation gate (score of at least 65%), and the licence allow-list.
+- **`mutation.yml`** (push and pull requests to `main`): `npm audit` (high for runtime dependencies, critical for all), Biome lint, markdownlint, typecheck, the unit suite with coverage thresholds, the integration tests, the Stryker mutation gate (score of at least 65%), and the licence allow-list. Run `npm run lint` in `plugins/total-recall` and `npx markdownlint-cli2` at the root before pushing.
 - **`architecture-checks.yml`**: the architecture checks. The release is gated on them too.
 - **`commit-trailer.yml`** (pull requests to `main`): advisory. A commit that says it was generated with Claude Code should carry a `Co-Authored-By: Claude` trailer. The check does not block the merge.
 
