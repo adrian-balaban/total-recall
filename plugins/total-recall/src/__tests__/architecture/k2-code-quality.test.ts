@@ -99,7 +99,7 @@ describe('[K2-02] no new function reaches the agent limit', () => {
 });
 
 // ---- [K2-03] A / I / D per component ----------------------------------------
-export const distance = (na: number, nc: number, ca: number, ce: number) => {
+const distance = (na: number, nc: number, ca: number, ce: number) => {
   const a = na + nc === 0 ? 0 : na / (na + nc);
   const i = ce + ca === 0 ? 0 : ce / (ce + ca);
   return { a, i, d: Math.abs(a + i - 1) };
@@ -146,7 +146,7 @@ function localImports(base: string, rel: string, files: Set<string>): string[] {
   return out;
 }
 
-export function mainSequence(base: string, components: Record<string, RegExp>): Record<string, Metrics> {
+function mainSequence(base: string, components: Record<string, RegExp>): Record<string, Metrics> {
   const files = listTs(base);
   const set = new Set(files);
   const owner = new Map<string, string>();
