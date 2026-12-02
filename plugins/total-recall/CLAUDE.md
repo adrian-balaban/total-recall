@@ -55,7 +55,7 @@ Consequences worth internalising:
 
 **Marketplace plus installer.** Supported path:
 
-```
+```bash
 /plugin marketplace add adrian-balaban/total-recall
 /plugin install total-recall@my-claude-plugins
 ```
@@ -98,11 +98,13 @@ This is an MCP server that exposes 22 tools: 17 for persistent memory management
 - `src/tools/registry.ts` — `wrapHandler` provides the result envelope and perf/error recording. `registerTool` parses caller args before the handler; handler coercion remains for internal paths that bypass Zod.
 
 **Data flow:**
+
 1. On boot, load `index.json` into `memIndex`, rebuild the inverted index, and reconcile both vaults against disk so pulled org memories and missed flushes surface.
 2. Tool calls operate against the in-memory `memIndex`.
 3. Writes are debounced: save the index after 1s, then incrementally save the inverted index after another second. `.index-cache.txt` is written only by the SessionStart hook; the server renders the same text in memory for hookless hosts.
 
 **Dual vault routing:**
+
 - Personal vault: `~/.total-recall/personal-vault/` (unless overridden in `config.json` via `personalVault`) — default for all memories
 - Org vault: `~/.total-recall/org/org-vault/` (overridable via `orgVault`), used for `org` memories and synced to `orgRepo`. Push and pull both use `config.orgBranch`, falling back to the local branch or `knowledge`.
 - Who pushes: `orgSync` is `hook` by default, or `server` for hookless hosts. In server mode the hook skips org keys, so a write is never pushed twice.
@@ -110,12 +112,14 @@ This is an MCP server that exposes 22 tools: 17 for persistent memory management
 - Org privacy: pushes run a fail-closed filter before git for secret tokens, Luhn-valid cards, mod-97 IBANs, formatted phone numbers and emails outside `allowedEmailDomains`. The `personal`/`org` tag exclusion is the real don't-sync guard; the personal vault only warns on known-prefix secrets. Keep IDN email hosts supported; a regression test pins this.
 
 **Search pipeline:**
+
 - Primary: TF-IDF (`invertedIndex.json`) × Ebbinghaus retention decay (`src/ebbinghaus.ts`). Expanded with RO/EN translations if `enableMultilingualSearch` is true.
 - TF-IDF indexes `title + tags + contentPreview` (first ~500 body characters). Title and tag boosts memoize lowercased per document; do not reintroduce a per-token/document `toLowerCase`.
 - Optional hybrid: TF-IDF + vector embeddings fused via Reciprocal Rank Fusion (`src/rrf.ts`)
 - Vector path uses the in-process HuggingFace pipeline (`Xenova/paraphrase-multilingual-MiniLM-L12-v2` by default since 1.6.8; `config.embeddingModel` overrides it). `reconcileVectors` re-embeds when the `vec_meta` model fingerprint changes ([TR-R6]). Read the model through `embeddingModel()`, not config directly. Vector errors degrade to TF-IDF and are recorded in `get_stats.recentErrors`.
 
 **Supporting modules:**
+
 - `src/frontmatter.ts` — minimal YAML-frontmatter parse/stringify (replaces gray-matter; formats/sorts keys consistently: title, tags, author, sessions, created, updated, importanceScore, custom)
 - `src/ebbinghaus.ts` — retention strength formula: `clamp(importance × exp(-λ × days) × (1 + accessCount × 0.2 + confirmations × 0.1 − flags × 0.1), 0, 1)` (confirmations/flags come from `confirm_memory`)
 - `src/embeddings.ts` — in-process HuggingFace embeddings; lazy-loaded, no-op if deps absent, failed loads retry. The model cache is `~/.total-recall/models`, so plugin updates do not redownload it. `depsInstalled()` is the capability probe used by `get_stats`; it is distinct from `isVectorAvailable()` (whether the pipeline has loaded). A true result latches per process; false re-probes after self-heal.
@@ -123,6 +127,7 @@ This is an MCP server that exposes 22 tools: 17 for persistent memory management
 - `src/rrf.ts` — Reciprocal Rank Fusion (k=60)
 
 **Hooks** (`hooks/hooks.json`):
+
 - `SessionStart`: pull org vault → rebuild index cache (`build-memory-index.sh` → `dist/build-index-cache.mjs`) → inject memory index → check extraction outcomes (`check-extract-outcomes.sh` `[TR-P5]`: warns when ≥3 of the last 5 `.extract.log` outcomes are `cli-error`/`store-error`/`dropped`) → check org-sync errors (`check-sync-errors.sh` warns if pushes failed since the last success)
 - `PostToolUse` (store/update/delete): sync to org vault if tagged `org` (skipped for org keys when `orgSync` is `server`; the server then runs the same script)
 - `PostToolUse` (`Write|Edit|MultiEdit`): `architecture-change.sh` asks for a reindex + change memory when an `.adl` file is edited
@@ -136,6 +141,7 @@ Use Node 26 locally (`.nvmrc`, `mise.toml`): it is what the gate runs, and a nat
 ## 🧠 Memory Workflow
 
 When using total-recall tools, follow the retrieval order in `skills/memory-workflow/SKILL.md`:
+
 1. Check the injected index already in context (free)
 2. `get_memories_by_keys(..., summary=true)` — if key is known
 3. `get_memories_by_keys(..., summary=false)` — if full content needed
@@ -152,7 +158,7 @@ Every stored memory must include a `## Executive Summary` section (answers WHY i
 - Complexity/quality ratchets — [TR-Q9] fails if an unlisted function reaches cyclomatic complexity 10 or a baseline entry worsens/improves/disappears; shrink the baseline in the same PR. [TR-Q10] caps identical-line runs between production files at 10; [TR-Q11] warns when helpers change more than twice in 30 days. [TR-S12] requires every production file to match exactly one `COMPONENT_FILES` regex, with its owner stated in `structure.adl`.
 - `get_stats` vector reporting uses the `depsInstalled()` capability probe, not `isVectorAvailable()` alone. It checks optional dependency imports and a real `better-sqlite3` `Database(':memory:')` binding, with no model load or DB side effects. `enabled = isVectorAvailable() || depsInstalled()`; true latches per process, false re-probes after self-heal. Do not revert to idle-only reporting. Pinned by `index.test.ts` and `embeddings.test.ts`.
 - Multilingual expansion dedupes tokens through a `Set`; never add a dictionary entry whose value equals itself, or scoring double-counts. Pinned by `tfidf-multilingual.test.ts`.
-- `get_memories_by_keys(summary=true)` stops the executive summary at the next `## ` heading, then applies the 500-character cap. Never drop the heading lookahead or section text bleeds into the injected index. Pinned by `query.test.ts`.
+- `get_memories_by_keys(summary=true)` stops the executive summary at the next `##` heading, then applies the 500-character cap. Never drop the heading lookahead or section text bleeds into the injected index. Pinned by `query.test.ts`.
 - Every vault-touching test file must hoist a `process.env.HOME` override before its imports; `paths.ts` captures the home directory at module load. Use the `vi.hoisted(...)` pattern.
 - `org` tag routes to the shared vault
 - `EXCLUDED_DIRS` in `src/paths.ts` skips `projects`, `templates`, `.obsidian`, etc. during vault scan

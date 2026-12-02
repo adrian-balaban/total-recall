@@ -297,9 +297,9 @@ describe('architecture fitness functions', () => {
       };
       walk(path.join(ROOT, 'src'));
       const index = new Map<string, [number, number][]>();
-      files.forEach((f, fi) => f.lines.forEach((l, li) => { (index.get(l) ?? index.set(l, []).get(l)!).push([fi, li]); }));
+      files.forEach((f, fi) => { f.lines.forEach((l, li) => { (index.get(l) ?? index.set(l, []).get(l)!).push([fi, li]); }); });
       let worst = { run: 0, a: '', b: '' };
-      files.forEach((fa, a) => fa.lines.forEach((l, i) => {
+      files.forEach((fa, a) => { fa.lines.forEach((l, i) => {
         for (const [b, j] of index.get(l) ?? []) {
           if (b <= a) continue;
           const fb = files[b]!;
@@ -308,7 +308,7 @@ describe('architecture fitness functions', () => {
           while (fa.lines[i + run] !== undefined && fa.lines[i + run] === fb.lines[j + run]) run++;
           if (run > worst.run) worst = { run, a: fa.name, b: fb.name };
         }
-      }));
+      }); });
       expect(worst.run, `${worst.a} and ${worst.b} share ${worst.run} identical lines`).toBeLessThanOrEqual(MAX_DUP_LINES);
     });
 

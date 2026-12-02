@@ -1,4 +1,4 @@
-# <System name>: specification
+# `<System>` name: specification
 
 System ID (used in ADL `DEFINE SYSTEM … AS <id>` and in memories): `<id>`
 

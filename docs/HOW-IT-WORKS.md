@@ -13,7 +13,7 @@ Two separate vaults live under `~/.total-recall/`:
 | **Personal** | `~/.total-recall/personal-vault/` | Default for all memories. Stays local.                                   |
 | **Org**      | `~/.total-recall/org/org-vault/`  | Memories tagged `org`. Synced to a shared Git repo through the privacy filter. |
 
-```
+```text
 ~/.total-recall/
 ├── index.json               ← {v: 1, entries: key → metadata} (derived, rebuilt from the .md files)
 ├── invertedIndex.json       ← TF-IDF inverted index: token → {docs, idf} (derived)
@@ -117,7 +117,7 @@ The only required dependencies are `@modelcontextprotocol/sdk` and `zod`. TF-IDF
 
 ## 🔍 Search
 
-```
+```text
 recall_memory(query)
   │
   ├─ tfidfSearch(query)
@@ -143,7 +143,7 @@ TF-IDF indexes the title, the tags and the first 500 characters of the body, not
 
 Unimportant, unused memories fade out of results; every access refreshes them (Ebbinghaus, 1885).
 
-```
+```text
 λ        = 0.16 × (1 − importanceScore × 0.8)
 strength = clamp(importance × exp(−λ × daysSince)
                  × (1 + accessCount × 0.2 + confirmations × 0.1 − flags × 0.1), 0, 1)

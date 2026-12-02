@@ -1,6 +1,6 @@
 # The single build/release gate for this repo — there is no local pipeline.
 #
-# Runs on every push/PR to main: npm audit, typecheck, the full unit suite,
+# Runs on every push/PR to main: npm audit, Biome lint, markdownlint, typecheck, the full unit suite,
 # the build, the integration suite against the real bundle, and mutation testing.
 # Stryker re-runs the unit suite against all source modules and exits non-zero
 # when the "of total" mutation score drops below `thresholds.break` (65) in
@@ -61,8 +61,17 @@ jobs:
             rm -rf node_modules
           done
           echo "::error::optional dependencies still missing after retry"; exit 1
-      # Security gate: audit production dependencies to prevent critical supply-chain vulnerabilities
-      - run: npm audit --audit-level=critical --omit=dev
+      # Security gate: runtime dependencies fail on high or critical advisories.
+      - run: npm audit --audit-level=high --omit=dev
+      # Dev dependencies (build/test tooling, never shipped) fail only on critical.
+      # Known accepted moderate: minimatch via Stryker, see .github/dependabot.yml.
+      - run: npm audit --audit-level=critical
+      # Static analysis: Biome lint (errors only; see biome.json for disabled rules).
+      - run: npm run lint
+      # Markdown lint over the whole repo (rules: .markdownlint.jsonc, files: .markdownlint-cli2.jsonc).
+      - name: markdownlint
+        working-directory: .
+        run: npx -y markdownlint-cli2@0.18.1
       - run: npm run typecheck
       # dist/ is gitignored — CI is the only thing that builds it. Proving the
       # bundle builds is therefore part of the gate, not a local step. The build

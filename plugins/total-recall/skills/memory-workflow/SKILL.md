@@ -53,6 +53,7 @@ Follow this order strictly — earlier steps are cheaper:
 ## ✅ Quality Checklist
 
 Before calling `store_memory`, verify:
+
 - [ ] Title is searchable and specific (not "Notes from today")
 - [ ] Executive summary answers WHY, not just WHAT
 - [ ] Tags include relevant service names and technologies

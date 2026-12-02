@@ -15,6 +15,7 @@
     "build": "npm run sync:version && npm run build:esbuild && npm run build:frontmatter && npm run build:index-cache && npm run build:privacy-filter && npm run build:spec-hooks",
     "build:watch": "npm run build:esbuild -- --watch",
     "dev": "tsx src/index.ts",
+    "lint": "biome lint --diagnostic-level=error .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
@@ -29,6 +30,7 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.3.8",
     "@stryker-mutator/core": "^10.1.1",
     "@stryker-mutator/typescript-checker": "^10.1.1",
     "@stryker-mutator/vitest-runner": "^10.1.1",
