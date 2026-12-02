@@ -229,7 +229,7 @@ Source: `architecture/katas/s3-k12-final/answers.md` §1, the 26 sketch assertio
 
 Pending IDs: none (`TR-P6`, `TR-P7` allocated to `K9-01` on 2026-11-30). The follow-ups already took `TR-S16`, `TR-S17`, `TR-D14`.
 
-Kept after promotion: the sketches (files ending in -kata.adl, now in `architecture/adl/`) and the kata tests (files k1-_ to k11-_.test.ts, now in `src/__tests__/architecture/`) stay as the record. Nothing is deleted when a sketch is promoted.
+Kept after promotion: the sketches (files ending in -kata.adl, now in `architecture/adl/`) and the kata tests (files k1-_to k11-_.test.ts, now in `src/__tests__/architecture/`) stay as the record. Nothing is deleted when a sketch is promoted.
 
 ## Sign-off
 

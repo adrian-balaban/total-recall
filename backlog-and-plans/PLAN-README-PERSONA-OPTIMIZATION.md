@@ -501,7 +501,7 @@ Same method and rules as §10.1. Each reviewer also received the round-3 finding
 Put the line as the **last bullet of At a glance**, not under "What you get". It is a trade-off (on by default, five extra tools) more than a selling point [contributor, Obsidian], and placed there it doesn't push the three risk bullets down. Wording merged from QA, newcomer, platform, compliance and the Romanian reader:
 
 > - **Spec-driven tools (for architects and test leads, on by default):** link decisions to requirement IDs and check that every tagged rule in your ADL files has a test carrying its ID (coverage only; your tests are not run). Five of the 22 tools. Not using ADL files? Ignore them, or set `"specDriven": {"enabled": false}` in `~/.total-recall/config.json`. [Spec-driven work](../docs/SPEC-DRIVEN.md).
-
+>
 > - **Unelte spec-driven (pentru arhitecți și lideri de testare, active implicit):** leagă deciziile de ID-urile cerințelor și verifică dacă fiecare regulă cu ID din fișierele ADL are un test care conține acel ID (doar acoperirea; testele nu sunt rulate). Cinci din cele 22 de unelte. Nu folosești fișiere ADL? Ignoră-le sau setează `"specDriven": {"enabled": false}` în `~/.total-recall/config.json`. [Lucru spec-driven și ADL](../docs/SPEC-DRIVEN.md) (în engleză).
 
 Security asked for two more facts in the line: any path is accepted, and guardrails come back unframed. Both are true (`src/tools/architecture.ts:23-27`; `SPEC-DRIVEN.md:65`), but they don't fit one line. They go into SPEC-DRIVEN L34 and into SECURITY.md (X1).
@@ -591,10 +591,10 @@ G9–G14 and T6–T9 add about +170 prose words to each README, on top of §10.5
 
 #### Decisions added to §10.6
 
-6. Placement of the spec-driven line: **last bullet of At a glance** (recommended, 12 of 15) vs. under "What you get".
-7. Adopt T6–T9 (capture and deletion facts). They are the main new trust facts and cost about 80 words.
-8. Move Team setup steps to INSTALL.md to pay for 7 (or accept about 2,250 words).
-9. File B1–B8 as issues. B1–B3 block Windows users, so fix them before any Windows claim is made.
+1. Placement of the spec-driven line: **last bullet of At a glance** (recommended, 12 of 15) vs. under "What you get".
+2. Adopt T6–T9 (capture and deletion facts). They are the main new trust facts and cost about 80 words.
+3. Move Team setup steps to INSTALL.md to pay for 7 (or accept about 2,250 words).
+4. File B1–B8 as issues. B1–B3 block Windows users, so fix them before any Windows claim is made.
 
 ## §11 Round 4 (2026-12-01, on `main` at `35cb8e5`)
 

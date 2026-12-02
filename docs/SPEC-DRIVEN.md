@@ -13,7 +13,7 @@ Total Recall can tie memories to a spec, and, when a project keeps its architect
 
 1. **Write one ADL file**, for example `architecture/adl/structure.adl` (start from [starter.adl.template](../plugins/total-recall/skills/spec-driven-workflow/templates/starter.adl.template)):
 
-   ```
+   ```text
    DEFINE SYSTEM Orders AS ord
        DEFINE COMPONENT Api AS api
        DEFINE COMPONENT DomainCore AS domain

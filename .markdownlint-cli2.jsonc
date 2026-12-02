@@ -1,0 +1,14 @@
+// markdownlint-cli2 file selection. Rules live in .markdownlint.jsonc.
+{
+  "globs": ["**/*.md"],
+  "ignores": [
+    "**/node_modules/**",
+    "tmp/**",
+    "plugins/total-recall/coverage/**",
+    "plugins/total-recall/reports/**",
+    "plugins/total-recall/dist/**",
+    // Applied plans are historical records; they are not edited after they ship.
+    "backlog-and-plans/applied/**"
+  ],
+  "gitignore": true
+}

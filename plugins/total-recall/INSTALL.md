@@ -39,7 +39,7 @@ Either profile can later be upgraded/downgraded — vector search degrades grace
 
 Claude Code installs from the marketplace. Use the full ID: other plugins are also called `total-recall`. From inside a Claude Code session:
 
-```
+```bash
 /plugin marketplace add adrian-balaban/total-recall
 /plugin install total-recall@my-claude-plugins
 ```
@@ -111,7 +111,7 @@ To actually install from the clone (vaults, MCP registration, persisting across 
 
 If you only want the MCP server registered (no hooks, e.g. to inspect/manage it) without going through the plugin flow, use `/mcp`:
 
-```
+```bash
 /mcp add total-recall -- node /absolute/path/to/plugins/total-recall/dist/index.js
 ```
 
@@ -244,7 +244,6 @@ Two layers:
 
 - **Org vault (shared repo) — hard block.** The sync hook runs a fail-closed filter before `git add`. It blocks known-prefix tokens, labelled secrets, high-entropy blobs, Luhn-valid cards, mod-97 IBANs, formatted phone numbers and emails outside `--allowed-email-domain`. It is pattern matching, not semantics: a labelled secret needs 16+ characters, and a raw `git push` bypasses the filter.
 - **Personal vault (local, in the clear) — warning only.** It stores content verbatim and is never pushed; the model provider still sees what the assistant reads. `store_memory` warns on known-prefix secret tokens but does not block, and broader detectors are intentionally off to keep false positives low. Do not store a secret that must never touch disk.
-
 
 ## 🏷️ Same name, other plugins
 
