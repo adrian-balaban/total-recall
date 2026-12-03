@@ -8,7 +8,7 @@ import { MemoryExistsError } from '../errors.js';
 import type { MemoryMetadata } from '../types.js';
 import { z } from 'zod';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { wrapHandler } from './registry.js';
+import { wrapHandler, TOOL_ANNOTATIONS } from './registry.js';
 import { pickSpecFields } from '../spec/fields.js';
 
 // ─── export_memories ─────────────────────────────────────────────────────────
@@ -204,6 +204,7 @@ export function register(server: McpServer) {
   server.registerTool(
     'export_memories',
     {
+      annotations: TOOL_ANNOTATIONS.export_memories,
       description: 'Export memories as a portable JSON archive. Optionally filter by keys, category, or tag. Each entry includes the full body content and metadata needed for import_memories.',
       inputSchema: exportMemoriesSchema,
     },
@@ -212,6 +213,7 @@ export function register(server: McpServer) {
   server.registerTool(
     'import_memories',
     {
+      annotations: TOOL_ANNOTATIONS.import_memories,
       description: 'Import memories from a JSON archive produced by export_memories. Skips existing keys unless force=true.',
       inputSchema: importMemoriesSchema,
     },
@@ -220,6 +222,7 @@ export function register(server: McpServer) {
   server.registerTool(
     'delete_memories',
     {
+      annotations: TOOL_ANNOTATIONS.delete_memories,
       description: 'Bulk delete memories by key. Requires confirm=true. Refuses no-prune memories in the batch unless force=true is passed.',
       inputSchema: deleteMemoriesSchema,
     },

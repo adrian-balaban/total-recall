@@ -16,7 +16,7 @@ import { deleteVector, dropVectorTable, upsertVector } from '../vectorStore.js';
 import type { MemoryFrontmatter } from '../types.js';
 import { z } from 'zod';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { wrapHandler } from './registry.js';
+import { wrapHandler, TOOL_ANNOTATIONS } from './registry.js';
 import { pickSpecFields, applySpecFields, hasSpecFields, FRONTMATTER_SCHEMA_VERSION } from '../spec/fields.js';
 import { specFieldsSchema } from '../spec/schema.js';
 
@@ -432,6 +432,7 @@ export function register(server: McpServer, specFields = false) {
   server.registerTool(
     'update_memory',
     {
+      annotations: TOOL_ANNOTATIONS.update_memory,
       description: 'Update content, tags, or importanceScore of an existing memory.',
       inputSchema: specFields ? { ...updateMemorySchema, ...specFieldsSchema } : updateMemorySchema,
     },
@@ -440,6 +441,7 @@ export function register(server: McpServer, specFields = false) {
   server.registerTool(
     'delete_memory',
     {
+      annotations: TOOL_ANNOTATIONS.delete_memory,
       description: 'Delete a memory from the vault and index. Refuses memories tagged "no-prune" unless force=true is passed.',
       inputSchema: deleteMemorySchema,
     },
@@ -448,6 +450,7 @@ export function register(server: McpServer, specFields = false) {
   server.registerTool(
     'confirm_memory',
     {
+      annotations: TOOL_ANNOTATIONS.confirm_memory,
       description: 'Confirm or flag a memory. useful=true increments confirmations (reinforces retention); useful=false increments flags (accelerates decay).',
       inputSchema: confirmMemorySchema,
     },
@@ -456,6 +459,7 @@ export function register(server: McpServer, specFields = false) {
   server.registerTool(
     'rebuild_index',
     {
+      annotations: TOOL_ANNOTATIONS.rebuild_index,
       description: 'Full re-scan of both vaults. Rebuilds inverted index. Pass forceReembed=true to additionally drop and re-embed every memory\'s vector at the current embedding model (one-shot bulk re-embed after a model switch).',
       inputSchema: rebuildIndexSchema,
     },

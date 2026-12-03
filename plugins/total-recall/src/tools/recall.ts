@@ -11,7 +11,7 @@ import { reciprocalRankFusion } from '../rrf.js';
 import { readCachedOrFresh } from '../vault-scan.js';
 import { z } from 'zod';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { wrapHandler } from './registry.js';
+import { wrapHandler, TOOL_ANNOTATIONS } from './registry.js';
 import { elementsArg, memoryMatches } from '../spec/elements.js';
 
 // Pagination bounds (mirrors query.ts): MCP does not enforce the tool's
@@ -215,6 +215,7 @@ export function register(server: McpServer, specFields = false) {
   server.registerTool(
     'recall_memory',
     {
+      annotations: TOOL_ANNOTATIONS.recall_memory,
       description: 'Full-text TF-IDF search with Ebbinghaus decay. Fuses with vector search via Reciprocal Rank Fusion when the optional embedding deps are installed (set hybrid=false to force TF-IDF only).',
       inputSchema: specFields ? { ...recallMemorySchema, ...elements } : recallMemorySchema,
     },
@@ -223,6 +224,7 @@ export function register(server: McpServer, specFields = false) {
   server.registerTool(
     'search_index',
     {
+      annotations: TOOL_ANNOTATIONS.search_index,
       description: 'Lightweight metadata-only search (no file reads). Returns key, title, preview, score.',
       inputSchema: specFields ? { ...searchIndexSchema, ...elements } : searchIndexSchema,
     },

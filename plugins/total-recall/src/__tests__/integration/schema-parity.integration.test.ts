@@ -255,6 +255,19 @@ describe('schema parity with specDriven on (default config): only the documented
     }
   });
 
+  it('every tool declares all four annotation hints, and only the pure reads are read-only', async () => {
+    const { tools } = await specClient.listTools();
+    for (const t of tools) {
+      for (const hint of ['readOnlyHint', 'destructiveHint', 'idempotentHint', 'openWorldHint'] as const) {
+        expect(typeof t.annotations?.[hint], `${t.name}.${hint}`).toBe('boolean');
+      }
+    }
+    expect(tools.filter((t) => t.annotations?.readOnlyHint).map((t) => t.name).sort()).toEqual([
+      'export_memories', 'get_architecture_context', 'get_architecture_history', 'get_related_memories',
+      'get_stats', 'get_timeline', 'list_memories', 'prune_memories', 'search_index', 'trace',
+    ]);
+  });
+
   it('the server instructions count 22 tools', () => {
     expect(specClient.getInstructions()).toMatch(/\(22 tools\)/);
   });
