@@ -7,7 +7,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { z } from 'zod';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { wrapHandler } from './registry.js';
+import { wrapHandler, TOOL_ANNOTATIONS } from './registry.js';
 import { storeMemory } from './store.js';
 import { updateMemory } from './mutate.js';
 import { memIndex } from '../state.js';
@@ -153,6 +153,7 @@ const elementDesc = 'An element: "adl:<domain>.<component>", "assert:<ID>" (or a
 export function register(server: McpServer, spec: SpecConfig) {
   const on = new Set(spec.tools);
   if (on.has('index_architecture')) server.registerTool('index_architecture', {
+    annotations: TOOL_ANNOTATIONS.index_architecture,
     description: 'Index the ADL (*.adl) files of a project: stores or updates one architecture-index memory per system with its elements, assertions, relationships (from DEFINE COMMUNICATION) and the tests tagged with each assertion ID. Records the repo-relative path and commit, never the files. Re-running on unchanged files writes nothing.',
     inputSchema: {
       path: z.string().describe('Project directory to scan (absolute, or relative to the server working directory).'),
@@ -161,6 +162,7 @@ export function register(server: McpServer, spec: SpecConfig) {
   }, wrapHandler('index_architecture', indexArchitecture));
 
   if (on.has('get_architecture_context')) server.registerTool('get_architecture_context', {
+    annotations: TOOL_ANNOTATIONS.get_architecture_context,
     description: 'Architecture context from the index: without element, the system summary (domains, components, relationships, untested assertions, open failures, recent decisions and changes); with element, its ADL rules, relationships, linked decisions, failures and open questions, newest first.',
     inputSchema: {
       system: z.string(),
@@ -170,6 +172,7 @@ export function register(server: McpServer, spec: SpecConfig) {
   }, wrapHandler('get_architecture_context', (a: any) => architectureContext(a, { guardrails: cfg().guardrails })));
 
   if (on.has('trace')) server.registerTool('trace', {
+    annotations: TOOL_ANNOTATIONS.trace,
     description: 'Trace a requirement (REQ-7), assertion (TR-S2) or element (adl:org-vault) through ADL assertions to the tests that carry the assertion ID, recorded fitness results and decisions.',
     inputSchema: {
       id: z.string(),
@@ -178,6 +181,7 @@ export function register(server: McpServer, spec: SpecConfig) {
   }, wrapHandler('trace', trace));
 
   if (on.has('get_architecture_history')) server.registerTool('get_architecture_history', {
+    annotations: TOOL_ANNOTATIONS.get_architecture_history,
     description: 'architecture-changes memories for a system (optionally one element) in time order: what changed and why, plus when the architecture index was rebuilt.',
     inputSchema: {
       system: z.string(),
@@ -187,6 +191,7 @@ export function register(server: McpServer, spec: SpecConfig) {
   }, wrapHandler('get_architecture_history', architectureHistory));
 
   if (on.has('validate_architecture')) server.registerTool('validate_architecture', {
+    annotations: TOOL_ANNOTATIONS.validate_architecture,
     description: 'Run the architecture check on a project: ADL coverage (every tagged assertion has a test carrying its ID). Each failure is stored as a fitness-result memory linked to its element; a later pass marks it resolved. CI stays the authority.',
     inputSchema: {
       path: z.string(),

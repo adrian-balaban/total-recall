@@ -45,6 +45,39 @@ type ToolListener = (tool: string, args: any, result: any) => void;
 let toolListener: ToolListener | null = null;
 export function setToolListener(l: ToolListener | null): void { toolListener = l; }
 
+// MCP tool annotations: all four hints, explicit, for every tool. They are hints for
+// the client, not an access control. readOnly means no change to anything stored, so a
+// tool that bumps access counts or warms the vector store is not read-only. openWorld
+// marks the three tools whose `org` writes are synced to the shared git repository.
+const hints = (readOnlyHint: boolean, destructiveHint: boolean, idempotentHint: boolean, openWorldHint = false) =>
+  ({ readOnlyHint, destructiveHint, idempotentHint, openWorldHint });
+const READ = hints(true, false, true);
+
+export const TOOL_ANNOTATIONS = {
+  search_index: READ,
+  list_memories: READ,
+  get_stats: READ,
+  get_timeline: READ,
+  get_related_memories: READ,
+  prune_memories: READ,
+  export_memories: READ,
+  get_architecture_context: READ,
+  trace: READ,
+  get_architecture_history: READ,
+  recall_memory: hints(false, false, false),
+  get_memories_by_keys: hints(false, false, false),
+  rerank_memories: hints(false, false, true),
+  confirm_memory: hints(false, false, false),
+  rebuild_index: hints(false, false, true),
+  validate_architecture: hints(false, false, false),
+  index_architecture: hints(false, true, true),
+  import_memories: hints(false, true, false),
+  delete_memories: hints(false, true, true),
+  store_memory: hints(false, true, false, true),
+  update_memory: hints(false, true, false, true),
+  delete_memory: hints(false, true, true, true),
+};
+
 // Wrap a tool handler in the CallToolResult envelope + the perf/error
 // instrumentation that the old CallTool setRequestHandler owned. The
 // returned callback is what `server.registerTool` receives as its third arg.

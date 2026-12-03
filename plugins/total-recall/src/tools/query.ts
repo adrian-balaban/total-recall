@@ -12,7 +12,7 @@ import { NO_PRUNE_TAG, VECTORS_DB, embeddingModel, redactPaths } from '../paths.
 import type { MemoryMetadata } from '../types.js';
 import { z } from 'zod';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { wrapHandler } from './registry.js';
+import { wrapHandler, TOOL_ANNOTATIONS } from './registry.js';
 import { sharedElements } from '../spec/elements.js';
 
 // Pagination bounds: the MCP schema advertises limit/offset as numbers, but a
@@ -320,6 +320,7 @@ export function register(server: McpServer) {
   server.registerTool(
     'list_memories',
     {
+      annotations: TOOL_ANNOTATIONS.list_memories,
       description: 'Metadata-only listing with optional category/tag filter.',
       inputSchema: listMemoriesSchema,
     },
@@ -328,6 +329,7 @@ export function register(server: McpServer) {
   server.registerTool(
     'get_memories_by_keys',
     {
+      annotations: TOOL_ANNOTATIONS.get_memories_by_keys,
       description: 'Batch fetch by keys. Use summary=true for executive summary only (~500 chars).',
       inputSchema: getMemoriesByKeysSchema,
     },
@@ -336,6 +338,7 @@ export function register(server: McpServer) {
   server.registerTool(
     'get_stats',
     {
+      annotations: TOOL_ANNOTATIONS.get_stats,
       description: 'Total memories, by-category breakdown, cache stats, performance percentiles.',
       inputSchema: getStatsSchema,
     },
@@ -344,6 +347,7 @@ export function register(server: McpServer) {
   server.registerTool(
     'get_timeline',
     {
+      annotations: TOOL_ANNOTATIONS.get_timeline,
       description: 'Chronological view with date grouping and optional filtering.',
       inputSchema: getTimelineSchema,
     },
@@ -352,6 +356,7 @@ export function register(server: McpServer) {
   server.registerTool(
     'get_related_memories',
     {
+      annotations: TOOL_ANNOTATIONS.get_related_memories,
       description: 'Jaccard similarity on tags with same-category boost.',
       inputSchema: getRelatedMemoriesSchema,
     },
@@ -360,6 +365,7 @@ export function register(server: McpServer) {
   server.registerTool(
     'prune_memories',
     {
+      annotations: TOOL_ANNOTATIONS.prune_memories,
       description: 'List low-retention candidates using Ebbinghaus model. Does NOT auto-delete. Excludes memories tagged "no-prune" (immortal, e.g. ADRs).',
       inputSchema: pruneMemoriesSchema,
     },

@@ -7,7 +7,7 @@ import { VECTORS_DB } from '../paths.js';
 import { readCachedOrFresh, isReservedKey } from '../vault-scan.js';
 import { z } from 'zod';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { wrapHandler } from './registry.js';
+import { wrapHandler, TOOL_ANNOTATIONS } from './registry.js';
 
 // ─── Cosine similarity for normalized embeddings ───────────────────────────────
 
@@ -193,6 +193,7 @@ export function register(server: McpServer) {
   server.registerTool(
     'rerank_memories',
     {
+      annotations: TOOL_ANNOTATIONS.rerank_memories,
       description: 'Reorder a candidate list of memory keys by semantic similarity to a query using embeddings. Returns the same keys sorted by cosine score; pass full=true to include the memory body.',
       inputSchema: rerankMemoriesSchema,
     },
