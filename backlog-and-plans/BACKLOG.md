@@ -237,17 +237,17 @@ default** where no line names one. An expired entry is a Fail at the next REVIEW
   complexity, start time, 20k benchmark, release counts). Still not re-measured: abstractness, instability and
   distance per component (v1.7.1), NDQMS (estimates), the duplication run, lead time and time to restore (v1.6.8),
   the index-size scale table, and the assertion count. Extend `scripts/metrics-snapshot.ts` to compute the ones that
-  can be (A/I/D from the import graph, a test count) and re-run `metrics.yml` at each release; commit the new
+  can be (A/I/D from the import graph, a test count) and re-run `metrics-snapshot.yml` at each release; commit the new
   `metrics/<version>.json` so the release notes get the diff.
 - **Trigger:** the next release train, or any architecture-review pass.
-- **Shape when picked up:** one script extension + one `metrics.yml` run + one docs commit.
+- **Shape when picked up:** one script extension + one `metrics-snapshot.yml` run + one docs commit.
 - **Expiry:** 2027-03-31.
 
 ### Make `[TR-Q17]` fail instead of warn (P10 of applied/PLAN-ARCHITECTURE-AS-CODE-COMPLIANCE-FOLLOWUPS.md)
 
 - **What:** `[TR-Q17]` warns when a function first added in an agent-authored commit reaches
   `MAX_CC_AGENT` (5). Decide whether it becomes a failing check, and at what limit. While at it,
-  confirm on a real pull request that `commit-trailer.yml` fails a trailer-less agent commit (verified
+  confirm on a real pull request that `commit-trailer-check.yml` fails a trailer-less agent commit (verified
   only locally so far).
 - **Trigger:** the warning list stays short for two releases, or agent-written code grows enough that a
   hard limit pays off.

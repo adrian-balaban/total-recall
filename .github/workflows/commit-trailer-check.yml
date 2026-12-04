@@ -1,6 +1,6 @@
 # Advisory-by-design check for agent-authored commits: any commit that says it was generated
 # with Claude Code must also carry a Co-Authored-By: Claude trailer. Human-only commits pass.
-name: commit-trailer
+name: commit-trailer-check
 
 on:
   pull_request:

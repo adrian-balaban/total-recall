@@ -40,7 +40,7 @@ Flags: `-y`/`--yes`, `--strict`, `--default`/`--complete`/`--vector`, `--no-vect
 
 How the pieces fit:
 
-- `.github/workflows/mutation.yml` is the gate: `npm ci` → audit → typecheck → build (which also checks manifest sync) → full coverage suite → integration tests → Stryker ≥65% → root npx launcher tests/pack guard. The architecture tests (`src/__tests__/architecture/`) are not in that suite: they run in `.github/workflows/architecture-checks.yml`, which `release.yml` requires to be green on the same SHA. Build before tests because `hooks/scripts/store-learning.mjs` imports `dist/frontmatter.mjs`; run the full suite because Stryker's dry run only executes the curated allow-list. It runs on every push/PR to `main`.
+- `.github/workflows/quality-gate.yml` is the gate: `npm ci` → audit → typecheck → build (which also checks manifest sync) → full coverage suite → integration tests → Stryker ≥65% → root npx launcher tests/pack guard. The architecture tests (`src/__tests__/architecture/`) are not in that suite: they run in `.github/workflows/architecture-checks.yml`, which `release.yml` requires to be green on the same SHA. Build before tests because `hooks/scripts/store-learning.mjs` imports `dist/frontmatter.mjs`; run the full suite because Stryker's dry run only executes the curated allow-list. It runs on every push/PR to `main`.
 - `.github/workflows/release.yml` runs after a green gate, rebuilds `dist/`, and force-pushes `main`'s tree plus `dist/` to `release`, removing contributor-only files while keeping `src/`, `tsconfig.json` and the lockfile. When the version advances, it also cuts a tag/release and publishes the npx bootstrap to npm (Node 22 + npm 11.5.1+).
 - `.claude-plugin/marketplace.json` pins its `git-subdir` source to `"ref": "release"`; `main` stays artifact-free.
 
@@ -62,7 +62,7 @@ Consequences worth internalising:
 
 Then run `./install.sh` inside the installed plugin for vaults/MCP registration. Releases carry notes and a tag but no zip artifact, keeping one channel for plugin code.
 
-**npx bootstrap (since 1.7.0).** `npx @adrian-balaban/total-recall` runs the marketplace commands and then `install.sh`. It lives at the repository root, has no dependencies and ships no plugin code (`test/pack-guard.mjs` enforces this). `release.yml` publishes it with provenance through Trusted Publishing when the version advances; its `node:test` suite runs in `mutation.yml` outside Stryker scope. Never move plugin code into that package.
+**npx bootstrap (since 1.7.0).** `npx @adrian-balaban/total-recall` runs the marketplace commands and then `install.sh`. It lives at the repository root, has no dependencies and ships no plugin code (`test/pack-guard.mjs` enforces this). `release.yml` publishes it with provenance through Trusted Publishing when the version advances; its `node:test` suite runs in `quality-gate.yml` outside Stryker scope. Never move plugin code into that package.
 
 ## ✅ Before committing
 

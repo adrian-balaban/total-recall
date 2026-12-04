@@ -11,7 +11,7 @@
 #     pins its source `ref` to `release`. Consumers get a GitHub-built bundle;
 #     `main` stays artifact-free.
 #
-# Trigger model: `workflow_run` on the mutation gate, so a release is only ever
+# Trigger model: `workflow_run` on the quality gate, so a release is only ever
 # published from a commit whose Stryker/audit/typecheck/build job went green. A
 # plain `on: push` would race the gate and could publish a red commit.
 #
@@ -27,7 +27,7 @@ name: release
 
 on:
   workflow_run:
-    workflows: [mutation]
+    workflows: [quality-gate]
     types: [completed]
     branches: [main]
   workflow_dispatch:
@@ -43,12 +43,12 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     env:
-      # The commit the mutation gate validated — not the branch tip, which may
+      # The commit the quality gate validated — not the branch tip, which may
       # have advanced while the gate was running. Falls back to the dispatch SHA.
       SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
     steps:
       # Architecture checks (src/__tests__/architecture/) run only in architecture-checks.yml,
-      # not in mutation. Require that check to be green on the same commit before publishing.
+      # not in quality-gate. Require that check to be green on the same commit before publishing.
       - name: Require green architecture checks on this commit
         if: github.event_name == 'workflow_run'
         env:

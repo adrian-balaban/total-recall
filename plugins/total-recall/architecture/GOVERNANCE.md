@@ -40,7 +40,7 @@ One stream-aligned maintainer owns the system end to end. Per-area owners (same 
 - **Contracts (`TR-C*`)** — the compatibility owner.
 - **Benchmark (`TR-P6`, `TR-P7`, budget file)** — the performance owner.
 
-**Agents** are contributors with a bounded scope, never approvers: they may not approve their own exemptions, may not remove or weaken tests to make the build pass (`[TR-Q2]`, `[TR-Q4]`, `[TR-Q5]` enforce the mechanical part), and a generated fitness function ships only with a known-passing and a known-failing fixture that demonstrate it can both pass and fail. `[TR-Q17]` warns when a new agent-authored function reaches complexity 5 (`MAX_CC_AGENT`); a commit whose body says it was generated with Claude Code must carry a `Co-Authored-By: Claude` trailer (`commit-trailer.yml`, `scripts/check-commit-trailers.mjs`).
+**Agents** are contributors with a bounded scope, never approvers: they may not approve their own exemptions, may not remove or weaken tests to make the build pass (`[TR-Q2]`, `[TR-Q4]`, `[TR-Q5]` enforce the mechanical part), and a generated fitness function ships only with a known-passing and a known-failing fixture that demonstrate it can both pass and fail. `[TR-Q17]` warns when a new agent-authored function reaches complexity 5 (`MAX_CC_AGENT`); a commit whose body says it was generated with Claude Code must carry a `Co-Authored-By: Claude` trailer (`commit-trailer-check.yml`, `scripts/check-commit-trailers.mjs`).
 
 ## 3. Dispositions for a failed assertion
 
@@ -62,7 +62,7 @@ A newly introduced pre-code objective may temporarily live as `it.fails('[TR-…
 
 ## 5. Governance boundary
 
-The stable governance boundary for this repository is the `mutation.yml` workflow together with `architecture-checks.yml`: everything load-bearing fails in one of them, and `release.yml` publishes only a SHA on which both are green. The shipped spec-driven MCP tools (`validate_architecture`, `index_architecture`) expose the same governance model to users' own repositories — the tool is its own dogfood.
+The stable governance boundary for this repository is the `quality-gate.yml` workflow together with `architecture-checks.yml`: everything load-bearing fails in one of them, and `release.yml` publishes only a SHA on which both are green. The shipped spec-driven MCP tools (`validate_architecture`, `index_architecture`) expose the same governance model to users' own repositories — the tool is its own dogfood.
 
 ## 6. Reevaluation triggers
 

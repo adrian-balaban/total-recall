@@ -182,7 +182,7 @@ describe("install.sh step order", () => {
 Then run `cd $P && HOME=$(mktemp -d) npx vitest run src/__tests__/install-order.test.ts`.
 **Expect:** `1 passed`. **On fail:** STOP.
 
-**1.2 [AGENT] Add the Node matrix workflow.** Create `.github/workflows/node-compat.yml` with exactly this content (the `uses:` refs match `mutation.yml`):
+**1.2 [AGENT] Add the Node matrix workflow.** Create `.github/workflows/node-version-tests.yml` with exactly this content (the `uses:` refs match `quality-gate.yml`):
 
 ```yaml
 # Which Node versions build the plugin and pass its unit tests. Manual: Actions → node-compat → Run workflow.
@@ -231,8 +231,8 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 **1.5 [AGENT] Run the Node matrix and compute the floor.**
 
 ```bash
-gh workflow run node-compat.yml --repo $GH_REPO --ref main; sleep 15
-NRID=$(gh run list --repo $GH_REPO --workflow node-compat.yml -L 1 --json databaseId -q '.[0].databaseId')
+gh workflow run node-version-tests.yml --repo $GH_REPO --ref main; sleep 15
+NRID=$(gh run list --repo $GH_REPO --workflow node-version-tests.yml -L 1 --json databaseId -q '.[0].databaseId')
 gh run watch $NRID --repo $GH_REPO > /dev/null
 gh run view $NRID --repo $GH_REPO --json jobs -q '.jobs[] | "\(.name) \(.conclusion)"'
 ```
@@ -296,7 +296,7 @@ Commit through a pull request as in 0.5–0.8 (branch `docs/smoke-2.0.1`, messag
 
 ```bash
 BASE=$(git -C $REPO rev-parse origin/main)
-for w in mutation.yml architecture-checks.yml; do
+for w in quality-gate.yml architecture-checks.yml; do
   gh run list --repo $GH_REPO --workflow $w --commit $BASE -L 1 --json conclusion -q '.[0].conclusion'
 done
 ```
@@ -325,8 +325,8 @@ done
 **4.1 [AGENT] Run the metrics workflow.**
 
 ```bash
-gh workflow run metrics.yml --repo $GH_REPO --ref main; sleep 15
-MRID=$(gh run list --repo $GH_REPO --workflow metrics.yml -L 1 --json databaseId -q '.[0].databaseId')
+gh workflow run metrics-snapshot.yml --repo $GH_REPO --ref main; sleep 15
+MRID=$(gh run list --repo $GH_REPO --workflow metrics-snapshot.yml -L 1 --json databaseId -q '.[0].databaseId')
 gh run watch $MRID --repo $GH_REPO --exit-status
 gh run download $MRID --repo $GH_REPO -D $S/m
 M=$(find $S/m -name "$V.json" | head -1); jq -r .version "$M"
@@ -468,7 +468,7 @@ Start only when a scoring change needs a regression guard. Scope as in the BACKL
 | ---------- | ------------ | ------- | ----------------------------------------------------------------------------------------------------- |
 | 2026-12-01 | 0.1–0.6      | pass    | PR #96 opened from `docs/2.0.1-round4-and-audit-plan`; 1095 tests passed                              |
 | 2026-12-01 | 1.1          | pass    | `install-order.test.ts`, 1 passed                                                                     |
-| 2026-12-01 | 1.2, 1.3     | done    | `node-compat.yml` added; D4 recorded in BACKLOG; folded into PR #96 instead of a separate PR          |
+| 2026-12-01 | 1.2, 1.3     | done    | `node-version-tests.yml` added; D4 recorded in BACKLOG; folded into PR #96 instead of a separate PR          |
 | 2026-12-01 | 2.1          | pass    | erasure dry run printed 0 (`git-filter-repo` installed)                                               |
 | 2026-12-01 | 3.4          | pass    | no DEFERRED expiry before today                                                                       |
 | 2026-12-01 | 5.1–5.6      | pass    | V1: 5 ms holds; V2 holds; V3 holds (null); V4 holds; V6 holds; V7 holds (false)                       |

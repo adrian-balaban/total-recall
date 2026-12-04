@@ -57,16 +57,16 @@ describe('repository rules', () => {
     expect(JSON.parse(read(ROOT, 'stryker.conf.json')).thresholds.break).toBeGreaterThanOrEqual(65);
   });
 
-  it('[TR-Q7] the mutation workflow audits dependencies before the build', () => {
-    const wf = read(REPO, '.github', 'workflows', 'mutation.yml');
+  it('[TR-Q7] the quality-gate workflow audits dependencies before the build', () => {
+    const wf = read(REPO, '.github', 'workflows', 'quality-gate.yml');
     const audit = wf.indexOf('npm audit');
     expect(audit).toBeGreaterThan(-1);
     expect(audit).toBeLessThan(wf.indexOf('npm run build'));
   });
 
-  it('[TR-Q8] the release workflow publishes only after a successful mutation run', () => {
+  it('[TR-Q8] the release workflow publishes only after a successful quality-gate run', () => {
     const wf = read(REPO, '.github', 'workflows', 'release.yml');
-    expect(wf).toMatch(/workflow_run:\s*\n\s*workflows:\s*\[mutation\]/);
+    expect(wf).toMatch(/workflow_run:\s*\n\s*workflows:\s*\[quality-gate\]/);
     expect(wf).toContain("github.event.workflow_run.conclusion == 'success'");
   });
 

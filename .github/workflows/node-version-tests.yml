@@ -1,5 +1,5 @@
-# Which Node versions build the plugin and pass its unit tests. Manual: Actions → node-compat → Run workflow.
-name: node-compat
+# Which Node versions build the plugin and pass its unit tests. Manual: Actions → node-version-tests → Run workflow.
+name: node-version-tests
 
 on:
   workflow_dispatch:
