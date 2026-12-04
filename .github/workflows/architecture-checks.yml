@@ -1,6 +1,6 @@
 # Architecture checks: every test under plugins/total-recall/src/__tests__/architecture/
 # (the ADL gates and the kata fitness functions). Since 2026-11-30 they are excluded
-# from the default vitest suite and from the `mutation` gate, and this workflow is
+# from the default vitest suite and from the `quality-gate` workflow, and this workflow is
 # the only place they run. release.yml requires this check to be green on the same
 # commit (plan §8.2 step 6).
 #
@@ -15,7 +15,6 @@ on:
       - 'plugins/total-recall/architecture/**'
       - 'plugins/total-recall/src/__tests__/architecture/**'
       - 'plugins/total-recall/src/**'
-      - 'plugins/total-recall/architecture/**'
       - 'plugins/total-recall/vitest.katas.config.ts'
       - 'plugins/total-recall/scripts/loadtest.ts'
       - 'plugins/total-recall/scripts/loadtest-budget.json'
@@ -27,7 +26,6 @@ on:
       - 'plugins/total-recall/architecture/**'
       - 'plugins/total-recall/src/__tests__/architecture/**'
       - 'plugins/total-recall/src/**'
-      - 'plugins/total-recall/architecture/**'
       - 'plugins/total-recall/vitest.katas.config.ts'
       - 'plugins/total-recall/scripts/loadtest.ts'
       - 'plugins/total-recall/scripts/loadtest-budget.json'

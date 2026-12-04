@@ -3,8 +3,8 @@
 # `npm run metrics` writes metrics/<version>.json. Nothing is committed: download the
 # artifact, review it, and commit metrics/<version>.json with the docs/QUALITY.md refresh.
 # Every measurement step records what it saw and never stops the run; the gates live in
-# mutation.yml and architecture-checks.yml.
-name: metrics
+# quality-gate.yml and architecture-checks.yml.
+name: metrics-snapshot
 
 on:
   workflow_dispatch:

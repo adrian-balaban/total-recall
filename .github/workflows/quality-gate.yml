@@ -7,7 +7,7 @@
 # stryker.conf.json. Server-boot, e2e, and integration tests are excluded from
 # the Stryker runner (see vitest.stryker.config.ts) — they rely on import-order
 # and HOME-isolation that Stryker's instrumented runner perturbs.
-name: mutation
+name: quality-gate
 
 on:
   push:

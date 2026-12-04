@@ -70,7 +70,7 @@ describe('[TR-Q13] every contributor-only file is on the release strip list', ()
       '.github/workflows', 'plugins/total-recall/src/__tests__', 'plugins/total-recall/vitest.config.ts', 'plugins/total-recall/scripts/eval']);
   });
   it('[TR-Q13] known-pass: named paths and everything under a stripped directory are covered', () => {
-    const tracked = ['.github/workflows/mutation.yml', 'plugins/total-recall/vitest.config.ts', 'plugins/total-recall/src/__tests__/a.test.ts', 'plugins/total-recall/src/server.ts'];
+    const tracked = ['.github/workflows/quality-gate.yml', 'plugins/total-recall/vitest.config.ts', 'plugins/total-recall/src/__tests__/a.test.ts', 'plugins/total-recall/src/server.ts'];
     expect(shippedContributorFiles(tracked, stripList(RELEASE_YML))).toEqual([]);
   });
   it('[TR-Q13] known-fail: a new vitest config nobody named would ship, and so would katas/', () => {

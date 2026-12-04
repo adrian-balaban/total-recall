@@ -1,6 +1,6 @@
 # 🧠 total-recall
 
-[![CI](https://github.com/adrian-balaban/total-recall/actions/workflows/mutation.yml/badge.svg?branch=main)](https://github.com/adrian-balaban/total-recall/actions/workflows/mutation.yml) [![Release](https://img.shields.io/github/v/release/adrian-balaban/total-recall)](https://github.com/adrian-balaban/total-recall/releases) [![License: AGPL-3.0-or-later](https://img.shields.io/github/license/adrian-balaban/total-recall)](LICENSE)
+[![CI](https://github.com/adrian-balaban/total-recall/actions/workflows/quality-gate.yml/badge.svg?branch=main)](https://github.com/adrian-balaban/total-recall/actions/workflows/quality-gate.yml) [![Release](https://img.shields.io/github/v/release/adrian-balaban/total-recall)](https://github.com/adrian-balaban/total-recall/releases) [![License: AGPL-3.0-or-later](https://img.shields.io/github/license/adrian-balaban/total-recall)](LICENSE)
 
 **Asistentul tău AI uită totul la finalul fiecărei sesiuni. Acest plugin rezolvă problema.**
 

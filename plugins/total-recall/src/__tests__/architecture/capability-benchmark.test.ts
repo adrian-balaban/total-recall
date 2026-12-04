@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Adrian Balaban
 // [TR-P6]/[TR-P7] at smoke scale: run scripts/loadtest.ts (LT_N=250, TF-IDF only) in a
-// throwaway HOME against the smoke budget. The full 20k run stays in mutation.yml benchmark-full.
+// throwaway HOME against the smoke budget. The full 20k run stays in quality-gate.yml benchmark-full.
 import { describe, it, expect, afterAll } from 'vitest';
 import { spawnSync } from 'node:child_process';
 import * as fs from 'node:fs';

@@ -1,7 +1,7 @@
 # Post-release smoke test — total-recall
 
 Manual checklist to run after `claude plugin update total-recall@my-claude-plugins` picks up a
-new version. CI (`mutation.yml` and `architecture-checks.yml`) already proves the code is
+new version. CI (`quality-gate.yml` and `architecture-checks.yml`) already proves the code is
 correct in isolation; this catches packaging/runtime regressions that no unit test can
 see — a missing `.mcp.json` server, a stale plugin cache, a broken native
 binding — because those only surface in a real installed plugin, in a real
