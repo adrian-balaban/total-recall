@@ -115,7 +115,7 @@ describe('host context (resources + prompts)', () => {
   it('serves the workflow prompt and a path-free sync status', async () => {
     const client = await connect();
     const p = await client.getPrompt({ name: 'memory-workflow' });
-    expect((p.messages[0]?.content as { text: string }).text).toBe(WORKFLOW_RULES);
+    expect((p.messages[0]!.content as { text: string }).text).toBe(WORKFLOW_RULES);
     const st = readSyncStatus();
     expect(st).toMatchObject({ pendingJobs: 0, failingSinceLastSuccess: false });
     expect(JSON.stringify(st)).not.toContain(home);
